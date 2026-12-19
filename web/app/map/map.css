@@ -48,6 +48,9 @@ small {font-weight: var(--weight-semibold)}
 .self {background: #3183ff}
 @media(max-height:500px) {main {height: 650px}}
 .compact {height: 100dvh; grid-template-rows: minmax(0, 1fr)}
+/* The exchange screen floats its place dock over the bottom of the embedded map. */
+.compact .map-controls {bottom: 112px}
+.compact .fix-status {bottom: 122px}
 .failure {position: absolute; z-index: 10; left: 8%; top: 38%; width: 84%; box-sizing: border-box; background: white; color: var(--accent); padding: 16px; border-radius: var(--radius-button)}
 .gm-style-iw a {display: inline-block; padding: 6px 0; color: var(--sub); font: var(--weight-semibold) var(--text-small)/var(--line-ui) var(--font-ui)}
 .venue-choice {display: flex; align-items: center; gap: 10px; margin-bottom: 6px}

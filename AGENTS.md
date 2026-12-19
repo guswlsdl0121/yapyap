@@ -23,6 +23,7 @@ web/src/ai/       프롬프트 조립, LLM 호출, 응답 검증, fallback. 반�
 web/app/      화면과 API 라우트. 얇게 유지. domain/ai 함수를 호출만 한다
 ```
 - 점수, 등급, 매칭, 진행도, 공유 링크, 입력 검증처럼 **결과를 결정하는 규칙은 AI가 아니라 `web/src/domain` 코드가 정한다.** AI는 문장/텍스트 생성만 맡는다.
+- 문장은 기본적으로 **개발 중에 에이전트가 직접 써서 데이터로 넣는다** (`.claude/skills/write-copy/SKILL.md`, Claude Code는 `/write-copy`). API 키가 필요 없고 배포 URL에서도 똑같이 동작한다. 런타임 LLM 호출(`web/src/ai`)은 사용자 입력마다 새 문장이 꼭 필요하고 키를 준비했을 때만 쓴다.
 - AI 응답은 항상 zod 스키마로 검증하고, `web/src/domain`의 normalize 함수로 규칙을 다시 적용한다 (예: AI가 점수 95에 "석탄"이라고 해도 등급은 코드가 계산).
 - `web/src/domain`에서는 `fetch`, React, `Date.now()`, `Math.random()`을 직접 쓰지 않는다. 시간과 난수는 인자로 주입한다.
 

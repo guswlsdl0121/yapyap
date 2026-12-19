@@ -1,0 +1,100 @@
+import type { Gift } from "@/src/domain/gift";
+
+export const interests = [
+  "커피",
+  "홈카페",
+  "패션",
+  "향기",
+  "베이킹",
+  "독서",
+  "인테리어",
+  "운동",
+];
+export const areas = ["성수동", "연남동"];
+export const gifts: Gift[] = [
+  {
+    photo: "mug",
+    name: "눈꽃 크리스마스 머그컵",
+    owner: "별",
+    tags: ["커피", "홈카페"],
+    price: 12300,
+    method: "디지털",
+    story: "겨울 아침에 따뜻한 커피를 마시는 분께 드리고 싶어요.",
+  },
+  {
+    photo: "scarf",
+    name: "포근한 노르딕 머플러",
+    owner: "겨울밤",
+    tags: ["패션"],
+    price: 24900,
+    hidden: true,
+    method: "직접",
+    area: "성수동",
+    story: "목도리를 두 번 감고 눈 오는 날 산책을 나가 보세요.",
+  },
+  {
+    photo: "candle",
+    name: "윈터 포레스트 캔들",
+    owner: "소나무",
+    tags: ["향기", "인테리어"],
+    price: 18000,
+    method: "직접",
+    area: "연남동",
+    story: "불을 켜면 숲속 오두막에 온 듯한 향이 가득해요.",
+  },
+  {
+    photo: "cookies",
+    name: "크리스마스 쿠키 틴 세트",
+    owner: "슈가",
+    tags: ["베이킹"],
+    price: 15000,
+    method: "디지털",
+    story: "바삭한 진저 쿠키를 좋아하는 사람과 나눠 드세요.",
+  },
+  {
+    photo: "gloves",
+    name: "아이보리 니트 장갑",
+    owner: "솜이",
+    tags: ["패션"],
+    price: 9900,
+    method: "직접",
+    area: "성수동",
+    story: "주머니 밖에서도 손끝이 따뜻하도록 골랐어요.",
+  },
+  {
+    photo: "snow",
+    name: "눈 내리는 마을 스노우볼",
+    owner: "루돌프",
+    tags: ["인테리어"],
+    price: 34000,
+    method: "디지털",
+    story: "책상 위에 작은 겨울 마을을 선물할게요.",
+  },
+  {
+    photo: "book",
+    name: "크리스마스 단편집",
+    owner: "종이별",
+    tags: ["독서"],
+    price: 16500,
+    method: "직접",
+    area: "성수동",
+    story: "잠들기 전 한 편씩 읽어 보세요.",
+  },
+];
+export const mine: Gift[] = ["디지털", "직접"].map((method) => ({
+  photo: "coffee",
+  name: "드립백 커피 세트",
+  price: 11200,
+  method: method === "직접" ? "직접" : "디지털",
+  owner: "하늘",
+  tags: ["커피"],
+  story: "따뜻한 커피도 같이 즐기셨으면 좋겠어요.",
+  area: method === "직접" ? "성수동" : undefined,
+}));
+export const profile = {
+  name: "하늘",
+  age: "20대",
+  gender: "선택 안 함",
+  tags: ["커피", "홈카페"],
+};
+export type Profile = typeof profile;

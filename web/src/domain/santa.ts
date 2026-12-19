@@ -1,12 +1,12 @@
 import { ageBands, genders, giftKinds, demoPlaces, nationalTree, topics, demoClock, suggestedTopics, maxInterests } from "../config/santa";
 import spots from "../gps/spots.json";
 import regional from "../gps/regional.json";
-import { interestMatch, interestWeights } from "./similarity";
+import { interestMatch, interestWeights, interestWord, type Related } from "./similarity";
 import { band, bands } from "./gift";
 export { settleGifts, fallingHeight } from "./drop";
 
 export { ageBands, genders, giftKinds, nationalTree, topics, demoClock, suggestedTopics, maxInterests, band, bands };
-export { textSimilarity, interestSimilarity, interestWeights, interestMatch } from "./similarity";
+export { textSimilarity, interestSimilarity, interestWeights, interestMatch, interestWord, relatedInterests } from "./similarity";
 
 // Saved gifts refer to a tree by its index. Keep the three original slots first.
 type Place = (typeof demoPlaces)[number] & { lat?: number; lng?: number };
@@ -36,9 +36,8 @@ export function santaInterests(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   const tags: string[] = [];
   for (const raw of input) {
-    if (typeof raw !== "string") continue;
-    const tag = raw.trim().replace(/^#+/, "").trim();
-    if (/^[가-힣a-zA-Z0-9]+( [가-힣a-zA-Z0-9]+)*$/.test(tag) && tag.length <= 8 && !tags.includes(tag)) tags.push(tag);
+    const tag = interestWord(raw);
+    if (tag && !tags.includes(tag)) tags.push(tag);
     if (tags.length === maxInterests) break;
   }
   return tags;
@@ -132,12 +131,12 @@ export function santaRegistration(input: unknown, visit: unknown) {
 }
 
 export function bySharedInterests<T extends {peer: number | null}>(
-  gifts: readonly T[], people: readonly unknown[], interests: readonly string[],
+  gifts: readonly T[], people: readonly unknown[], interests: readonly string[], related: Related = {},
 ): T[] {
   const weight = interestWeights(people.map(person => record(person) ? person.tags : null));
   function score(g: T) {
     const person = g.peer === null ? null : people[g.peer];
-    return record(person) ? interestMatch(interests, person.tags, weight).score : 0;
+    return record(person) ? interestMatch(interests, person.tags, weight, related).score : 0;
   }
   return [...gifts].sort((a,b) => score(b) - score(a));
 }

@@ -49,6 +49,7 @@ function renderInbox() {
         <span class="pass-label">산타 프로필</span>
         <strong>${myName()}${ageTag(publicSelf())}</strong>
         <small>${myTags.map(t=>'<span>#'+t+'</span>').join(' ')||'공개 관심사 없음'}</small>
+        ${aiLinks()?'<small class="ai-links">AI 연결 · '+aiLinks()+'</small>':''}
       </span>
       <span class="pass-edit">프로필 수정${icon('right')}</span>
       <span class="wreath" aria-hidden="true"></span>`,'','santa-pass')}

@@ -302,6 +302,12 @@ describe("관심사가 비슷한 순으로 정렬", () => {
     const people = [{tags:["캠핑"]},{tags:["디저트"]},{tags:["홈카페"]}];
     expect(bySharedInterests(gifts, people, ["카페"]).map(g=>g.peer)).toEqual([2,1,0]);
   });
+  it("AI가 이어 준 말이 닿는 상대가 앞에 온다", () => {
+    const gifts = [{peer:0},{peer:1},{peer:2}];
+    const people = [{tags:["캠핑"]},{tags:["애플","여행"]},{tags:["독서"]}];
+    expect(bySharedInterests(gifts, people, ["아이폰"]).map(g=>g.peer)).toEqual([0,1,2]);
+    expect(bySharedInterests(gifts, people, ["아이폰"], {아이폰:["애플"]}).map(g=>g.peer)).toEqual([1,0,2]);
+  });
   it("드문 관심사가 겹치는 상대가 흔한 관심사가 겹치는 상대보다 앞에 온다", () => {
     const gifts = [{peer:0},{peer:1},{peer:2}];
     const people = [{tags:["커피","여행"]},{tags:["뜨개질","여행"]},{tags:["커피","음악"]}];

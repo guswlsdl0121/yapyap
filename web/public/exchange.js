@@ -451,7 +451,7 @@ action.reset = () => sheet('처음부터 다시 해볼까요?',`
   <p class="sub">이 브라우저의 프로필, 교환 내역, 직접 담은 선물과 차단 목록이 지워져요.</p>
   ${btn('resetYes','초기화하기')}${btn('close','취소','','secondary')}`);
 action.resetYes = () => {
-  giftTab='prepared'; demo.placements={}; demo.offers=[]; demo.custom=[]; demo.blocked=[]; demo.drafts=[]; delete demo.profile;
+  giftTab='prepared'; demo.placements={}; demo.related={}; demo.offers=[]; demo.custom=[]; demo.blocked=[]; demo.drafts=[]; delete demo.profile;
   myTags.length = 0;
   selection.real={}; selection.digital={};
   search=null;

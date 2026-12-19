@@ -17,7 +17,7 @@ function readDemo() {
   try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
   catch { return {}; }
 }
-const demo = { placements:{}, offers:[], custom:[], drafts:[], sound:true, blocked:[], ...readDemo() };
+const demo = { placements:{}, related:{}, offers:[], custom:[], drafts:[], sound:true, blocked:[], ...readDemo() };
 const newUserId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 const myName = () => escapeText(demo.profile?.name || '');
 function publicSelf() {
@@ -54,7 +54,7 @@ const itemById = id => allItems().find(item => item.id === id);
 const available = item => !demo.blocked.includes(item.peer) &&
   !demo.offers.some(o => o.status !== 'pending' && (o.mine === item.id || o.theirs === item.id));
 const mineList = (method=mode) => allItems().filter(item => item.mode === method && item.peer === null && available(item));
-const rankedPeers = gifts => SantaDomain.bySharedInterests(gifts,neighbors,myTags);
+const rankedPeers = gifts => SantaDomain.bySharedInterests(gifts,neighbors,myTags,demo.related);
 const peerList = (method=mode) => rankedPeers(allItems().filter(item =>
   item.mode === method && item.peer !== null && available(item)));
 const selected = () => selection[mode];
@@ -192,6 +192,21 @@ action.pick = id => {
   selection.real.mine = id;
   action.start();
 };
+// Ask the server which words go with my interests. The API key never reaches this page,
+// and when the request fails the rule-based similarity keeps working on its own.
+async function linkInterests() {
+  const tags = [...myTags];
+  if (!tags.length || tags.every(tag=>demo.related?.[tag])) return;
+  try {
+    const response = await fetch('/api/interests',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tags})});
+    if (!response.ok) return;
+    const {related} = await response.json();
+    if (tags.join() !== myTags.join()) return;
+    demo.related = SantaDomain.relatedInterests(Object.entries(related||{}).map(([tag,words])=>({tag,related:words})),tags);
+    save();
+    if (!panel.open && !location.hash.startsWith('#map')) render();
+  } catch { /* offline single-file demo */ }
+}
 function submitProfile(form) {
   const f = new FormData(form);
   const creating = !demo.profile;
@@ -202,6 +217,8 @@ function submitProfile(form) {
   if (!profile) return notice('닉네임을 1~8자로 입력해 주세요.');
   demo.profile = profile;
   myTags.splice(0,myTags.length,...profile.tags);
+  demo.related = Object.fromEntries(Object.entries(demo.related||{}).filter(([tag])=>profile.tags.includes(tag)));
+  linkInterests();
   for (const choice of Object.values(selection)) delete choice.theirs;
   save();
   panel.close();
@@ -247,3 +264,4 @@ window.addEventListener('hashchange', () => {
   render();
 });
 window.addEventListener('DOMContentLoaded', render);
+window.addEventListener('DOMContentLoaded', linkInterests);

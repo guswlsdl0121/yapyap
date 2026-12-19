@@ -405,6 +405,7 @@ input:not([type=radio],[type=checkbox]):focus,select:focus{outline:none;border-c
 .topic-add{display:flex;gap:8px;align-items:stretch}
 .topic-add input{flex:1;min-width:0}
 .topic-add button{width:auto;flex:none;padding:0 18px;white-space:nowrap;margin:0}
+.santa-pass .ai-links{display:block;margin-top:4px;opacity:.8}
 </style>
   <style>
 .schedule{display:grid;gap:11px}
@@ -5151,6 +5152,34 @@ var SantaDomain = (function(exports) {
 		const group = groupOf(a);
 		return Math.max(dice >= CLOSE ? dice : 0, group >= 0 && group === groupOf(b) ? GROUP : 0);
 	}
+	/** 관심사로 받을 수 있는 낱말이면 다듬어 돌려준다. 한글·영문·숫자와 낱말 사이 공백, 1~8자. 아니면 null */
+	function interestWord(raw) {
+		if (typeof raw !== "string") return null;
+		const word = raw.trim().replace(/^#+/, "").trim();
+		return /^[가-힣a-zA-Z0-9]+( [가-힣a-zA-Z0-9]+)*$/.test(word) && word.length <= 8 ? word : null;
+	}
+	const MAX_RELATED = 5;
+	const LINK = .8;
+	/**
+	* AI 응답에서 내가 물어본 관심사의 연결어만 남긴다. 낱말 규칙에 맞지 않는 말, 관심사와 같은 말, 중복은 버리고
+	* 관심사 하나에 5개까지만 둔다. 응답 형태가 다르면 빈 결과다.
+	*/
+	function relatedInterests(links, tags) {
+		const out = {};
+		if (!Array.isArray(links)) return out;
+		for (const link of links) {
+			if (link === null || typeof link !== "object") continue;
+			const { tag, related } = link;
+			if (typeof tag !== "string" || !tags.includes(tag) || out[tag] || !Array.isArray(related)) continue;
+			const words = [];
+			for (const raw of related) {
+				const word = interestWord(raw);
+				if (word && word !== tag && !words.includes(word) && words.length < MAX_RELATED) words.push(word);
+			}
+			if (words.length) out[tag] = words;
+		}
+		return out;
+	}
 	const clean = (tags) => Array.isArray(tags) ? [...new Set(tags.filter((t) => typeof t === "string" && !!t))] : [];
 	/** 여러 사람의 관심사에서 드문 말일수록 큰 가중치를 준다: ln((N+1)/(df+1)) + 1 */
 	function interestWeights(community) {
@@ -5162,27 +5191,36 @@ var SantaDomain = (function(exports) {
 	/**
 	* 두 사람의 관심사 유사도. 한쪽의 관심사마다 상대 쪽에서 가장 가까운 말을 찾아 가중 평균을 내고(Monge–Elkan),
 	* 양쪽에서 잰 값을 평균한다. score는 0~1, shared는 같은 말, similar는 같지는 않지만 이어지는 상대의 말.
+	* related는 내 관심사마다 AI가 이어 준 말이다. 이어 준 말이 상대의 말과 닿으면 0.8을 곱해 친다.
 	*/
-	function interestMatch(mine, theirs, weight = () => 1) {
+	function interestMatch(mine, theirs, weight = () => 1, related = {}) {
 		const a = clean(mine), b = clean(theirs);
 		if (!a.length || !b.length) return {
 			score: 0,
 			shared: [],
 			similar: []
 		};
-		const side = (from, to) => {
+		const direct = (word, other) => {
+			if (word === other) return 1;
+			const dice = textSimilarity(word, other);
+			return dice >= CLOSE ? dice : 0;
+		};
+		const near = (own, other) => Math.max(interestSimilarity(own, other), ...clean(related[own]).map((word) => LINK * direct(word, other)));
+		const side = (from, best) => {
 			let total = 0, sum = 0;
 			for (const tag of from) {
 				const w = weight(tag);
 				total += w;
-				sum += w * Math.max(...to.map((other) => interestSimilarity(tag, other)));
+				sum += w * best(tag);
 			}
 			return sum / total;
 		};
+		const forward = side(a, (own) => Math.max(...b.map((other) => near(own, other))));
+		const backward = side(b, (other) => Math.max(...a.map((own) => near(own, other))));
 		return {
-			score: Math.round((side(a, b) + side(b, a)) / 2 * 100) / 100,
+			score: Math.round((forward + backward) / 2 * 100) / 100,
 			shared: b.filter((tag) => a.includes(tag)),
-			similar: b.filter((tag) => !a.includes(tag) && a.some((own) => interestSimilarity(own, tag) > 0))
+			similar: b.filter((tag) => !a.includes(tag) && a.some((own) => near(own, tag) > 0))
 		};
 	}
 	// web/src/domain/gift.ts
@@ -5307,9 +5345,8 @@ var SantaDomain = (function(exports) {
 		if (!Array.isArray(input)) return [];
 		const tags = [];
 		for (const raw of input) {
-			if (typeof raw !== "string") continue;
-			const tag = raw.trim().replace(/^#+/, "").trim();
-			if (/^[가-힣a-zA-Z0-9]+( [가-힣a-zA-Z0-9]+)*$/.test(tag) && tag.length <= 8 && !tags.includes(tag)) tags.push(tag);
+			const tag = interestWord(raw);
+			if (tag && !tags.includes(tag)) tags.push(tag);
 			if (tags.length === 3) break;
 		}
 		return tags;
@@ -5400,11 +5437,11 @@ var SantaDomain = (function(exports) {
 			}
 		};
 	}
-	function bySharedInterests(gifts, people, interests) {
+	function bySharedInterests(gifts, people, interests, related = {}) {
 		const weight = interestWeights(people.map((person) => record(person) ? person.tags : null));
 		function score(g) {
 			const person = g.peer === null ? null : people[g.peer];
-			return record(person) ? interestMatch(interests, person.tags, weight).score : 0;
+			return record(person) ? interestMatch(interests, person.tags, weight, related).score : 0;
 		}
 		return [...gifts].sort((a, b) => score(b) - score(a));
 	}
@@ -5429,11 +5466,13 @@ var SantaDomain = (function(exports) {
 	exports.interestMatch = interestMatch;
 	exports.interestSimilarity = interestSimilarity;
 	exports.interestWeights = interestWeights;
+	exports.interestWord = interestWord;
 	exports.maxInterests = maxInterests;
 	exports.nationalTree = nationalTree;
 	exports.places = places;
 	exports.proposalTimes = proposalTimes;
 	exports.receivedGift = receivedGift;
+	exports.relatedInterests = relatedInterests;
 	exports.santaGift = santaGift;
 	exports.santaInterests = santaInterests;
 	exports.santaProfile = santaProfile;
@@ -5459,7 +5498,7 @@ const neighbors = [
   { name:'소복이', avatar:2, tags:['디저트','베이킹','커피'], carrying:false },
   { name:'겨울잠', ageBand:'30대', avatar:4, tags:['향기','캠핑','인테리어'], carrying:true },
   { name:'달토끼', avatar:3, tags:['패션','뜨개질','산책'], carrying:true },
-  { name:'빙수', ageBand:'30대', avatar:5, tags:['커피','여행','홈카페'], carrying:false },
+  { name:'빙수', ageBand:'30대', avatar:5, tags:['애플','여행','홈카페'], carrying:false },
   { name:'루돌프', avatar:1, tags:['사진','여행','산책'], carrying:true },
 ];
 const modes = { real:'대면 교환', digital:'비대면 교환' };
@@ -5468,7 +5507,10 @@ const myTags = [];
 const interests = person => person.tags.filter(tag => myTags.includes(tag));
 // Ranking uses one score: jamo-bigram Dice per word, then IDF-weighted Monge–Elkan per person.
 const interestWeight = SantaDomain.interestWeights(neighbors.map(person=>person.tags));
-const matchWith = person => SantaDomain.interestMatch(myTags,person.tags,interestWeight);
+// demo.related holds the words the server's AI linked to my interests (아이폰 → 애플). Empty when no key is set.
+const matchWith = person => SantaDomain.interestMatch(myTags,person.tags,interestWeight,demo.related);
+const aiLinks = () => myTags.filter(tag=>demo.related?.[tag]?.length)
+  .map(tag=>tag+' → '+demo.related[tag].slice(0,3).join(', ')).join(' · ');
 function interestLabel(person) {
   if (!myTags.length) return '내 관심사 미설정';
   const {shared, similar} = matchWith(person);
@@ -6020,7 +6062,7 @@ function readDemo() {
   try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
   catch { return {}; }
 }
-const demo = { placements:{}, offers:[], custom:[], drafts:[], sound:true, blocked:[], ...readDemo() };
+const demo = { placements:{}, related:{}, offers:[], custom:[], drafts:[], sound:true, blocked:[], ...readDemo() };
 const newUserId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
 const myName = () => escapeText(demo.profile?.name || '');
 function publicSelf() {
@@ -6057,7 +6099,7 @@ const itemById = id => allItems().find(item => item.id === id);
 const available = item => !demo.blocked.includes(item.peer) &&
   !demo.offers.some(o => o.status !== 'pending' && (o.mine === item.id || o.theirs === item.id));
 const mineList = (method=mode) => allItems().filter(item => item.mode === method && item.peer === null && available(item));
-const rankedPeers = gifts => SantaDomain.bySharedInterests(gifts,neighbors,myTags);
+const rankedPeers = gifts => SantaDomain.bySharedInterests(gifts,neighbors,myTags,demo.related);
 const peerList = (method=mode) => rankedPeers(allItems().filter(item =>
   item.mode === method && item.peer !== null && available(item)));
 const selected = () => selection[mode];
@@ -6195,6 +6237,21 @@ action.pick = id => {
   selection.real.mine = id;
   action.start();
 };
+// Ask the server which words go with my interests. The API key never reaches this page,
+// and when the request fails the rule-based similarity keeps working on its own.
+async function linkInterests() {
+  const tags = [...myTags];
+  if (!tags.length || tags.every(tag=>demo.related?.[tag])) return;
+  try {
+    const response = await fetch('/api/interests',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tags})});
+    if (!response.ok) return;
+    const {related} = await response.json();
+    if (tags.join() !== myTags.join()) return;
+    demo.related = SantaDomain.relatedInterests(Object.entries(related||{}).map(([tag,words])=>({tag,related:words})),tags);
+    save();
+    if (!panel.open && !location.hash.startsWith('#map')) render();
+  } catch { /* offline single-file demo */ }
+}
 function submitProfile(form) {
   const f = new FormData(form);
   const creating = !demo.profile;
@@ -6205,6 +6262,8 @@ function submitProfile(form) {
   if (!profile) return notice('닉네임을 1~8자로 입력해 주세요.');
   demo.profile = profile;
   myTags.splice(0,myTags.length,...profile.tags);
+  demo.related = Object.fromEntries(Object.entries(demo.related||{}).filter(([tag])=>profile.tags.includes(tag)));
+  linkInterests();
   for (const choice of Object.values(selection)) delete choice.theirs;
   save();
   panel.close();
@@ -6250,6 +6309,7 @@ window.addEventListener('hashchange', () => {
   render();
 });
 window.addEventListener('DOMContentLoaded', render);
+window.addEventListener('DOMContentLoaded', linkInterests);
 
 ;
 'use strict';
@@ -6819,7 +6879,7 @@ action.reset = () => sheet('처음부터 다시 해볼까요?',`
   <p class="sub">이 브라우저의 프로필, 교환 내역, 직접 담은 선물과 차단 목록이 지워져요.</p>
   ${btn('resetYes','초기화하기')}${btn('close','취소','','secondary')}`);
 action.resetYes = () => {
-  giftTab='prepared'; demo.placements={}; demo.offers=[]; demo.custom=[]; demo.blocked=[]; demo.drafts=[]; delete demo.profile;
+  giftTab='prepared'; demo.placements={}; demo.related={}; demo.offers=[]; demo.custom=[]; demo.blocked=[]; demo.drafts=[]; delete demo.profile;
   myTags.length = 0;
   selection.real={}; selection.digital={};
   search=null;
@@ -7304,6 +7364,7 @@ function renderInbox() {
         <span class="pass-label">산타 프로필</span>
         <strong>${myName()}${ageTag(publicSelf())}</strong>
         <small>${myTags.map(t=>'<span>#'+t+'</span>').join(' ')||'공개 관심사 없음'}</small>
+        ${aiLinks()?'<small class="ai-links">AI 연결 · '+aiLinks()+'</small>':''}
       </span>
       <span class="pass-edit">프로필 수정${icon('right')}</span>
       <span class="wreath" aria-hidden="true"></span>`,'','santa-pass')}

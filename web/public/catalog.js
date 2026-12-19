@@ -7,7 +7,7 @@ const neighbors = [
   { name:'소복이', avatar:2, tags:['디저트','베이킹','커피'], carrying:false },
   { name:'겨울잠', ageBand:'30대', avatar:4, tags:['향기','캠핑','인테리어'], carrying:true },
   { name:'달토끼', avatar:3, tags:['패션','뜨개질','산책'], carrying:true },
-  { name:'빙수', ageBand:'30대', avatar:5, tags:['커피','여행','홈카페'], carrying:false },
+  { name:'빙수', ageBand:'30대', avatar:5, tags:['애플','여행','홈카페'], carrying:false },
   { name:'루돌프', avatar:1, tags:['사진','여행','산책'], carrying:true },
 ];
 const modes = { real:'대면 교환', digital:'비대면 교환' };
@@ -16,7 +16,10 @@ const myTags = [];
 const interests = person => person.tags.filter(tag => myTags.includes(tag));
 // Ranking uses one score: jamo-bigram Dice per word, then IDF-weighted Monge–Elkan per person.
 const interestWeight = SantaDomain.interestWeights(neighbors.map(person=>person.tags));
-const matchWith = person => SantaDomain.interestMatch(myTags,person.tags,interestWeight);
+// demo.related holds the words the server's AI linked to my interests (아이폰 → 애플). Empty when no key is set.
+const matchWith = person => SantaDomain.interestMatch(myTags,person.tags,interestWeight,demo.related);
+const aiLinks = () => myTags.filter(tag=>demo.related?.[tag]?.length)
+  .map(tag=>tag+' → '+demo.related[tag].slice(0,3).join(', ')).join(' · ');
 function interestLabel(person) {
   if (!myTags.length) return '내 관심사 미설정';
   const {shared, similar} = matchWith(person);

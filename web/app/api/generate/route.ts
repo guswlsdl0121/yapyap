@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { buildPrompt } from "@/src/ai/prompt";
 import { generateJson } from "@/src/ai/generate";
 import { AiVerdictSchema, FALLBACK_VERDICT, normalizeVerdict } from "@/src/domain/verdict";
-import { LIMITS } from "@/src/config/event";
+import { AI_MODEL, LIMITS } from "@/src/config/event";
 
 export async function POST(req: Request) {
   const { input } = (await req.json().catch(() => ({}))) as { input?: string };
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const r = await generateJson(prompt, AiVerdictSchema, FALLBACK_VERDICT, {
     fetch,
     apiKey: process.env.GEMINI_API_KEY,
-    model: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
+    model: AI_MODEL,
     timeoutMs: LIMITS.aiTimeoutMs,
   });
   if (r.source === "fallback") console.warn("[ai] fallback:", r.reason);

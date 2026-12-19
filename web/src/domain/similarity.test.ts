@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textSimilarity, interestSimilarity, interestWeights, interestMatch } from "./similarity";
+import { textSimilarity, interestSimilarity, interestWeights, interestMatch, interestWord, relatedInterests } from "./similarity";
 
 describe("textSimilarity: 자모 2글자 묶음의 Dice 계수", () => {
   it("같은 말은 1이다", () => expect(textSimilarity("커피", "커피")).toBe(1));
@@ -96,5 +96,66 @@ describe("interestMatch: 두 사람의 관심사 유사도", () => {
     expect(rare).toBeGreaterThan(common);
     expect(interestMatch(["커피", "뜨개질"], ["뜨개질", "여행"]).score)
       .toBe(interestMatch(["커피", "뜨개질"], ["커피", "여행"]).score);
+  });
+});
+
+describe("interestWord: 관심사로 받을 수 있는 낱말", () => {
+  it("앞뒤 공백과 맨 앞의 #을 떼고 돌려준다", () => {
+    expect(interestWord("  #아이폰 ")).toBe("아이폰");
+    expect(interestWord("AI 그림")).toBe("AI 그림");
+  });
+  it("8자까지 받고 9자는 받지 않는다", () => {
+    expect(interestWord("가".repeat(8))).toBe("가".repeat(8));
+    expect(interestWord("가".repeat(9))).toBeNull();
+  });
+  it("빈 값, 기호, 문자열이 아닌 값은 받지 않는다", () => {
+    for (const bad of ["", "  ", "<b>", "a&b", "애플!", 3, null, undefined]) expect(interestWord(bad)).toBeNull();
+  });
+});
+
+describe("relatedInterests: AI가 이어 준 말 정리", () => {
+  const links = [{tag:"아이폰", related:["애플", " #스마트폰 ", "애플", "아이폰", "<script>", "전자기기"]}];
+  it("물어본 관심사의 연결어만 다듬어 남긴다", () => {
+    expect(relatedInterests(links, ["아이폰"])).toEqual({아이폰:["애플", "스마트폰", "전자기기"]});
+  });
+  it("관심사 하나에 5개까지만 둔다", () => {
+    const many = [{tag:"아이폰", related:["가","나","다","라","마","바","사"]}];
+    expect(relatedInterests(many, ["아이폰"]).아이폰).toEqual(["가","나","다","라","마"]);
+  });
+  it("물어보지 않은 관심사와 같은 관심사의 두 번째 응답은 버린다", () => {
+    const extra = [...links, {tag:"커피", related:["카페"]}, {tag:"아이폰", related:["삼성"]}];
+    expect(Object.keys(relatedInterests(extra, ["아이폰"]))).toEqual(["아이폰"]);
+    expect(relatedInterests(extra, ["아이폰"]).아이폰).not.toContain("삼성");
+  });
+  it("응답 형태가 다르거나 남는 말이 없으면 빈 결과다", () => {
+    expect(relatedInterests(null, ["아이폰"])).toEqual({});
+    expect(relatedInterests("애플", ["아이폰"])).toEqual({});
+    expect(relatedInterests([null, 3, {tag:"아이폰"}, {tag:"아이폰", related:"애플"}], ["아이폰"])).toEqual({});
+    expect(relatedInterests([{tag:"아이폰", related:["!!", "아이폰"]}], ["아이폰"])).toEqual({});
+  });
+});
+
+describe("interestMatch: AI가 이어 준 말로 다른 낱말을 같은 관심사로 본다", () => {
+  const related = {아이폰:["애플", "스마트폰"]};
+  it("이어 준 말이 없으면 아이폰과 애플은 닿지 않는다", () => {
+    expect(interestMatch(["아이폰"], ["애플", "여행"])).toEqual({score:0, shared:[], similar:[]});
+  });
+  it("이어 준 말이 상대의 관심사와 같으면 비슷한 관심사로 잡는다", () => {
+    const m = interestMatch(["아이폰"], ["애플", "여행"], undefined, related);
+    expect(m.shared).toEqual([]);
+    expect(m.similar).toEqual(["애플"]);
+    expect(m.score).toBe(0.6);
+  });
+  it("직접 같은 말을 고른 상대보다는 낮다", () => {
+    const linked = interestMatch(["아이폰"], ["애플"], undefined, related).score;
+    expect(linked).toBe(0.8);
+    expect(interestMatch(["애플"], ["애플"]).score).toBeGreaterThan(linked);
+  });
+  it("이어 준 말이 묶음으로만 닿는 상대는 잇지 않는다", () => {
+    const loose = {아이폰:["케이스", "에어팟"]};
+    expect(interestMatch(["아이폰"], ["커피", "디저트"], undefined, loose)).toEqual({score:0, shared:[], similar:[]});
+  });
+  it("이어 준 말과 상관없는 상대는 여전히 0이다", () => {
+    expect(interestMatch(["아이폰"], ["캠핑"], undefined, related).score).toBe(0);
   });
 });

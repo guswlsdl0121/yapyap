@@ -148,3 +148,4 @@ input:not([type=radio],[type=checkbox]):focus,select:focus{outline:none;border-c
 .topic-add{display:flex;gap:8px;align-items:stretch}
 .topic-add input{flex:1;min-width:0}
 .topic-add button{width:auto;flex:none;padding:0 18px;white-space:nowrap;margin:0}
+.santa-pass .ai-links{display:block;margin-top:4px;opacity:.8}

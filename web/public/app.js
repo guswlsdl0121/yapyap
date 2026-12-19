@@ -161,11 +161,18 @@ function postcardTopics(topics, common, max=topics.length) {
   const sorted = topics.filter(t=>common.includes(t)).concat(topics.filter(t=>!common.includes(t)));
   return `<span class="subjects">${sorted.slice(0,max).map(t=>`<span class="${common.includes(t)?'match':''}">#${t}</span>`).join('') || '관심사 미설정'}</span>`;
 }
-// The exchange animation only receives wrapped gifts. The catalog stays private.
+// The artwork uses only the exchange method and public price band.
+function wrappedArt(gift, color='') {
+  if (gift.mode === 'digital') {
+    return `<svg class="digital-parcel ${colorKey(gift)}" aria-hidden="true"><use href="#digital-parcel"/></svg>`;
+  }
+  return `<span class="box ${color}"></span>`;
+}
+// Both participants have the same price band.
 function renderExchange(theirs) {
   const parcel = (position,color,person) => `<div class="column ${position}">
     <div class="platform"><div class="flight"><div class="parcel">
-      <span class="box ${color}"></span></div>
+      ${wrappedArt(theirs,color)}</div>
       <span class="flight-badge">${avatar(person.avatar)}</span>
     </div></div></div>`;
   screenRoot.innerHTML = `<div class="sky"></div><div class="arena">

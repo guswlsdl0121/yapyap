@@ -1,111 +1,172 @@
-.digital-browser,.digital-swipe,.digital-present {
+main.exchange:has(.digital-browser) {flex: 1 0 420px}
+nav a[href="#exchange"][aria-current] {color: #d53540}
+.digital-browser {
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-.digital-browser {
-  container-type: size;
   flex: 1;
   min-height: 0;
 }
 .digital-empty {margin: auto}
-.digital-top,.digital-stage {
-  width: 100%;
+.digital-top,.digital-stage,.digital-labels {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.digital-top {padding: clamp(10px,2.6cqh,22px) 5cqw 0}
-.digital-top h1 {font-size: clamp(20px,5.8cqw,25px); font-weight: 820; letter-spacing: -.045em}
-.digital-top small {font: 800 14px Nunito,sans-serif; color: #32567a; margin-left: 4px}
-.digital-list-btn,.digital-stage .round {
-  background: var(--frost);
-  box-shadow: var(--blue-shadow);
-  height: 42px;
-}
-.digital-list-btn {border-radius: 30px; padding: 0 14px; font-size: 14px; gap: 5px}
-.digital-list-btn .icon {width: 17px}
-.digital-swipe {
+.digital-top {
   width: 90%;
-  flex: 1;
-  min-height: 0;
+  margin: auto 0;
+  padding-top: 6px;
+  max-height: 48px;
+}
+.digital-top h1 {font-size: clamp(20px,5.8cqw,25px); font-weight: 770; letter-spacing: -.045em}
+.digital-top small {font: 800 14px Nunito,sans-serif; color: #32567a; margin-left: 3px}
+.digital-list-btn {
+  border-radius: 30px;
+  background: #ffffffa8;
+  height: 42px;
+  padding: 0 15px;
+  font-size: 14px;
+  gap: 6px;
+}
+.digital-list-btn .icon {width: 17px}
+.digital-postcard {
+  --berry: #b72f3e;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) repeat(4,auto);
+  grid-template-columns: minmax(0,1fr);
+  flex: none;
+  width: 90%;
+  height: min(109cqw, 100cqh - 178px, 438px);
+  padding: 17px 5cqw 15px;
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse at top left,#d6ccfa,transparent 48%),
+    radial-gradient(ellipse at 86% 92%,#b3f0fc,transparent 58%),
+    linear-gradient(144deg,#edf4ff,#d5e7fc 55%,#c1e9ff);
+  box-shadow: inset 0 0 0 1px #fffc,0 12px 28px #1e407714;
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
-.digital-stage {flex: 1; min-height: 0; container-type: size}
-.digital-stage .round {width: 42px}
+.digital-postcard:before {
+  width: 112%;
+  left: 22%;
+  bottom: -25%;
+  opacity: .13;
+  transform: rotate(-26deg);
+}
+.digital-labels,.digital-labels .price-label {font-size: 14px; font-weight: 700; color: #2e455e}
+.digital-labels>span:first-child {background: #ffffffb8; border-radius: 99px; padding: 6px 12px}
+.digital-labels .price-label {gap: 7px}
+.digital-labels .price-label:before {width: 10px; height: 10px}
+.digital-stage {
+  container-type: size;
+  min-height: 0;
+  margin: 4px -6px 8px;
+}
+.digital-stage .round {
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle,#fffa 16px,transparent 17px);
+  color: #1b2c44;
+}
 .digital-stage .round .icon {width: 19px; stroke-width: 2.7}
+.digital-stage .round:disabled {opacity: .38}
 .digital-present {
-  --box: min(59cqw,100cqh - 80px,224px);
-  gap: clamp(12px,6cqh,20px);
-  animation: parcel-in .3s cubic-bezier(.2,.85,.32,1.14);
+  position: relative;
+  width: min(48cqw,100cqh,144px);
+  aspect-ratio: 1;
+  animation: parcel-in .28s ease-out;
 }
-@keyframes parcel-in {from {opacity: .35; scale: .88}}
-.digital-present .owner {color: #213f57; font-size: 15px; gap: 6px}
-.digital-present .owner:before {content: ''; background: var(--tone); border-radius: 50%; width: 9px; height: 9px}
-.digital-present .box {
-  transform: translateX(5%) rotate(-5deg);
-  filter: var(--tint) drop-shadow(0 9px 8px #31497324);
-  animation: float 4s ease-in-out infinite;
+@keyframes parcel-in {from {opacity: .5; scale: .92}}
+.digital-present:before {
+  content: '';
+  position: absolute;
+  bottom: -6%;
+  left: 11%;
+  width: 78%;
+  height: 12%;
+  background: #365c963d;
+  border-radius: 50%;
+  filter: blur(7px);
 }
-.digital-present.band-0 .box {background-position: right; transform: translateX(-5%) rotate(5deg)}
-.digital-postcard {
-  --stamp: clamp(46px,8cqh,58px);
-  flex: none;
+.digital-parcel {
+  display: block;
   width: 100%;
-  padding: clamp(16px,3.1cqh,25px) 5.5cqw;
-  border-radius: 28px;
-  box-shadow: inset 0 0 0 1px #fffb,0 7px 25px #39609a15;
+  height: 100%;
+  color: var(--tone);
+  rotate: -4deg;
+  filter: drop-shadow(0 5px 5px #2c507014);
 }
-.digital-postcard:before {width: 110%; left: 51%; bottom: -29%}
-.digital-postcard .salutation {font-size: clamp(20px,3.8cqh,26px)}
-.digital-postcard .from {margin-top: 3px; font-size: 15px}
-.digital-postcard .seal {left: auto; right: 5cqw; top: clamp(16px,3cqh,23px)}
-.digital-postcard p {
-  margin: clamp(12px,2.7cqh,22px) 0 clamp(10px,2.4cqh,18px);
-  font-size: clamp(16px,2.62cqh,19px);
-  font-weight: 640;
-  line-height: 1.48;
-  word-break: keep-all;
-  text-wrap: pretty;
+.digital-parcel.band-1 {color: #bd2a20}
+.digital-present .digital-parcel {animation: float 4s ease-in-out infinite}
+.digital-person {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: clamp(23px,6.9cqw,29px);
+  font-weight: 780;
+  letter-spacing: -.045em;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #417db938;
 }
+.digital-person .avatar {width: 1.12em; background-color: #ffffff94}
+.digital-person .age-band {margin: 0; background: #ffffff96}
 .digital-interests {display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px}
-.digital-interests b {
+.digital-interests b,.digital-postcard .subjects span {
   font-size: 13px;
   padding: 4px 8px;
   border-radius: 7px;
   background: #ffffffac;
   color: #315677;
 }
-.digital-interests b.shared {color: white; background: #095ccf}
+.digital-interests b.shared {color: #fff; background: #095ccf}
 .digital-interests .subjects {font-size: 14px; gap: 6px; color: #384e67}
 .digital-interests .match {color: #084eae; text-decoration: underline; text-underline-offset: 3px}
+.digital-postcard .digital-interests {align-items: start; flex-direction: column; margin: 13px 0 11px}
+.digital-postcard .subjects span {background: #ffffff8a; color: #344e69}
+.digital-postcard .subjects .match {background: #ffffffcf; color: #0958bf; text-decoration: none}
+.digital-message strong {font: 870 17px/1.25 Nunito,sans-serif; color: var(--berry); letter-spacing: -.02em}
+.digital-message p {
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 610;
+  color: #304760;
+  word-break: keep-all;
+  max-width: 16em;
+  margin: 4px 0 0;
+  min-height: 2.9em;
+}
+.digital-signature {margin-top: 10px; text-align: center; font: 950 15px/1.1 Nunito,sans-serif; letter-spacing: -.055em; color: var(--berry)}
+.digital-signature span {color: #395775}
 .digital-hint {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin: clamp(8px,2cqh,16px) 0;
+  margin: clamp(12px,14cqh - 68px,40px) 0;
   font-size: 14px;
   font-weight: 620;
   color: #3e5772;
 }
 .digital-hint .icon {width: 15px}
-.digital-browser .exchange-btn {width: 90%; flex: none; margin-bottom: clamp(10px,2.8cqh,22px)}
+.digital-browser .exchange-btn {width: 90%; flex: none; margin-bottom: auto}
 .digital-list .subjects {flex-wrap: wrap; gap: 3px 7px; font-size: 13px}
 .digital-list .row {gap: 10px}
 .digital-list .avatar {width: 44px}
-@container (max-width:359px) {
-  .digital-postcard .subjects,.digital-interests b {font-size: 12px}
-  .digital-interests b {padding-inline: 6px}
-}
-@container (max-height:230px) {
-  .digital-present {--box: min(56cqw,100cqh - 60px)}
-  .digital-present .owner {font-size: 13px; height: 27px}
-}
-@container (max-height:570px) {
-  .digital-postcard .from b {font-size: 16px}
-  .digital-postcard p {font-size: 15px; margin: 10px 0}
-  .digital-hint {font-size: 13px}
+@container (max-height: 560px) or (max-width: 359px) {
+  .digital-top {padding-top: 0}
+  .digital-list-btn {height: 37px; padding: 0 12px}
+  .digital-postcard {height: min(107cqw,100cqh - 148px); padding-block: 12px 10px; border-radius: 26px}
+  .digital-labels,.digital-labels .price-label {font-size: 13px}
+  .digital-labels>span:first-child {padding: 4px 10px}
+  .digital-person {font-size: 21px; padding-bottom: 8px}
+  .digital-postcard .digital-interests {margin: 8px 0; gap: 4px}
+  .digital-postcard .subjects span,.digital-interests b {font-size: 12px; padding: 3px 6px}
+  .digital-message strong {font-size: 15px}
+  .digital-message p {font-size: 14px; margin-top: 2px; line-height: 1.4; min-height: 2.8em}
+  .digital-signature {font-size: 13px; margin-top: 5px}
+  .digital-hint {font-size: 13px; margin: 10px 0}
   .digital-browser .exchange-btn {height: 46px; border-radius: 15px}
-  .digital-list-btn {height: 38px; padding: 0 12px}
 }

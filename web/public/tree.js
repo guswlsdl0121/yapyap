@@ -8,7 +8,7 @@ const currentCard = id => treeGifts(currentTree()).find(g=>g.id===id);
 const cardOwner = g => g.peer === null ? publicSelf() : neighbors[g.peer];
 const colorKey = g => 'band-'+priceBands.indexOf(g.band);
 const bandLabel = g => `<span class="price-label ${colorKey(g)}">${g.band}</span>`;
-const sealedBox = g => `<span class="sealed-box ${colorKey(g)}" aria-hidden="true"><span class="box"></span></span>`;
+const sealedBox = g => `<span class="sealed-box ${colorKey(g)}" aria-hidden="true">${wrappedArt(g)}</span>`;
 const treeVisit = (g, full=false) => `<span class="tree-visit">${icon('clock')}
   <span>${full?'방문 예정 ':''}<span class="visit-slot">${escapeText(visitLabel(g))}</span></span></span>`;
 function treeInterest(common) {

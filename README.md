@@ -42,7 +42,7 @@ npm run dev
 
 ## 배포
 
-- Vercel은 `web/`만 배포합니다. 루트 주소는 Next.js 첫 화면입니다.
+- Vercel은 `web/`만 배포합니다. `web/vercel.json`이 프레임워크를 Next.js로 지정합니다. 루트 주소는 Next.js 첫 화면입니다.
 - PR에서는 Actions가 API 테스트와 Compose 설정을 검사합니다. Vercel 미리보기는 별도로 진행되며 외부 기여자는 승인이 필요할 수 있습니다.
 - `main`에 푸시하면 Vercel이 자동 배포합니다. Actions가 배포 커밋과 DB 연결을 확인합니다. 검사 실패가 자동 배포를 막거나 되돌리지는 않습니다.
 - `/api/health`는 Vercel의 `SUPABASE_URL`과 `SUPABASE_PUBLISHABLE_KEY`로 기존 개발용 Supabase의 `board_posts` 테이블에 HEAD 요청을 보냅니다. 데이터는 읽어 오지 않습니다. 로컬 PostgreSQL과 별개이며 새 테이블로 전환할 때 이 경로도 갱신하세요.

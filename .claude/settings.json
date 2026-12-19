@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-gate.mjs\"", "timeout": 180 } ] }
+    ]
+  },
+  "permissions": {
+    "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.production)"]
+  }
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+# 모든 툴 공통 게이트: 커밋 전 check + 비밀값 검사
+set -e
+if git diff --cached --name-only | grep -qE '^\.env(\.local|\.production)?$'; then
+  echo "✗ .env 파일은 커밋할 수 없어요"; exit 1
+fi
+node scripts/scan-secrets.mjs --staged
+npm run -s check

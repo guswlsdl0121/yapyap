@@ -1,0 +1,14 @@
+{
+  "name": "yapyap",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix web && git config core.hooksPath .githooks && git config commit.template .gitmessage && git config core.commentChar \";\"",
+    "test": "npm --prefix web run -s test",
+    "check:domain": "node scripts/check-domain-tests.mjs",
+    "check": "npm --prefix web run -s typecheck && npm run -s check:domain && npm --prefix web run -s test",
+    "history:scan": "node scripts/scan-secrets.mjs history",
+    "history:pack": "bash scripts/pack-history.sh",
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build"
+  }
+}

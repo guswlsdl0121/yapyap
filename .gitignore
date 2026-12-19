@@ -7,3 +7,6 @@ supabase/.temp/
 supabase/.branches/
 infra/qr*.png
 .DS_Store
+*.zip
+*.tsbuildinfo
+.claude/.stop-gate-*

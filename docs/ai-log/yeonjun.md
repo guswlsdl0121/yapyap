@@ -1,0 +1,22 @@
+# yeonjun
+
+## 10:30 초기 세팅과 하네스 연결
+- 목표: 프론트(Next.js + TS), 백엔드(Node.js + TS) 초기 세팅과 스타터 하네스를 저장소에 연결하기
+- AI가 한 일: Claude Code로 `web/`에 create-next-app 스캐폴드, `server/`에 Express 서버, 스타터의 AGENTS.md·커맨드·훅·스크립트를 루트에 배치하고 경로를 `web/src`로 수정
+- 사람이 판단/거절한 것과 이유:
+  - 패키지 매니저는 pnpm, yarn 대신 npm 선택. 스타일링은 Tailwind CSS, 폴더는 `src/app` 대신 루트 `app` 선택
+  - 백엔드 프레임워크는 추천된 Fastify 대신 Express 선택
+  - `src/domain`, `src/ai`는 `server/`가 아니라 `web/`에 두고, 하네스는 루트에 설계하기로 결정
+- 검증: 루트 `npm run check` 통과(vitest 35개), `npm run build` 통과, 키 없이 `POST /api/generate`가 fallback 200, `GET :4000/health` 200, `npm run history:scan` 통과. `npm --prefix web run lint`는 스타터 코드의 `any` 4건으로 실패
+
+## 10:39 백엔드 배포 방식 결정, server 제거
+- 목표: 백엔드를 무료로 가볍게 배포할 방법 정하기
+- AI가 한 일: Railway, Render, Supabase, Vercel을 비교하고 Railway 계정 상태(크레딧 5달러, 구독 비활성, 하드 한도 최소 10달러)를 CLI로 확인. `server/`와 관련 스크립트·문서 참조 제거
+- 사람이 판단/거절한 것과 이유: Railway는 과금 가능성 때문에 거절. Express 별도 배포 대신 Vercel Route Handler(`web/app/api`)로 결정하고 `server/`는 PR에서 제외
+- 검증: 루트 `npm run check` 통과(vitest 35개)
+
+## 10:44 PR 없이 main에 바로 올리는 방식으로 전환
+- 목표: PR 리뷰와 머지에 쓰는 시간을 없애기
+- AI가 한 일: AGENTS.md §6(1 commit = 1 push, 커밋 메시지 템플릿)과 `.gitmessage` 작성, `npm run setup`에 템플릿 연결. PR #2의 커밋들을 템플릿 형식의 커밋 하나로 합쳐 main에 푸시
+- 사람이 판단/거절한 것과 이유: 해커톤에서는 PR과 머지 자체가 병목이라 브랜치와 PR을 쓰지 않기로 결정. 의사결정 기록은 커밋 메시지 본문에 남기기로 하고 본문 형식 예시를 직접 제시
+- 검증: 임시 저장소에서 `##` 제목 줄이 커밋에 남는 것 확인, 루트 `npm run check` 통과

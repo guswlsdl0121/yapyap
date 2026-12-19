@@ -49,9 +49,29 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
     pending.catch(error=>{ if (auth===pending) auth=null; notice(error.message); });
     return pending;
   }
+  // GET cache keyed by path. Per-user lists stay fresh (0ms) and only share an in-flight request.
+  const staleTimes={'trees/counts':30000,'gifts/digital':10000};
+  const queries=new Map();
+  let queryEpoch=0;
+  function cachedGet(key) {
+    const hit=queries.get(key);
+    if (hit?.pending) return hit.pending;
+    if (hit && Date.now()-hit.at<(staleTimes[key]||0)) return Promise.resolve(hit.data);
+    const epoch=queryEpoch;
+    const pending=request(key).then(data=>{
+      if (epoch===queryEpoch) queries.set(key,{at:Date.now(),data});
+      return data;
+    },error=>{ if (queries.get(key)?.pending===pending) queries.delete(key); throw error; });
+    queries.set(key,{pending});
+    return pending;
+  }
+  // Any write may change any list, so a write drops every cached answer.
+  function invalidateQueries() { queryEpoch++; queries.clear(); }
   async function api(path,method,body) {
     await sync();
-    return request(path,method,body);
+    if (!method || method==='GET') return cachedGet(path);
+    try { return await request(path,method,body); }
+    finally { invalidateQueries(); }
   }
   function formSubmit(id,handler) {
     const form=$(id);

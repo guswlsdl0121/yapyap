@@ -17,7 +17,6 @@ small{font-weight:700}
 .fir i{position:absolute;top:-7px;right:-8px;background:#106752;color:white;padding:2px 5px;border-radius:12px;font:700 12px system-ui}
 @media(max-height:500px){main{height:650px}}
 .compact{height:100dvh;grid-template-rows:minmax(0,1fr)}
-.compact header,.compact footer{display:none}
 .failure{position:absolute;z-index:10;left:8%;top:38%;width:84%;box-sizing:border-box;background:white;color:#962338;padding:16px;border-radius:15px}
 .fir,.person{width:34px;height:34px;position:relative}
 .tree-count,.badge{background:#0f634d;border:2px solid white;color:white;font:700 14px system-ui;border-radius:24px;box-shadow:0 3px 8px #17403945;padding:8px 10px;white-space:nowrap}

@@ -48,7 +48,7 @@ function renderMap() {
         ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
         <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
       </div>
-      <iframe title="Google 전국 트리 지도" src="/map#embedded" allow="geolocation"></iframe>
+      <iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>
       <div class="location-dock">
         <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
         ${btn('placeList',icon('list')+'장소 목록')}

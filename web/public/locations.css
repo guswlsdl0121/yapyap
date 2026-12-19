@@ -1,7 +1,11 @@
 /* The sky continues underneath the map. The markers retain their size while zooming. */
-.google-view .map-actions{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 10px}
+.google-view .map-actions{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 10px;position:relative;z-index:1}
 .google-view .map-actions .map-help,.google-view .map-actions a.map-location{position:static;pointer-events:auto;color:var(--accent);text-decoration:none}
-.google-view iframe{width:100%;border:0;flex:1 1 0;min-height:220px}
+.google-view iframe{
+  width:100%;border:0;flex:1 1 0;min-height:220px;margin-top:-38px;
+  /* Let the winter sky show through above the map. Keep the attribution fully visible. */
+  mask-image:linear-gradient(transparent,#0002 24px,#000b 76px,#000 116px);
+}
 .google-view .location-dock{position:static;margin:10px 14px 12px}
 main.map{
   flex-basis:430px;min-height:430px;

@@ -117,7 +117,8 @@ function renderTree(place, view='tree', edit) {
     </div>
     <div class="tree-heading">
       <h1 class="${info.name.length>18?'long-name':''}">${escapeText(info.name)}</h1>
-      <p>${escapeText(info.address || '트리 명소')} <span>·</span> 선물 <b>${gifts.length}개</b>${list && myTags.length ? ' <span>·</span> 관심사 비슷한 순' : ''}</p>
+      <p class="tree-address">${escapeText(info.address || '트리 명소')}</p>
+      <p>선물 <b>${gifts.length}개</b>${list && myTags.length ? ' <span>·</span> 관심사 비슷한 순' : ''}</p>
     </div>
     ${list?`<div class="tree-list rows">${gifts.map(giftListRow).join('')}</div>`:
       `<div class="tree-scene">

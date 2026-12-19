@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import { MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
-import { watchLocation, type Point } from "@/src/gps/location";
+import { valid, watchLocation, type Point } from "@/src/gps/location";
 import { connect, type Config } from "@/src/gps/presence";
 import type fallback from "@/src/gps/spots.json";
 
@@ -37,6 +37,10 @@ export default function MapPage() {
   const [me, setMe] = useState<Point | null>(null);
   const [others, setOthers] = useState<Point[]>([]);
   const [ready, setReady] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [notice, setNotice] = useState("");
+  const privatePin = useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
+  const accuracyRing = useRef<google.maps.Circle | null>(null);
 
   const [mapError, setMapError] = useState("");
   const [embedded, setEmbedded] = useState(false);
@@ -123,6 +127,8 @@ export default function MapPage() {
       delete auth.gm_authFailure;
       popup?.close();
       clusters?.setMap(null);
+      if (privatePin.current) privatePin.current.map = null;
+      accuracyRing.current?.setMap(null);
       session.current?.close();
       map.current = null;
     };
@@ -176,10 +182,74 @@ export default function MapPage() {
     if (map.current) fitTo(map.current, points);
   }
 
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 7500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  // A one-time fix stays on this map. Only the separate sharing control publishes.
+  function locate() {
+    const view = map.current;
+    if (!view || locating) return;
+    if (!navigator.geolocation) {
+      setNotice("위치 서비스를 지원하는 브라우저에서 HTTPS로 접속해 주세요.");
+      return;
+    }
+    setLocating(true);
+    setNotice("");
+    if (privatePin.current) privatePin.current.map = null;
+    accuracyRing.current?.setMap(null);
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (view !== map.current) return;
+      setLocating(false);
+      const point = { lat: coords.latitude, lng: coords.longitude };
+      if (!valid(point) || !Number.isFinite(coords.accuracy)) {
+        setNotice("위치 정보가 정확하지 않아요. 다시 시도해 주세요.");
+        return;
+      }
+      const ring = new google.maps.Circle({
+        map: view, center: point, radius: coords.accuracy, clickable: false,
+        strokeColor: "#1767ed", strokeOpacity: 0.35, strokeWeight: 1,
+        fillColor: "#1767ed", fillOpacity: 0.1,
+      });
+      accuracyRing.current = ring;
+      const marker = new google.maps.marker.AdvancedMarkerElement({
+        map: view, position: point, title: "조회한 내 위치", zIndex: 20000,
+      });
+      marker.append(pin("", "my-fix"));
+      privatePin.current = marker;
+      function focus() {
+        const bounds = ring.getBounds();
+        if (bounds && coords.accuracy > 300) view?.fitBounds(bounds, 44);
+        else view?.moveCamera({ center: point, zoom: 15 });
+      }
+      marker.addListener("click", focus);
+      focus();
+      setNotice("내 위치 · 정확도 약 " + Math.ceil(coords.accuracy) + "m");
+    }, e => {
+      if (view !== map.current) return;
+      setLocating(false);
+      setNotice(e.code === 1 ? "기기의 위치 서비스를 켜고 브라우저 사이트 설정에서 위치를 허용해 주세요."
+        : e.code === 3 ? "위치 확인 시간이 초과됐어요. 다시 시도해 주세요."
+        : "위치를 찾지 못했어요. 기기의 위치 서비스와 네트워크를 확인해 주세요.");
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
+
   return <main className={embedded ? "compact" : ""}>
     {mapError && <div className="failure" role="alert">{mapError}</div>}
     <header><a href="/#map">‹ 선물 지도</a><h1>전국 트리 지도</h1><b>산타크로스</b></header>
-    <section aria-label="전국 명소와 위치 공유 참여자" ref={mount}/>
+    <div className="map-wrap">
+      <section aria-label="전국 명소와 위치 공유 참여자" ref={mount}/>
+      <button className="locate" type="button" title="내 위치 보기" aria-label="내 위치 보기"
+        aria-busy={locating} disabled={!ready || locating} onClick={locate}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+          <path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>
+        </svg>
+      </button>
+      {(locating || notice) && <div className="fix-status" role="status">{locating ? "내 위치 확인 중…" : notice}</div>}
+    </div>
     <footer>
       <div className="counts">
         <button disabled={!data?.spots.length} onClick={() => fit(data?.spots ?? [])}>🎄 명소 {data?.spots.length ?? 0}곳</button>

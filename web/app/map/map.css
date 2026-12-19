@@ -23,3 +23,10 @@ small{font-weight:700}
 .tree-count,.badge{background:#0f634d;border:2px solid white;color:white;font:700 14px system-ui;border-radius:24px;box-shadow:0 3px 8px #17403945;padding:8px 10px;white-space:nowrap}
 .badge{position:absolute;top:-6px;right:-8px;padding:2px 5px;font-size:11px}
 .gm-style-iw a{display:inline-block;padding:6px 0;color:#116249;font:600 14px system-ui}
+.map-wrap{position:relative;min-height:0}
+.map-wrap section{height:100%}
+.locate{position:absolute;right:8px;bottom:126px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:white;color:#1767ed;border-radius:50%;box-shadow:0 2px 8px #14396840}
+.locate[aria-busy=true] svg{animation:locating 0.8s ease-in-out infinite alternate}
+@keyframes locating{to{opacity:.25}}
+.my-fix{width:16px;height:16px;background:#1767ed;border-radius:50%;border:3px solid white;box-shadow:0 0 0 9px #1767ed30,0 2px 6px #14396866;transform:translateY(50%)}
+.fix-status{position:absolute;bottom:34px;left:calc(50% - 20px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 120px);background:#102640ed;color:white;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.45;pointer-events:none;word-break:keep-all}

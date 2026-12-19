@@ -36,6 +36,13 @@ const SOLO = [
   { title: "공개는 내가 정한 만큼만", body: "닉네임만으로 시작해요. 성별은 나만 보고, 연령대는 공개를 켰을 때만 보여요." },
 ];
 
+// 관심사 연결에 쓰는 Gemini API. 내용은 docs/POLICY.md의 T-12와 맞춘다
+const AI_POINTS = [
+  { title: "AI는 낱말만, 순위는 코드가", body: "Gemini는 연관 낱말만 제안해요. 유사도 점수와 추천 순서는 테스트로 검증한 규칙이 계산해요." },
+  { title: "AI가 멈춰도 추천은 계속", body: "호출이 실패하거나 응답 형태가 틀리면 연관 낱말 없이 규칙만으로 추천해요." },
+  { title: "키는 서버에만", body: "API 키는 서버에만 두고 브라우저로 보내지 않아요." },
+];
+
 const STEPS = [
   { title: "산타가 되어 선물을 등록해요", body: "닉네임과 관심사로 프로필을 만들고 ‘내 선물’에 선물을 등록해요. 종류는 커피부터 기타까지 열 가지예요.", art: <i className="goods block w-20" style={goods(0)} /> },
   { title: "트리에 선물을 놓아요", body: "대면은 전국 지도에서 트리를 골라 준비한 선물을 놓고, 비대면은 산타의 엽서를 둘러봐요.", art: <span className="text-5xl">🎄</span> },
@@ -332,6 +339,34 @@ export default function Landing() {
                 {SOLO.map((f, i) => <Feature key={f.title} {...f} index={i} tone="pine" />)}
               </ul>
             </div>
+          </div>
+          <div className="mt-10 rounded-[32px] bg-ink p-7 text-white sm:p-10">
+            <Eyebrow className="text-[#a6d9ff]">POWERED BY GEMINI API</Eyebrow>
+            <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-[32px]">
+              글자가 달라도 같은 취향,
+              <br />
+              Gemini가 찾아 줘요
+            </h3>
+            <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-white/70">
+              글자만 비교하면 ‘아이폰’과 ‘애플’은 남남이에요. 직접 적은 관심사는 서버가 Gemini API에 연관 낱말을 물어, 말이 달라도 취향이 통하는 산타를 이어 줘요.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3 text-[15px] font-bold">
+              <span className="rounded-full bg-white px-4 py-2 text-ink">내 관심사 · 아이폰</span>
+              <span aria-hidden className="text-[#a6d9ff]">→</span>
+              <span className="rounded-full bg-santa px-4 py-2">Gemini 연관 낱말 · 애플, 스마트폰</span>
+              <span aria-hidden className="text-[#a6d9ff]">→</span>
+              <span className="rounded-full bg-white px-4 py-2 text-ink">상대 관심사 · 애플</span>
+              <span aria-hidden className="text-[#a6d9ff]">=</span>
+              <span className="rounded-full bg-white/12 px-4 py-2 ring-1 ring-white/25">비슷한 관심사</span>
+            </div>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+              {AI_POINTS.map(({ title, body }) => (
+                <li key={title} className="rounded-3xl bg-white/8 p-5 ring-1 ring-white/10">
+                  <h4 className="text-[17px] font-bold">{title}</h4>
+                  <p className="mt-2 text-[15px] leading-relaxed text-white/70">{body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

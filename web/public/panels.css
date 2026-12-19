@@ -145,3 +145,6 @@ input:not([type=radio],[type=checkbox]):focus,select:focus{outline:none;border-c
 .categories input:focus-visible+span{outline:3px solid #458afc}
 .categories input:checked+span{background:var(--accent);color:white}
 .filters label{flex:1}
+.topic-add{display:flex;gap:8px;align-items:stretch}
+.topic-add input{flex:1;min-width:0}
+.topic-add button{width:auto;flex:none;padding:0 18px;white-space:nowrap;margin:0}

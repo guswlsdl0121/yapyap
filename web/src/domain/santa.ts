@@ -1,7 +1,9 @@
-import { ageBands, genders, giftKinds, places, topics, demoClock } from "../config/santa";
+import { ageBands, genders, giftKinds, places, topics, demoClock, suggestedTopics, maxInterests } from "../config/santa";
+import { interestMatch, interestWeights } from "./similarity";
 import { band, bands } from "./gift";
 
-export { ageBands, genders, giftKinds, places, topics, demoClock, band, bands };
+export { ageBands, genders, giftKinds, places, topics, demoClock, suggestedTopics, maxInterests, band, bands };
+export { textSimilarity, interestSimilarity, interestWeights, interestMatch } from "./similarity";
 
 function record(input: unknown): input is Record<string, unknown> {
   return input !== null && typeof input === "object";
@@ -13,11 +15,23 @@ export function santaProfile(input: unknown, id: string) {
   if (!name || name.length > 8) return null;
   const age = typeof input.age === "string" && ageBands.includes(input.age) ? input.age : "";
   const gender = typeof input.gender === "string" && genders.includes(input.gender) ? input.gender : "";
-  const tags = Array.isArray(input.tags) ? input.tags : [];
   return {
     id, name, age, gender, shareAge: !!age && input.shareAge === true,
-    tags: topics.filter(tag => tags.includes(tag)),
+    tags: santaInterests(input.tags),
   };
+}
+
+// Interests may be typed in freely, so only plain words survive: no markup can reach a postcard.
+export function santaInterests(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  const tags: string[] = [];
+  for (const raw of input) {
+    if (typeof raw !== "string") continue;
+    const tag = raw.trim().replace(/^#+/, "").trim();
+    if (/^[가-힣a-zA-Z0-9]+( [가-힣a-zA-Z0-9]+)*$/.test(tag) && tag.length <= 8 && !tags.includes(tag)) tags.push(tag);
+    if (tags.length === maxInterests) break;
+  }
+  return tags;
 }
 
 export function santaPublicProfile(profile: ReturnType<typeof santaProfile>) {
@@ -110,11 +124,10 @@ export function santaRegistration(input: unknown, visit: unknown) {
 export function bySharedInterests<T extends {peer: number | null}>(
   gifts: readonly T[], people: readonly unknown[], interests: readonly string[],
 ): T[] {
-  const mine = new Set(interests);
+  const weight = interestWeights(people.map(person => record(person) ? person.tags : null));
   function score(g: T) {
     const person = g.peer === null ? null : people[g.peer];
-    if (!record(person) || !Array.isArray(person.tags)) return 0;
-    return [...new Set(person.tags)].filter(tag => mine.has(tag)).length;
+    return record(person) ? interestMatch(interests, person.tags, weight).score : 0;
   }
   return [...gifts].sort((a,b) => score(b) - score(a));
 }

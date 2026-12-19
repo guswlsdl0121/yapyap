@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaRegistration, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes,
+  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaRegistration, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes, santaInterests,
 } from "./santa";
 
 const profile = { name: " 별 ", age: "20대", shareAge: true, gender: "여성", tags: ["커피"] };
@@ -239,6 +239,39 @@ describe("공통 관심사가 많은 상대부터", () => {
   });
   it("잘못된 프로필을 만나도 다른 상대가 남는다", () => {
     expect(bySharedInterests(items,[null,people[1]],["커피"]).map(g=>g.peer)).toEqual([1,0,2,3]);
+  });
+});
+
+describe("관심사는 직접 입력을 받되 최대 3개다", () => {
+  it("기본 관심사와 직접 입력한 관심사를 함께 받는다", () => {
+    expect(santaInterests(["커피", " 러닝 ", "#보드게임"])).toEqual(["커피", "러닝", "보드게임"]);
+  });
+  it("3개까지만 남기고 중복은 한 번만 센다", () => {
+    expect(santaInterests(["커피", "커피", "독서", "여행", "사진"])).toEqual(["커피", "독서", "여행"]);
+  });
+  it("8자까지 받고 9자, 빈 값, 기호가 든 값은 버린다", () => {
+    expect(santaInterests(["가".repeat(8)])).toEqual(["가".repeat(8)]);
+    expect(santaInterests(["가".repeat(9), "", "  ", "<b>굵게</b>", "a&b", 3, null])).toEqual([]);
+  });
+  it("배열이 아니면 빈 목록", () => {
+    expect(santaInterests("커피")).toEqual([]);
+    expect(santaInterests(undefined)).toEqual([]);
+  });
+  it("프로필에 직접 입력한 관심사가 저장된다", () => {
+    expect(santaProfile({name:"산타", tags:["러닝", "커피", "독서", "여행"]}, "id")!.tags).toEqual(["러닝", "커피", "독서"]);
+  });
+});
+
+describe("관심사가 비슷한 순으로 정렬", () => {
+  it("같은 말이 없어도 닮은 관심사가 있는 상대가 앞에 온다", () => {
+    const gifts = [{peer:0},{peer:1},{peer:2}];
+    const people = [{tags:["캠핑"]},{tags:["디저트"]},{tags:["홈카페"]}];
+    expect(bySharedInterests(gifts, people, ["카페"]).map(g=>g.peer)).toEqual([2,1,0]);
+  });
+  it("드문 관심사가 겹치는 상대가 흔한 관심사가 겹치는 상대보다 앞에 온다", () => {
+    const gifts = [{peer:0},{peer:1},{peer:2}];
+    const people = [{tags:["커피","여행"]},{tags:["뜨개질","여행"]},{tags:["커피","음악"]}];
+    expect(bySharedInterests(gifts, people, ["커피","뜨개질"]).map(g=>g.peer)[0]).toBe(1);
   });
 });
 

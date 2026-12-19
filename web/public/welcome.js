@@ -2,7 +2,8 @@
 
 function profileForm(editing) {
   const profile = demo.profile;
-  const {ageBands, genders, topics} = SantaDomain;
+  const {ageBands, genders, suggestedTopics, maxInterests} = SantaDomain;
+  const chips = [...new Set([...suggestedTopics,...(profile?.tags||[])])];
   const select = (key, values) => `<select name="${key}"><option value="">선택 안 함</option>
     ${values.map(value=>`<option ${profile?.[key]===value?'selected':''}>${value}</option>`).join('')}</select>`;
   return `<form class="form" id="profile-form">
@@ -21,15 +22,54 @@ function profileForm(editing) {
       <span>연령대 공개<small id="age-hint" aria-live="polite"></small></span>
       <input type="checkbox" name="shareAge" role="switch" aria-label="연령대 공개" aria-describedby="age-hint" ${publicSelf().ageBand?'checked':''}>
     </label>
-    <fieldset class="categories"><legend>공개 관심사 <small>여러 개 선택 가능</small><small class="topic-hint">공통 관심사가 많은 산타부터 보여 드려요.</small></legend>
-      ${topics.map(tag=>`<label><input class="sr" name="topics" type="checkbox" value="${tag}" ${profile?.tags.includes(tag)?'checked':''}><span>${tag}</span></label>`).join('')}
+    <fieldset class="categories" id="topic-chips"><legend>공개 관심사 <small id="topic-count"></small><small class="topic-hint">최대 ${maxInterests}개 · 관심사가 비슷한 산타부터 보여 드려요.</small></legend>
+      ${chips.map(tag=>topicChip(tag,profile?.tags.includes(tag))).join('')}
     </fieldset>
+    <label>관심사 직접 입력 <small>한글·영문·숫자 최대 8자</small>
+      <span class="topic-add"><input id="topic-input" maxlength="8" placeholder="예) 러닝" enterkeyhint="done">
+      <button type="button" id="topic-add" class="secondary">추가</button></span>
+    </label>
     <button class="primary" type="submit">${editing?'프로필 저장하기':'사용자 생성하기'}</button>
   </form>`;
 }
 
+const topicChip = (tag, checked) =>
+  `<label><input class="sr" name="topics" type="checkbox" value="${tag}" ${checked?'checked':''}><span>${tag}</span></label>`;
+
+function bindTopics(form) {
+  const max = SantaDomain.maxInterests;
+  const box = $('#topic-chips'), input = $('#topic-input');
+  const picked = () => [...form.querySelectorAll('[name=topics]:checked')];
+  const count = () => { $('#topic-count').textContent = picked().length+' / '+max; };
+  box.onchange = event => {
+    if (picked().length > max) {
+      event.target.checked = false;
+      notice('관심사는 최대 '+max+'개까지 고를 수 있어요.');
+    }
+    count();
+  };
+  function add() {
+    const [tag] = SantaDomain.santaInterests([input.value]);
+    if (!tag) return notice('한글·영문·숫자로 8자까지 적어 주세요.');
+    const existing = [...form.querySelectorAll('[name=topics]')].find(field=>field.value===tag);
+    if (!existing?.checked && picked().length >= max) return notice('관심사는 최대 '+max+'개까지 고를 수 있어요.');
+    if (existing) existing.checked = true;
+    else box.insertAdjacentHTML('beforeend',topicChip(tag,true));
+    input.value = '';
+    count();
+  }
+  $('#topic-add').onclick = add;
+  input.onkeydown = event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    add();
+  };
+  count();
+}
+
 function bindProfileForm() {
   const form = $('#profile-form');
+  bindTopics(form);
   const {age, shareAge} = form.elements;
   function updatePrivacy() {
     age.required = shareAge.checked;

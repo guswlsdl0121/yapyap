@@ -14,6 +14,15 @@ const modes = { real:'대면 교환', digital:'비대면 교환' };
 const won = n => n.toLocaleString('ko-KR')+'원';
 const myTags = [];
 const interests = person => person.tags.filter(tag => myTags.includes(tag));
+// Ranking uses one score: jamo-bigram Dice per word, then IDF-weighted Monge–Elkan per person.
+const interestWeight = SantaDomain.interestWeights(neighbors.map(person=>person.tags));
+const matchWith = person => SantaDomain.interestMatch(myTags,person.tags,interestWeight);
+function interestLabel(person) {
+  if (!myTags.length) return '내 관심사 미설정';
+  const {shared, similar} = matchWith(person);
+  return shared.length ? '공통 관심사 '+shared.length+'개' : similar.length ? '비슷한 관심사 '+similar.length+'개' : '공통 관심사 0개';
+}
+const interestClose = person => matchWith(person).score > 0;
 
 // Keep the simulated service's public projections separate from its sample contents.
 // All data is fictional. Production access checks and storage must live on a server.

@@ -11,9 +11,8 @@ const bandLabel = g => `<span class="price-label ${colorKey(g)}">${g.band}</span
 const sealedBox = g => `<span class="sealed-box ${colorKey(g)}" aria-hidden="true">${wrappedArt(g)}</span>`;
 const treeVisit = (g, full=false) => `<span class="tree-visit">${icon('clock')}
   <span>${full?'방문 예정 ':''}<span class="visit-slot">${escapeText(visitLabel(g))}</span></span></span>`;
-function treeInterest(common) {
-  const label = myTags.length ? `공통 관심사 ${common.length}개` : '내 관심사 미설정';
-  return `<span class="tree-interest${common.length?' shared':''}">${label}</span>`;
+function treeInterest(person) {
+  return `<span class="tree-interest${interestClose(person)?' shared':''}">${interestLabel(person)}</span>`;
 }
 
 function treePresent(g) {
@@ -30,7 +29,7 @@ function giftListRow(g) {
   return btn('giftCard',`${sealedBox(g)}
     <span class="row-txt">
       <span class="tree-line"><strong>${own ? '내 선물' : owner.name+'님의 비밀 선물'}</strong>${bandLabel(g)}</span>
-      <span class="tree-line">${treeVisit(g)}${own ? '' : treeInterest(common)}</span>
+      <span class="tree-line">${treeVisit(g)}${own ? '' : treeInterest(owner)}</span>
       ${own ? `<small>${escapeText(own.title)}</small>` : postcardTopics(owner.tags,common)}
     </span>${icon('right')}`,g.id,'row');
 }
@@ -52,7 +51,7 @@ function renderTree(place, view='tree') {
     </div>
     <div class="tree-heading">
       <h1>${info.name}</h1>
-      <p>${info.address} <span>·</span> 선물 <b>${gifts.length}개</b>${list && myTags.length ? ' <span>·</span> 공통 관심사순' : ''}</p>
+      <p>${info.address} <span>·</span> 선물 <b>${gifts.length}개</b>${list && myTags.length ? ' <span>·</span> 관심사 비슷한 순' : ''}</p>
     </div>
     ${list?`<div class="tree-list rows">${gifts.map(giftListRow).join('')}</div>`:
       `<div class="tree-scene">
@@ -108,7 +107,7 @@ action.giftCard = id => {
         ${own ? '<p>'+giftKinds[own.image]+'</p>' : ''}
       </div>
       <div class="ticket-interests">
-        ${own ? '' : myTags.length ? treeInterest(common) : btn('profile','관심사 추가하기'+icon('right'),'','tree-interest')}
+        ${own ? '' : myTags.length ? treeInterest(person) : btn('profile','관심사 추가하기'+icon('right'),'','tree-interest')}
         ${postcardTopics(person.tags,common)}
       </div>
       <div class="tree-meeting">

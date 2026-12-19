@@ -12,9 +12,8 @@ const digitalNotes = [
 
 function digitalInterests(person) {
   const common = interests(person);
-  const label = myTags.length ? '공통 관심사 '+common.length+'개' : '내 관심사 미설정';
   return `<span class="digital-interests">
-    <b class="${common.length?'shared':''}">${label}</b>
+    <b class="${interestClose(person)?'shared':''}">${interestLabel(person)}</b>
     ${postcardTopics(person.tags,common)}
   </span>`;
 }
@@ -102,7 +101,7 @@ action.digitalMove = direction => {
 };
 action.digitalList = () => {
   sheet('비대면 교환 목록',`
-    <p class="sub">${myTags.length ? '공통 관심사가 많은 산타부터 보여 드려요.' : '프로필에 관심사를 추가하면 취향이 비슷한 산타부터 보여요.'}</p>
+    <p class="sub">${myTags.length ? '관심사가 비슷한 산타부터 보여 드려요.' : '프로필에 관심사를 추가하면 취향이 비슷한 산타부터 보여요.'}</p>
     <div class="rows digital-list">${peerList('digital').map(g=>{
     const person = neighbors[g.peer];
     const active = g.id===selection.digital.theirs;

@@ -1,0 +1,350 @@
+/* The exchange home uses a quiet canvas and keeps the Christmas gift artwork. */
+#screen.exchange {
+  --home-blue: #3182f6;
+  --home-ink: #191f28;
+  --home-muted: #6b7684;
+  background: #f2f4f6;
+  color: var(--home-ink);
+  min-height: min-content;
+}
+
+#app:has(> .exchange) header {
+  padding-left: 24px;
+  padding-right: 20px;
+}
+
+#app:has(> .exchange) nav {
+  border-top-color: #e9ecef;
+}
+
+#app:has(> .exchange) nav :is(a, button) {
+  color: #6b7684;
+}
+
+#app:has(> .exchange) nav [aria-current],
+#app:has(> .exchange) nav :is(a, button):hover {
+  color: #3182f6;
+}
+
+.exchange .arena {
+  --box: min(33cqw, 140px);
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+  padding: 23px 20px 20px;
+}
+
+.exchange-heading {
+  display: grid;
+  gap: 6px;
+}
+
+.exchange-heading h1 {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.25;
+}
+
+.exchange-heading p {
+  color: var(--home-muted);
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.exchange .mode-switch {
+  width: 100%;
+  background: #e4e8ed;
+  border-radius: 15px;
+  padding: 4px;
+  box-shadow: none;
+}
+
+.exchange .mode-switch button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 11px;
+  color: #6b7684;
+  font-weight: 650;
+}
+
+.exchange .mode-switch [aria-pressed=true] {
+  color: var(--home-ink);
+  background: #fff;
+  font-weight: 750;
+  box-shadow: 0 2px 4px #191f280a;
+}
+
+.exchange .mode-switch button[aria-pressed=true] .icon {
+  color: var(--home-blue);
+}
+
+.exchange .stage {
+  width: 100%;
+  flex: 1 0 auto;
+  max-height: 390px;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exchange .column {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 12px 12px;
+  border-radius: 22px;
+  background: #fff;
+}
+
+.exchange .owner {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  justify-content: flex-start;
+  color: #4e5968;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.exchange .owner::after {
+  display: none;
+}
+
+.exchange .platform {
+  max-width: 100%;
+  margin: 3px 0;
+}
+
+.exchange .platform::before {
+  background: radial-gradient(closest-side, #29333d3b, #29333d00);
+  filter: blur(3px);
+}
+
+.exchange .sparkles {
+  color: #f5b74c;
+  opacity: .7;
+}
+
+.exchange .routes {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  top: 36%;
+  border: 3px solid #f2f4f6;
+  border-radius: 50%;
+  background: #fff;
+  color: #8b95a1;
+  filter: none;
+  pointer-events: none;
+}
+
+.exchange .routes .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.exchange .gift-info:hover {
+  transform: none;
+}
+
+.gift-summary {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.gift-sender {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: #4e5968;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.gift-sender .avatar {
+  width: 23px;
+  background-color: #f2f4f6;
+}
+
+.gift-sender b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.gift-sender .age-band {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 2px 5px;
+  background: #f2f4f6;
+  color: #6b7684;
+  font-size: 10px;
+}
+
+.gift-summary .secret {
+  display: block;
+  color: var(--home-ink);
+  font-size: clamp(14px, 4cqw, 17px);
+  line-height: 1.35;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.gift-summary .subjects {
+  gap: 4px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  min-height: 31px;
+  color: #6b7684;
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.gift-summary .subjects .match {
+  color: #2272dc;
+}
+
+.gift-summary .post-link {
+  justify-content: space-between;
+  margin: 2px 0 0;
+  padding: 11px 0 1px;
+  border-top: 1px solid #f2f4f6;
+  color: #4e5968;
+  font-size: 13px;
+}
+
+.exchange .stepper {
+  min-height: 58px;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.exchange .stepper .round {
+  width: 36px;
+  height: 36px;
+  background: #f2f4f6;
+  box-shadow: none;
+  color: #4e5968;
+}
+
+.exchange .stepper .round:disabled {
+  opacity: .4;
+}
+
+.exchange .matches {
+  flex: 1;
+  min-width: 0;
+  color: #333d4b;
+  font-size: 14px;
+}
+
+.exchange .matches .icon {
+  color: var(--home-blue);
+}
+
+.exchange .matches span {
+  color: var(--home-muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.exchange .exchange-btn,
+.exchange .empty-state .primary {
+  width: 100%;
+  height: 57px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--home-blue);
+  box-shadow: none;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.exchange .exchange-btn:hover,
+.exchange .exchange-btn:active:not(:disabled) {
+  transform: none;
+  background: #2272eb;
+  box-shadow: none;
+}
+
+.exchange .empty-state {
+  flex: 1;
+  align-content: center;
+  padding: 18px 4px;
+}
+
+@media (max-width: 540px) and (max-height: 780px) {
+  .exchange .arena {
+    --box: min(31cqw, 17dvh, 126px);
+    gap: 10px;
+    padding: 15px 16px 12px;
+  }
+
+  .exchange-heading h1 { font-size: 24px; }
+  .exchange-heading p { font-size: 14px; }
+  .exchange .mode-switch button { min-height: 36px; }
+  .exchange .column { gap: 6px; padding: 11px 10px 10px; }
+  .gift-summary { gap: 5px; }
+  .gift-summary .subjects { min-height: 26px; }
+  .gift-summary .post-link { padding-top: 7px; }
+  .exchange .stepper { min-height: 48px; padding: 5px 7px; }
+  .exchange .exchange-btn { height: 51px; }
+}
+
+@media (max-width: 365px) {
+  .exchange .arena { padding-inline: 12px; }
+  .exchange .stage { gap: 9px; }
+  .exchange .column { padding-inline: 10px; }
+  .gift-summary .subjects { font-size: 11px; }
+  .exchange .matches { font-size: 13px; }
+}
+
+@media (max-width: 540px) and (max-height: 625px) {
+  .exchange .arena {
+    --box: min(26cqw, 15dvh, 100px);
+    gap: 6px;
+    padding-block: 10px;
+  }
+
+  .exchange-heading { gap: 3px; }
+  .exchange-heading h1 { font-size: 22px; }
+  .exchange-heading p { font-size: 13px; }
+  .exchange .mode-switch button { min-height: 30px; }
+  .exchange .column { gap: 4px; padding-block: 9px; }
+  .exchange .owner { font-size: 13px; }
+  .gift-summary { gap: 4px; }
+  .gift-summary .subjects { min-height: 16px; }
+  .exchange .stepper { min-height: 42px; padding-block: 3px; }
+  .exchange .exchange-btn { height: 45px; }
+}
+
+@media (min-width: 541px) {
+  body:has(#screen.exchange) {
+    background: #e8ecf0;
+  }
+
+  body:has(#screen.exchange)::before,
+  body:has(#screen.exchange)::after {
+    display: none;
+  }
+}

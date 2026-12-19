@@ -1,0 +1,32 @@
+[
+  {
+    "name": "수원 KT위즈파크 앞",
+    "lat": 37.298,
+    "lng": 127.009,
+    "source": "https://www.suwon.go.kr/web/board/BD_board.view.do?bbsCd=1043&seq=20261214104659195"
+  },
+  {
+    "name": "강릉 월화거리",
+    "lat": 37.754,
+    "lng": 128.899,
+    "source": "https://www.kado.net/news/articleView.html?idxno=2086066"
+  },
+  {
+    "name": "부산 광복로 시티스폿",
+    "lat": 35.099,
+    "lng": 129.031,
+    "source": "https://www.busan.go.kr/news/totalnews01/view?dataNo=42751&gugun=Next"
+  },
+  {
+    "name": "제주 탐라광장",
+    "lat": 33.514,
+    "lng": 126.527,
+    "source": "https://www.newsjeju.net/news/articleView.html?idxno=429074"
+  },
+  {
+    "name": "서귀포 1호광장",
+    "lat": 33.253,
+    "lng": 126.561,
+    "source": "https://www.newsjeju.net/news/articleView.html?idxno=429074"
+  }
+]

@@ -1,0 +1,25 @@
+body{margin:0;color:#143731;font-family:system-ui,sans-serif}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,.counts{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:14px 4%;font-size:13px}
+header a{color:#106752;text-decoration:none;font-weight:700}
+h1{font-size:17px;margin:0}
+b{color:#ce334a}
+footer{padding:14px max(16px,calc((100% - 510px)/2)) max(14px,env(safe-area-inset-bottom))}
+button{font:inherit;font-size:14px;font-weight:700;color:#165344;background:#edf6f2;border:0;border-radius:14px;padding:11px;flex:1;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+small,p{display:block;font-size:12px;line-height:1.5;margin:8px 0;color:#516761}
+small{font-weight:700}
+.share{width:100%;background:#c72e45;color:white;padding:14px}
+.fir,.person{border-radius:50%;background:white;display:grid;place-items:center;font-size:21px;box-shadow:0 2px 10px #05251b44;outline:2px solid #127954}
+.person{background:#b9263f;color:white;font-size:16px;font-weight:bold;outline-color:white}
+.self{background:#1659ce}
+.fir i{position:absolute;top:-7px;right:-8px;background:#106752;color:white;padding:2px 5px;border-radius:12px;font:700 12px system-ui}
+@media(max-height:500px){main{height:650px}}
+.compact{height:100dvh;grid-template-rows:minmax(0,1fr)}
+.compact header,.compact footer{display:none}
+.failure{position:absolute;z-index:10;left:8%;top:38%;width:84%;box-sizing:border-box;background:white;color:#962338;padding:16px;border-radius:15px}
+.fir,.person{width:34px;height:34px;position:relative}
+.tree-count,.badge{background:#0f634d;border:2px solid white;color:white;font:700 14px system-ui;border-radius:24px;box-shadow:0 3px 8px #17403945;padding:8px 10px;white-space:nowrap}
+.badge{position:absolute;top:-6px;right:-8px;padding:2px 5px;font-size:11px}
+.gm-style-iw a{display:inline-block;padding:6px 0;color:#116249;font:600 14px system-ui}

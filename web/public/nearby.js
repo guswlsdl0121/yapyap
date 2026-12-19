@@ -40,6 +40,21 @@ function nearbyMarker(gift) {
     gift.id, 'pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${neighbors[gift.peer].name}님의 선물"`);
 }
 function renderMap() {
+  if (!search) {
+    screenRoot.classList.add('locations', 'google-view');
+    screenRoot.innerHTML = `
+      <h1 class="sr">전국 트리 지도</h1>
+      <div class="map-actions">
+        ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
+        <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
+      </div>
+      <iframe title="Google 전국 트리 지도" src="/map#embedded" allow="geolocation"></iframe>
+      <div class="location-dock">
+        <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
+        ${btn('placeList',icon('list')+'장소 목록')}
+      </div>`;
+    return;
+  }
   const {shown:found, showingOthers} = search ? nearbyGroups() : {shown:[]};
   const band = myItem()?.band || '';
   screenRoot.classList.toggle('locations', !search);
@@ -96,9 +111,9 @@ action.mapHelp = () => sheet('트리에서 만나요',`
     <li>${icon('tree')}<span><b>트리에 선물 놓기</b>방문 시간을 정하고 선물을 놓아요. 목록과 선물 카드에서 상대의 방문 시간과 공통 관심사를 확인하세요.</span></li>
     <li>${icon('swap')}<span><b>교환 신청하기</b>같은 가격대의 대면 선물이라면 트리에 놓지 않아도 교환을 신청할 수 있어요.</span></li>
   </ol>
-  <p class="hint">${icon('locate')}파란 점은 시연용 위치예요. 실제 위치를 수집하지 않아요.</p>
+  <p class="hint">${icon('locate')}전국 지도에서는 트리 명소를 볼 수 있어요. 선물 교환 장소는 ‘장소 목록’에서 선택하세요. 위치는 전체 화면에서 동의한 경우에만 공유돼요.</p>
   ${btn('close','지도로 돌아가기')}
-  ${btn('start','근처 산타 찾기'+icon('right'),'','text-action')}`);
+  ${btn('start','근처 산타 찾기 시연'+icon('right'),'','text-action')}`);
 action.zoom = factor => mapView.zoomBy(Number(factor));
 action.locate = () => {
   mapView.recenter();

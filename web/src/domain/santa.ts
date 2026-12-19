@@ -106,28 +106,51 @@ export function receivedGift(offer: unknown, side: number, product: unknown) {
   return {title:gift.title, image:gift.image, kind:giftKinds[gift.image]};
 }
 
-export function visitTimes(day: string, place: number) {
+export function visitTimes(day: string, place: number, now?: number) {
   if (!knownPlace(place) || (day !== "today" && day !== "tomorrow")) return [];
+  let after = demoClock;
+  if (now !== undefined && day === "today") {
+    const korea = new Date(now + 9 * 3600000);
+    if (!Number.isFinite(korea.getTime())) return [];
+    const clock = korea.toISOString().slice(11,16);
+    if (clock > after) after = clock;
+  }
   return Array.from({length:(places[place].closing - 10)*6}, (_,i) =>
     `${10 + Math.floor(i/6)}:${i%6}0`
-  ).filter(time => day === "tomorrow" || time > demoClock);
+  ).filter(time => day === "tomorrow" || time > after);
 }
 
-export function validVisit(input: unknown) {
+export function validVisit(input: unknown, now?: number): input is {day: string; start: string; end: string; place: number} {
   if (!record(input) || !knownPlace(input.place) || typeof input.day !== "string" ||
       typeof input.start !== "string" || typeof input.end !== "string") return false;
-  const times = visitTimes(input.day, input.place);
+  const times = visitTimes(input.day, input.place, now);
   return input.start < input.end && times.includes(input.start) && times.includes(input.end);
 }
 
-// A real gift is registered together with its tree and visit window. A digital gift never keeps a place.
-export function santaRegistration(input: unknown, visit: unknown) {
-  const gift = santaGift(input);
-  if (!gift) return null;
-  if (gift.mode === "digital") return {gift, visit: null};
-  if (!record(visit) || !validVisit(visit)) return null;
-  const {day, start, end, place} = visit as {day: string; start: string; end: string; place: number};
-  return {gift, visit: {day, start, end, place}};
+// The shared tree API accepts today through day 30 in Korea.
+export function spotVisitDates(now: number) {
+  if (!Number.isFinite(now)) return [];
+  const korea = now + 9 * 3600000;
+  if (!Number.isFinite(new Date(korea + 30 * 86400000).getTime()) ||
+      !Number.isFinite(new Date(korea).getTime())) return [];
+  return Array.from({length:31}, (_,i) => new Date(korea + i * 86400000).toISOString().slice(0,10));
+}
+
+// A visit belongs to a placement at the open tree, never to the registered product.
+export function santaPlacement(mine: GiftSummary | null, place: number, visit: unknown, now?: number) {
+  if (!canPlaceGift(mine, place) || !record(visit) || visit.place !== place) return null;
+  if (now !== undefined) {
+    const {date, start, end} = visit;
+    if (typeof date !== "string") return null;
+    const offset = spotVisitDates(now).indexOf(date);
+    if (offset < 0) return null;
+    const slot = {day: offset === 0 ? "today" : "tomorrow", start, end, place};
+    if (!validVisit(slot, now)) return null;
+    return {...slot, day:offset > 1 ? date : slot.day, date};
+  }
+  if (!validVisit(visit)) return null;
+  const {day, start, end} = visit;
+  return {day, start, end, place};
 }
 
 export function bySharedInterests<T extends {peer: number | null}>(

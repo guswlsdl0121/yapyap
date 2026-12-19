@@ -4,17 +4,38 @@ const treeWraps = [
   ['01','초록 체크 상자'],['02','파란 눈꽃 상자'],['03','분홍 하트 상자'],['04','민트 복주머니'],
   ['07','포인세티아 상자'],['08','청록 눈꽃 상자'],['09','살구색 상자'],['10','크리스마스 양말']
 ];
-let sceneAssets, pendingTreeGift, disposeTree = () => {};
+let sceneAssets, disposeTree = () => {};
 
-function startTreePlacement(place,id) {
-  pendingTreeGift = id;
-  go('tree-'+place);
-}
 action.moveTreeGift = id => {
   const gift = currentCard(id);
   if (!gift || gift.peer !== null) return staleSelection();
-  startTreePlacement(gift.place,gift.id);
+  panel.close();
+  renderTree(gift.place,'tree',{gift});
 };
+
+// Keep the visit and preview local to this scene until the user confirms a spot.
+async function saveTreePlacement({gift,visit},spot) {
+  const place = currentTree();
+  const current = visit ? mineList('real').find(g=>g.id===gift.id) : currentCard(gift.id);
+  if (!current || current.peer!==null) return false;
+  if (visit) {
+    const live = activeSpot?.index===place ? activeSpot : null;
+    const slot = SantaDomain.santaPlacement(current,place,visit,live?Date.now():undefined);
+    if (!slot) throw new Error('방문 시간을 다시 골라 주세요.');
+    const remoteId = live ? await publishSpotGift(live,gift.id,slot) : undefined;
+    demo.placements[gift.id] = {...slot,date:slot.date || dateLabel(slot.day),spot,remoteId};
+    selection.real.mine = gift.id;
+  } else {
+    if (current.place!==place || gift.place!==place) return false;
+    demo.placements[gift.id] = {...visitFor(current),place,spot};
+  }
+  save();
+  return true;
+}
+
+function placementError(error) {
+  notice(error.message?.endsWith('주세요.') ? error.message : '선물을 놓지 못했어요. 잠시 후 다시 시도해 주세요.');
+}
 
 function loadTreeAssets() {
   return sceneAssets ??= Promise.all([
@@ -28,22 +49,26 @@ function loadTreeAssets() {
 
 // Keep physical order independent of interest ranking in the gift list.
 // A moved present is settled last, on top of anything already at the target.
-function mountTree(gifts) {
+function mountTree(gifts,edit) {
   const stage = $('.tree-scene');
   const legend = $('.tree-legend');
   const placeButton = $('.tree-place');
   const buttons = stage.querySelectorAll('.tree-present');
+  const toneOf = element => getComputedStyle(element).getPropertyValue('--tone').trim();
   const items = gifts.map((g,index) => {
     const mine = g.peer === null;
     const spot = mine && demo.placements[g.id]?.spot;
-    const tone = getComputedStyle(buttons[index]).getPropertyValue('--tone').trim();
+    const tone = toneOf(buttons[index]);
     return {id:g.id, mine, tone, x:spot?.x, z:spot?.z, order:spot?.order || 0, model:spot?.model};
   }).sort((a,b) => a.order-b.order || Number(a.mine)-Number(b.mine) || a.id.localeCompare(b.id));
+  if (edit?.visit) {
+    const tone = toneOf(legend.querySelector('.'+colorKey(edit.gift)));
+    items.push({id:edit.gift.id, mine:true, tone, order:0});
+  }
   items.forEach((item,index) => {
     if (!treeWraps.some(([code])=>code===item.model)) item.model = treeWraps[index % treeWraps.length][0];
   });
-  const active = items.find(item=>item.mine && item.id===pendingTreeGift);
-  pendingTreeGift = null;
+  const active = items.find(item=>item.mine && item.id===edit?.gift.id);
   if (active) items.push(...items.splice(items.indexOf(active),1));
   let disposed = false, falling = false, editing = !!active, animation, scene;
   let layout, target;
@@ -65,17 +90,31 @@ function mountTree(gifts) {
   function pick(id) {
     if (!disposed && !editing) action.giftCard(id);
   }
-  function drop() {
+  async function drop() {
     if (disposed || falling) return;
-    const gift = currentCard(active.id);
-    if (!gift || gift.peer!==null) return staleSelection();
-    falling = true;
     const {x,z,model,y:from} = target;
     const to = target.landingY;
     const order = Math.max(0,...items.map(item=>item.order))+1;
-    demo.placements[gift.id] = {...visitFor(gift),place:gift.place,spot:{x,z,model,order}};
-    save();
-    screenRoot.querySelectorAll('.wrap-options button,.drop-actions button').forEach(b=>b.disabled=true);
+    falling = true;
+    const controls = screenRoot.querySelectorAll('.wrap-options button,.drop-actions button');
+    controls.forEach(b=>b.disabled=true);
+    help.textContent = '선물을 저장하고 있어요';
+    try {
+      const saved = await saveTreePlacement(edit,{x,z,model,order});
+      if (disposed) return;
+      if (!saved) return staleSelection();
+    } catch (error) {
+      if (disposed) return;
+      falling = false;
+      controls.forEach(b=>b.disabled=false);
+      help.textContent = '포장을 고르고 놓을 자리를 눌러 보세요';
+      placementError(error);
+      return;
+    }
+    if (edit.visit) {
+      $('.tree-heading b').textContent = items.length+'개';
+      stage.querySelector('.presents').insertAdjacentHTML('afterbegin',treePresent(currentCard(active.id)));
+    }
     help.textContent = '선물이 떨어지고 있어요';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = performance.now();
@@ -126,7 +165,7 @@ function mountTree(gifts) {
     legend.append(wraps);
     const actions = document.createElement('div');
     actions.className = 'drop-actions';
-    actions.innerHTML = btn('treeView',active.order?'취소':'나중에','tree','secondary')+
+    actions.innerHTML = btn('treeView','취소','tree','secondary')+
       '<button type="button" id="drop-gift" class="tree-place">'+icon('gift')+'여기에 놓기</button>';
     placeButton.replaceWith(actions);
     $('#drop-gift').onclick = drop;
@@ -134,6 +173,30 @@ function mountTree(gifts) {
   function fallback() {
     if (disposed) return;
     disposeTree();
+    if (edit?.visit && !falling) {
+      renderTree(currentTree(),'list');
+      sheet('기본 위치에 놓을까요?',`
+        <p class="sub">3D 트리를 불러오지 못했어요. ${escapeText(privateItem(edit.gift).title)} 선물을 트리 아래 빈자리에 놓을 수 있어요.</p>
+        <button type="button" class="primary" id="place-default">기본 위치에 놓기</button>
+        ${btn('close','취소','','secondary')}`);
+      const confirm = $('#place-default');
+      confirm.onclick = async () => {
+        confirm.disabled = true;
+        try {
+          const saved = await saveTreePlacement(edit);
+          if (!confirm.isConnected) return;
+          if (!saved) return staleSelection();
+        } catch (error) {
+          confirm.disabled = false;
+          if (confirm.isConnected) placementError(error);
+          return;
+        }
+        panel.close();
+        renderTree(currentTree(),'list');
+        notice('트리에 선물을 놓았어요.');
+      };
+      return;
+    }
     stage.classList.remove('ready');
     stage.removeAttribute('aria-busy');
     screenRoot.classList.remove('placing');

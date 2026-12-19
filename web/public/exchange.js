@@ -63,42 +63,52 @@ function timeOptions(field,times,preferred) {
 function chooseVisit(id,place) {
   const gift = mineList('real').find(g=>g.id===id);
   if (!SantaDomain.canPlaceGift(gift,place)) return staleSelection();
+  const live = activeSpot?.index===place;
+  const dates = live ? SantaDomain.spotVisitDates(Date.now()) : [];
   sheet('언제 트리에 오시나요?',`
     <div class="summary-row">${thumbnail(privateItem(gift))}<div class="row-txt">
       <strong>${escapeText(privateItem(gift).title)}</strong><small>${escapeText(places[place].name)} · ${gift.band}</small></div></div>
     <form id="visit" class="form">
-      <div class="schedule-title"><b>방문 가능한 시간대</b><small>오늘 17:50 기준 · 시연</small></div>
+      <div class="schedule-title"><b>방문 가능한 시간대</b><small>시연 마감 ${places[place].closing}시</small></div>
       <div class="schedule-range">
-        <label>날짜<select id="day"><option value="today">오늘</option><option value="tomorrow">내일</option></select></label>
+        <label>날짜<select id="day"><option value="today">오늘</option><option value="tomorrow">내일</option>
+          ${dates.slice(2).map(date=>`<option value="${date}">${date.slice(5).replace('-','/')}</option>`).join('')}</select></label>
         <label>시작<select id="start" required></select></label>
         <label>종료<select id="end" required></select></label>
       </div>
-      <p class="hint">${icon('clock')}다른 산타에게 방문 시간대가 보여요. 교환 신청이 오면 다른 시간도 제안할 수 있어요.</p>
-      <button type="submit" class="primary">트리에 선물 놓기</button>
-    </form>`);
+      <p class="hint">${icon('clock')}${live?'한국 시간 기준이에요. 배치를 확정하면 닉네임, 관심사, 가격대와 방문 시간이 공개돼요.':'다른 산타에게 방문 시간대가 보여요. 교환 신청이 오면 다른 시간도 제안할 수 있어요.'}</p>
+      <button type="submit" class="primary">포장과 위치 고르기</button>
+      ${btn('chooseTreeGift','다른 선물 고르기','','text-action')}
+    </form>`,'visit-picker');
   const day = $('#day'), start = $('#start'), end = $('#end');
+  function timesForDay() {
+    return SantaDomain.visitTimes(day.value==='today'?'today':'tomorrow',place,live?Date.now():undefined);
+  }
   function updateEnd() {
-    const choices = SantaDomain.visitTimes(day.value,place).filter(t=>t>start.value);
+    const choices = timesForDay().filter(t=>t>start.value);
     timeOptions(end,choices,choices.includes(end.value)?end.value:choices[Math.min(5,choices.length-1)]);
   }
   function updateStart() {
-    const times = SantaDomain.visitTimes(day.value,place);
+    const times = timesForDay();
     timeOptions(start,times.slice(0,-1),times[0]);
     updateEnd();
   }
   day.onchange = updateStart;
   start.onchange = updateEnd;
+  if (timesForDay().length<2) {
+    day.options[0].disabled=true;
+    day.value='tomorrow';
+  }
   updateStart();
   $('#visit').onsubmit = e => {
     e.preventDefault();
     const visit = {day:day.value,start:start.value,end:end.value,place};
+    if (live) visit.date = dates[day.selectedIndex];
     const current = mineList('real').find(g=>g.id===id);
-    if (!SantaDomain.canPlaceGift(current,place)) return staleSelection();
-    if (!SantaDomain.validVisit(visit)) return notice('방문 가능한 시간대를 다시 골라 주세요.');
-    demo.placements[id] = {...visit,date:dateLabel(visit.day)};
-    selection.real.mine = id;
-    save();
-    startTreePlacement(place,id);
+    if (currentTree()!==place || !SantaDomain.canPlaceGift(current,place)) return staleSelection();
+    if (!SantaDomain.santaPlacement(current,place,visit,live?Date.now():undefined)) return notice('방문 가능한 시간대를 다시 골라 주세요.');
+    panel.close();
+    renderTree(place,'tree',{gift:current,visit});
   };
 }
 function localTime(time) {

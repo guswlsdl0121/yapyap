@@ -1,8 +1,14 @@
 'use strict';
 
+const linkedSpotIds = () => new Set(Object.values(demo.placements).map(p=>p.remoteId).filter(Boolean));
 function treeGifts(place) {
-  const gifts = catalog.tree(place).filter(available);
-  const remote = activeSpot?.index===place && activeSpot.gifts ? infoGifts() : [];
+  const live = activeSpot?.index===place && activeSpot.gifts;
+  const gifts = catalog.tree(place).filter(g=>{
+    if (!available(g)) return false;
+    const remoteId = demo.placements[g.id]?.remoteId;
+    return !live || !remoteId || live.some(row=>row.mine && row.id===remoteId);
+  });
+  const remote = live ? infoGifts() : [];
   return remote.concat(gifts.filter(g=>g.peer===null).concat(rankedPeers(gifts.filter(g=>g.peer!==null))));
 }
 const currentCard = id => treeGifts(currentTree()).find(g=>g.id===id);
@@ -49,7 +55,7 @@ async function renderSpot(index) {
     const name = places[index]?.name ?? decodeURIComponent(route.slice(6));
     const response = await fetch('/api/live-map');
     if (!response.ok) throw new Error();
-    const {spots} = await response.json();
+    const {spots,live,config} = await response.json();
     if (route !== location.hash) return;
     const spot = spots.find(s => s.name === name);
     if (!spot) return status('이 트리를 찾지 못했어요. 지도에서 다시 선택해 주세요.');
@@ -59,6 +65,7 @@ async function renderSpot(index) {
       save();
     }
     spot.index = index;
+    spot.localDemo = !live && !config && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
     activeSpot = spot;
     document.title = 'SantaCross · '+spot.name;
 
@@ -68,7 +75,7 @@ async function renderSpot(index) {
   }
 }
 
-function renderTree(place, view='tree') {
+function renderTree(place, view='tree', edit) {
   disposeTree();
   const gifts = treeGifts(place);
   const live = activeSpot?.index===place;
@@ -96,13 +103,13 @@ function renderTree(place, view='tree') {
           ${gifts.map(treePresent).join('')}
         </div>
       </div>`}
-    ${!gifts.length ? '<div class="tree-legend"><p class="tree-help">아직 선물이 없어요. 첫 선물을 놓아 보세요.</p></div>' :
+    ${!gifts.length && !edit ? '<div class="tree-legend"><p class="tree-help">아직 선물이 없어요. 첫 선물을 놓아 보세요.</p></div>' :
       !list ? `<div class="tree-legend">
         <p class="tree-help">선물을 눌러 산타의 방문 시간과 관심사를 보세요</p>
         <div>${priceBands.map(band=>bandLabel({band})).join('')}</div>
       </div>`:''}
     ${live && info.failed ? btn('retrySpot','선물 다시 불러오기','','tree-place') : btn('chooseTreeGift',icon('gift')+'트리에 선물 놓기','','tree-place')}`;
-  if (!list) mountTree(gifts);
+  if (!list) mountTree(gifts,edit);
 }
 
 action.treeView = view => {
@@ -110,20 +117,22 @@ action.treeView = view => {
   $('.tree-bar [aria-pressed=true]').focus({preventScroll:true});
 };
 
+const preparedForTree = place => mineList('real').filter(g=>SantaDomain.canPlaceGift(g,place));
+
 action.chooseTreeGift = () => {
   const place = currentTree();
-  if (activeSpot?.index===place) return registerSpotGift();
-  const choices = mineList('real').filter(g=>SantaDomain.canPlaceGift(g,place));
+  const choices = preparedForTree(place);
   const placed = treeGifts(place).filter(g=>g.peer===null);
-  if (!choices.length && !placed.length) return action.registerAtTree();
-  sheet('트리에 선물 놓기',`
-    ${placed.length ? `<h3>내 선물 위치 바꾸기</h3>
-      <div class="rows">${placed.map(g=>row(privateItem(g),'moveTreeGift',treeVisit(g))).join('')}</div>` : ''}
-    ${choices.length ? `<p class="sub"><b>${escapeText(places[place].name)}</b>에 놓을 선물을 고른 뒤 방문 시간을 정해 주세요.</p>
-      <div class="rows">${choices.map(g=>row(privateItem(g),'putGift',g.band)).join('')}</div>
-      <p class="hint">${icon('lock')}가격대, 공개 프로필과 방문 시간이 보여요.</p>` :
-      '<p class="sub">새 선물을 등록하고 트리 아래에 놓을 자리를 골라 보세요.</p>'}
-    ${btn('registerAtTree',icon('plus')+'새 선물 등록해서 놓기','',choices.length?'secondary':'primary')}`);
+  sheet('내가 준비한 선물',`
+    ${choices.length ? `<p class="sub"><b>${escapeText(places[place].name)}</b>에 놓을 대면 선물을 골라 주세요.</p>
+      <div class="rows">${choices.map(g=>row(privateItem(g),'putGift',bandLabel(g))).join('')}</div>
+      <p class="hint">${icon('lock')}다른 산타에게는 가격대와 공개 프로필, 방문 시간만 보여요.</p>` :
+      `<p class="sub">지금 놓을 수 있는 선물이 없어요. ‘내 선물’에서 대면 교환용 선물을 먼저 등록해 주세요.</p>
+      ${btn('inbox',icon('gift')+'내 선물로 이동')}`}
+    ${placed.length ? `<h3>이 트리에 놓은 선물 옮기기</h3>
+      <div class="rows">${placed.map(g=>g.person
+        ? btn('moveTreeGift',sealedBox(g)+'<span class="row-txt"><strong>'+escapeText(g.title)+'</strong>'+treeVisit(g)+'</span>'+icon('right'),g.id,'row')
+        : row(privateItem(g),'moveTreeGift',treeVisit(g))).join('')}</div>` : ''}`);
 };
 action.putGift = id => chooseVisit(id,currentTree());
 
@@ -164,14 +173,18 @@ action.applyGift = id => {
   const card = currentCard(id);
   if (!card || card.peer === null) return staleSelection();
   const choices = mineList('real').filter(m=>SantaDomain.canApplyAtTree(m,card));
+  const ready = preparedForTree(card.place).some(g=>g.band===card.band);
   const active = selected().mine;
   choices.sort((a,b)=>Number(b.id===active)-Number(a.id===active));
   sheet('교환할 내 선물',`
-    <p class="sub">${cardOwner(card).name}님과 교환할 <b>${card.band}</b> 선물을 선택해 주세요.</p>
+    <p class="sub">${cardOwner(card).name}님과 교환할 <b>${card.band}</b> 선물을 ${choices.length?'선택해 주세요.':'먼저 트리에 놓아 주세요.'}</p>
     ${treeVisit(card)}
     ${choices.length?`<div class="rows">${choices.map(m=>
-      row(privateItem(m),'pairGift',m.band+' · '+escapeText(places[m.place].name),m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">트리에 놓은 같은 가격대의 내 선물이 없어요. 선물을 등록해 주세요.</p>'}
-    ${btn('registerAtTree',icon('plus')+'선물 등록하기','','secondary')}`);
+      row(privateItem(m),'pairGift',m.band+' · '+escapeText(places[m.place].name),m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:
+      ready ? `<p class="hint">내 선물에 같은 가격대의 대면 선물이 있어요.</p>
+        ${btn('chooseTreeGift',icon('gift')+'트리에 선물 놓기')}` :
+      `<p class="hint">‘내 선물’에서 같은 가격대의 대면 선물을 등록할 수 있어요.</p>
+        ${btn('inbox','내 선물로 이동')}`}`);
 };
 
 action.pairGift = (id,button) => {
@@ -184,28 +197,33 @@ action.pairGift = (id,button) => {
 
 function infoGifts() {
   const gifts = activeSpot.gifts || [];
-  return [...gifts].sort((a,b)=>Number(b.mine)-Number(a.mine) ||
+  const linked = linkedSpotIds();
+  return gifts.filter(g=>!linked.has(g.id)).sort((a,b)=>Number(b.mine)-Number(a.mine) ||
     matchWith(b.person).score-matchWith(a.person).score);
 }
 
 function setSpotGifts(spot, rows) {
+  spot.failed = false;
   spot.gifts = rows.map(g=>({
     ...g, place:spot.index, mode:'real', peer:g.mine ? null : g.id, band:priceBands[g.band],
     slot:g.day+' '+g.start+' ~ '+g.end,
     person:{name:escapeText(g.name),avatar:g.mine?0:1,tags:g.tags.map(escapeText)}
   }));
-  if (activeSpot===spot && currentTree()===spot.index) renderTree(spot.index,screenRoot.classList.contains('list-view')?'list':'tree');
 }
 
 async function reloadSpot(spot) {
   try {
     const res = await fetch('/api/tree-gifts?spot='+encodeURIComponent(spot.name));
+    if (res.status===503 && spot.localDemo && activeSpot===spot && currentTree()===spot.index) {
+      activeSpot = null;
+      return renderTree(spot.index);
+    }
     if (!res.ok) throw new Error();
     setSpotGifts(spot,(await res.json()).gifts);
   } catch {
     spot.failed = true;
-    if (activeSpot===spot && currentTree()===spot.index) renderTree(spot.index);
   }
+  if (activeSpot===spot && currentTree()===spot.index) renderTree(spot.index);
 }
 action.retrySpot = () => reloadSpot(activeSpot);
 
@@ -222,50 +240,32 @@ function showSpotGift(id) {
   </div>${g.mine ? btn('moveTreeGift','내 선물 위치 바꾸기',id) : btn('close','닫기')}`, 'gift-card');
 }
 
-function registerSpotGift() {
-  const spot = activeSpot;
-  const requestId = crypto.randomUUID();
-  const korea = Date.now()+9*3600000;
-  const date = offset=>new Date(korea+offset*86400000).toISOString().slice(0,10);
-  sheet('트리에 선물 놓기',`
-    <form id="spot-gift" class="form">
-      <strong>${escapeText(spot.name)}</strong>
-      <label>상품명<input name="title" required maxlength="20"></label>
-      <label>가격 (원)<input name="amount" required type="number" min="1" max="9999999" inputmode="numeric"></label>
-      <label>방문 날짜 (한국 시간)<input type="date" name="day" required min="${date(0)}" max="${date(30)}" value="${date(0)}"></label>
-      <div class="schedule-range">
-        <label>시작<input type="time" name="start" required></label>
-        <label>종료<input type="time" name="end" required></label>
-      </div>
-      <p class="hint">닉네임, 관심사, 가격대와 방문 시간이 공개돼요. 내 선물은 이 브라우저의 쿠키로 확인할 수 있어요.</p>
-      <button class="primary" type="submit">선물 등록하기</button>
-    </form>`);
-  const form = $('#spot-gift');
-  form.onsubmit = async event => {
-    event.preventDefault();
-    const button = form.querySelector('button');
-    if (button.disabled) return;
-    const gift = Object.fromEntries(new FormData(form));
-    if (!gift.title.trim()) return notice('상품명을 적어 주세요.');
-    if (gift.start>=gift.end || Date.parse(gift.day+'T'+gift.start+':00+09:00')<=Date.now())
-      return notice('현재 이후의 방문 시작과 종료 시간을 선택해 주세요.');
-    Object.assign(gift,{requestId,amount:Number(gift.amount),name:demo.profile.name,tags:myTags});
-    button.disabled = true;
-    try {
-      const res = await fetch('/api/tree-gifts',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({spot:spot.name,gift})});
-      if (res.status===401) return notice('쿠키를 허용하고 새로고침해 주세요.');
-      if (!res.ok) throw new Error();
-      const rows = (await res.json()).gifts;
-      if (activeSpot===spot && currentTree()===spot.index) {
-        pendingTreeGift = rows.find(g=>g.mine && !spot.gifts.some(old=>old.id===g.id))?.id;
-        screenRoot.classList.remove('list-view');
-      }
-      setSpotGifts(spot,rows);
-      if (form.isConnected) panel.close();
-      notice('트리에 선물을 놓았어요.');
-    } catch {
-      notice('등록을 확인하지 못했어요. 다시 시도해 주세요.');
-    } finally { button.disabled = false; }
+async function publishSpotGift(spot,id,slot) {
+  const product = demo.custom.find(g=>g.id===id);
+  if (!product) throw new Error('내 선물에서 준비한 선물을 다시 선택해 주세요.');
+  // The server deduplicates submissions by guest and request ID, including a retry after a lost response.
+  if (!product.requestId) {
+    product.requestId = crypto.randomUUID();
+    save();
+  }
+  const gift = {
+    requestId:product.requestId, title:product.title, amount:product.amount,
+    day:slot.date, start:slot.start, end:slot.end, name:demo.profile.name, tags:myTags
   };
+  const response = await fetch('/api/tree-gifts',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({spot:spot.name,gift})
+  });
+  if (response.status===401) throw new Error('쿠키를 허용하고 새로고침해 주세요.');
+  if (response.status===400) throw new Error('방문 날짜와 시간을 다시 골라 주세요.');
+  if (!response.ok) throw new Error();
+  const {gifts} = await response.json();
+  const linked = linkedSpotIds();
+  // The RPC lists the newest first and exposes title and amount only for the owner.
+  const saved = gifts.find(g=>g.mine && !linked.has(g.id) && g.spot===spot.name &&
+    g.title===gift.title && g.amount===gift.amount && g.day===gift.day &&
+    g.start===gift.start && g.end===gift.end);
+  if (!saved?.id) throw new Error();
+  setSpotGifts(spot,gifts);
+  return saved.id;
 }

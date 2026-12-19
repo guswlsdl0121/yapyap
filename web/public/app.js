@@ -213,7 +213,8 @@ async function linkInterests() {
     if (tags.join() !== myTags.join()) return;
     demo.related = SantaDomain.relatedInterests(Object.entries(related||{}).map(([tag,words])=>({tag,related:words})),tags);
     save();
-    if (!panel.open && !location.hash.startsWith('#map')) render();
+    // The 3D scene uses physical positions. Rebuilding it would cancel an in-progress drop.
+    if (!panel.open && !location.hash.startsWith('#map') && !screenRoot.querySelector('.tree-scene')) render();
   } catch { /* offline single-file demo */ }
 }
 function submitProfile(form) {

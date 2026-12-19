@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import spots from "../gps/spots.json";
 import regional from "../gps/regional.json";
 import {
-  places,
-  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaRegistration, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes, santaInterests,
+  places, spotVisitDates,
+  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaPlacement, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes, santaInterests,
 } from "./santa";
 
 const profile = { name: " 별 ", age: "20대", shareAge: true, gender: "여성", tags: ["커피"] };
@@ -60,6 +60,7 @@ describe("선물 등록", () => {
 });
 
 const product = {...gift, id:"peer", peer:0};
+const prepared = {mode:"real", peer:null, band:"1만 원대"};
 describe("전국 명소별 대면 트리", () => {
   it("기존 세 트리의 번호와 마감 시각을 보존한다", () => {
     expect(places.slice(0, 3).map(p => [p.name, p.closing])).toEqual([
@@ -83,8 +84,8 @@ describe("전국 명소별 대면 트리", () => {
     for (const place of [3, places.length - 1]) {
       const visit = { place, day:"today", start:"21:40", end:"21:50" };
       expect(visitTimes("tomorrow", place).at(-1)).toBe("21:50");
-      expect(santaRegistration(gift, visit)?.visit).toEqual(visit);
-      expect(santaRegistration(gift, { ...visit, end:"22:00" })).toBeNull();
+      expect(santaPlacement(prepared, place, visit)).toEqual(visit);
+      expect(santaPlacement(prepared, place, { ...visit, end:"22:00" })).toBeNull();
     }
   });
 });
@@ -153,33 +154,73 @@ describe("내 선물에서 준비하고 트리에서 놓기", () => {
   });
 });
 
-describe("대면 선물은 트리와 방문 시간대를 함께 등록한다", () => {
+describe("내 선물 등록과 방문 시간 확정", () => {
   const input = {mode:"real", title:" 드립백 ", amount:11200, image:0};
   const visit = {day:"today", start:"18:00", end:"19:00", place:1};
-  it("선물과 트리와 방문 시간대가 모두 있으면 등록한다", () => {
-    expect(santaRegistration(input, visit)).toEqual({
-      gift:{mode:"real", title:"드립백", amount:11200, image:0}, visit,
-    });
+  it("트리 없이 대면 선물을 등록하고, 장소와 방문 정보가 넘어와도 저장하지 않는다", () => {
+    const expected = {...input, title:"드립백"};
+    expect(santaGift(input)).toEqual(expected);
+    expect(santaGift({...input, ...visit, visit})).toEqual(expected);
+    expect(treeGiftCard({...santaGift(input), peer:null, id:"gift-1"}, 1)).toBeNull();
   });
-  it("트리가 없거나 방문 시간대가 없으면 대면 선물을 등록하지 않는다", () => {
-    expect(santaRegistration(input, null)).toBeNull();
-    expect(santaRegistration(input, {...visit, place:undefined})).toBeNull();
-    expect(santaRegistration(input, {...visit, place:places.length})).toBeNull();
-    expect(santaRegistration(input, {...visit, start:"", end:""})).toBeNull();
+  it("트리에 놓을 때만 선택한 트리의 방문 시간대가 필요하다", () => {
+    expect(santaPlacement(prepared, 1, {...visit, title:"비밀"})).toEqual(visit);
+    expect(santaPlacement(prepared, 1, null)).toBeNull();
+    expect(santaPlacement(prepared, 1, {...visit, place:undefined})).toBeNull();
+    expect(santaPlacement(prepared, places.length, {...visit, place:places.length})).toBeNull();
+    expect(santaPlacement(prepared, 1, {...visit, start:"", end:""})).toBeNull();
+    expect(santaPlacement(prepared, 0, visit)).toBeNull();
   });
   it("마감 정각과 뒤집힌 시간대는 거절하고 마감 직전은 받는다", () => {
-    expect(santaRegistration(input, {...visit, end:"21:00"})).toBeNull();
-    expect(santaRegistration(input, {...visit, start:"19:00", end:"18:00"})).toBeNull();
-    expect(santaRegistration(input, {...visit, end:"20:50"})).not.toBeNull();
+    expect(santaPlacement(prepared, 1, {...visit, end:"21:00"})).toBeNull();
+    expect(santaPlacement(prepared, 1, {...visit, start:"19:00", end:"18:00"})).toBeNull();
+    expect(santaPlacement(prepared, 1, {...visit, end:"20:50"})).not.toBeNull();
   });
-  it("비대면 선물은 트리 없이 등록하고 넘어온 트리는 버린다", () => {
+  it("비대면 선물은 트리 없이 등록하고 트리에 배치할 수 없다", () => {
     const digital = {...input, mode:"digital"};
-    expect(santaRegistration(digital, null)).toEqual({gift:{mode:"digital", title:"드립백", amount:11200, image:0}, visit:null});
-    expect(santaRegistration(digital, visit)!.visit).toBeNull();
+    expect(santaGift(digital)).toEqual({...digital, title:"드립백"});
+    expect(santaGift({...digital, ...visit})).toEqual(santaGift(digital));
+    expect(santaPlacement({...prepared, mode:"digital"}, 1, visit)).toBeNull();
   });
   it("선물 정보가 잘못되면 트리가 있어도 등록하지 않는다", () => {
-    expect(santaRegistration({...input, title:" "}, visit)).toBeNull();
-    expect(santaRegistration({...input, amount:0}, visit)).toBeNull();
+    expect(santaGift({...input, title:" ", ...visit})).toBeNull();
+    expect(santaGift({...input, amount:0, ...visit})).toBeNull();
+  });
+  it("배치 확정 시 다른 사람의 선물이나 이미 놓은 선물은 거절한다", () => {
+    expect(santaPlacement(null, 1, visit)).toBeNull();
+    expect(santaPlacement({...prepared, peer:0}, 1, visit)).toBeNull();
+    expect(santaPlacement({...prepared, place:0}, 1, visit)).toBeNull();
+    expect(santaPlacement({...prepared, place:1}, 1, visit)).toBeNull();
+  });
+});
+
+describe("서버에 연결한 트리의 방문 날짜", () => {
+  const now = Date.parse("2026-12-19T18:00:00+09:00");
+  const slot = {place:3, date:"2026-12-19", start:"18:10", end:"19:00"};
+  it("한국 시간 오늘부터 30일 뒤까지 제공한다", () => {
+    const dates = spotVisitDates(now);
+    expect(dates).toHaveLength(31);
+    expect(dates[0]).toBe("2026-12-19");
+    expect(dates.at(-1)).toBe("2027-01-18");
+    expect(spotVisitDates(Date.parse("2026-12-19T15:00:00Z"))[0]).toBe("2026-12-20");
+    expect(spotVisitDates(NaN)).toEqual([]);
+    expect(spotVisitDates(Number.MAX_VALUE)).toEqual([]);
+  });
+  it("오늘은 시연 기준과 실제 현재 시각을 모두 지난 시간만 고른다", () => {
+    expect(visitTimes("today", 3, now)[0]).toBe("18:10");
+    expect(visitTimes("today", 3, NaN)).toEqual([]);
+    expect(validVisit({...slot,day:"today"},now)).toBe(true);
+    expect(santaPlacement(prepared,3,slot,now)).toEqual({...slot,day:"today"});
+    expect(santaPlacement(prepared,3,{...slot,start:"18:00"},now)).toBeNull();
+    expect(santaPlacement(prepared,3,{...slot,end:"22:00"},now)).toBeNull();
+  });
+  it("다음 날과 30일째의 오전 방문은 허용하고 범위 밖과 잘못된 날짜는 거절한다", () => {
+    const visit = {...slot,start:"10:00"};
+    expect(santaPlacement(prepared,3,{...visit,date:"2026-12-20"},now)?.day).toBe("tomorrow");
+    expect(santaPlacement(prepared,3,{...visit,date:"2027-01-18"},now)?.day).toBe("2027-01-18");
+    for (const date of ["2026-12-18","2027-01-19","2026-12-32",null]) {
+      expect(santaPlacement(prepared,3,{...visit,date},now)).toBeNull();
+    }
   });
 });
 

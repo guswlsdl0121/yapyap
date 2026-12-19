@@ -35,7 +35,7 @@ const SOLO = [
 
 const STEPS = [
   { title: "선물을 등록해요", body: "‘내 선물’에서 대면 또는 비대면 교환을 골라 선물을 등록해요.", art: <i className="goods block w-20" style={goods(0)} /> },
-  { title: "산타를 찾아요", body: "대면은 트리에 놓인 선물을, 비대면은 산타의 엽서를 둘러봐요.", art: <i className="face block w-16 shadow-md" style={face(1)} /> },
+  { title: "산타를 찾아요", body: "대면은 원하는 트리에 준비한 선물을 놓고, 비대면은 산타의 엽서를 둘러봐요.", art: <i className="face block w-16 shadow-md" style={face(1)} /> },
   { title: "교환을 신청해요", body: "상대에게 교환을 신청할 때 같은 가격대의 내 선물을 골라요. 직접 만난다면 트리와 시간도 조율해요.", art: <span className="text-5xl">🎄</span> },
   { title: "선물을 열어 봐요", body: "트리 앞에서 선물을 맞바꾸거나 비대면으로 받아요. 각자 수령을 확인하면 받은 선물이 보여요.", art: <i className="gift gift-green block w-20" /> },
 ];
@@ -236,7 +236,7 @@ export default function Landing() {
             tone="text-pine"
             title={<>올해는 집 대신,<br />트리 앞에 서 있어요</>}
             body="혼자서는 좀처럼 가지 않던 크리스마스트리 명소가 약속 장소가 돼요. 기다리는 사람이 있으니 혼자 나서는 걸음이 어색하지 않고, 가는 길의 불빛과 거리까지 내 크리스마스가 돼요."
-            points={["지도에서 트리에 선물을 놓을 때 방문 시간대를 골라요", "내 선물을 트리에 놓지 않고도 교환을 신청할 수 있어요", "시간이 맞지 않으면 다른 시간대를 제안해 보세요"]}
+            points={["지도에서 트리를 열고 ‘내 선물’에 등록한 선물을 골라요", "방문 시간을 정하고 선물을 놓으면 교환을 신청할 수 있어요", "시간이 맞지 않으면 다른 시간대를 제안해 보세요"]}
             visual={outing}
           />
           <Value

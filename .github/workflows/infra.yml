@@ -1,0 +1,50 @@
+name: Infrastructure
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --test infra/health.test.cjs
+      - run: docker compose -f infra/compose.yaml config --quiet
+        env:
+          LOCAL_DB_PASSWORD: ci-validation-only
+  verify:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Vercel revision and Supabase connectivity
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+          for _ in range(30):
+              try:
+                  with urllib.request.urlopen("https://yapyap-chi.vercel.app/api/health",timeout=8) as r:
+                      result=json.load(r)
+                      if result.get("revision")==os.environ["GITHUB_SHA"] and result.get("ok") is True:
+                          print("Verified deployment and database",result["revision"])
+                          break
+              except (urllib.error.URLError, TimeoutError, ValueError):
+                  pass
+              time.sleep(5)
+          else:
+              raise SystemExit("Deployment or database check failed")
+          PY

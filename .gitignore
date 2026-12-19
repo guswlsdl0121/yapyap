@@ -1,0 +1,9 @@
+.env*
+!.env.example
+.vercel/
+node_modules/
+.playwright-mcp/
+supabase/.temp/
+supabase/.branches/
+infra/qr*.png
+.DS_Store

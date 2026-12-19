@@ -87,7 +87,18 @@ Invoke-RestMethod -Method Post -Uri 'http://localhost:3000/api/interests' -Conte
 
 ## 4. 현재 한계와 개선 제안
 
-현재 연관어는 브라우저별로 저장되며 Supabase 전체 사용자 기반의 가중치나 서버 추천 API는 없다. 아래 경로는 **구현 제안**이다.
+현재 연관어는 브라우저별로 저장되며 Supabase 전체 사용자 기반의 가중치나 서버 추천 API는 없다. 공유 Supabase에는 [저장용 스키마](../infra/supabase/migrations/202612190004_exchange_schema.sql)를 적용했다. 기존 두 API는 아직 이 테이블을 읽거나 쓰지 않는다.
+
+| 테이블 | 서버 연동 시 사용할 데이터 |
+|---|---|
+| `tree_guests` | 원본 관심사 배열 `tags`와 IDF 계산에 필요한 사용자 모집단 |
+| `interest_links` | 사용자와 원본 낱말별 연관어 최대 5개, 생성 모델과 시각 |
+| `interest_matches` | 조회자와 후보, 알고리즘·IDF 버전별 점수와 일치·유사 태그. 응답의 `similar`는 DB의 `similar_tags`에 대응 |
+| `ai_verdicts` | 판결문, 점수, 등급, 근거, 모델과 응답 출처. 추천 점수와 별도로 관리 |
+
+사용자의 태그가 바뀌면 DB 트리거가 해당 사용자가 포함된 추천 점수와 제거된 태그의 연관어를 삭제한다. 연관어가 바뀌면 그 사용자가 조회자인 점수만 삭제한다. 전체 IDF 기준을 갱신할 때는 서버가 새 버전을 지정해야 한다. 트리별 추천은 후보의 `tree_gifts.guest`와 `interest_matches.candidate`를 연결하고 명소로 필터링한다.
+
+아래 경로는 **구현 제안**이다.
 
 | 제안 경로 | 역할 |
 |---|---|

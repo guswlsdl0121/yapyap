@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "취향에 맞는 선물을 찾고 서로의 산타가 되어 보세요.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
       <body>{children}</body>

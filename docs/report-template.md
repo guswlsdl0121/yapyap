@@ -6,7 +6,7 @@
 ## 1. 도구와 역할
 | 도구 | 역할 | 사용자 |
 |-|-|-|
-| Claude Code | 구현 + TDD, 하네스(AGENTS.md, Stop 훅) | |
+| Claude Code | 구현, 문장 작성(write-copy), 심사와 검증(/judge), 하네스(AGENTS.md, Stop 훅) | |
 | Gemini Canvas | 사전 UI 프로토타입 4종 | |
 
 ## 2. 하네스: AI가 틀려도 서비스가 틀리지 않게

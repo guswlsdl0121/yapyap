@@ -3,6 +3,6 @@ description: 얍커톤 팀 하네스 규칙
 alwaysApply: true
 ---
 저장소 루트의 AGENTS.md 규칙을 항상 따른다. 특히:
-- 결과를 결정하는 규칙은 web/src/domain 순수 함수로, 테스트를 먼저 쓴다.
-- 작업 완료 전 `npm run check` 통과를 확인한다.
+- 결과를 결정하는 규칙은 web/src/domain 순수 함수로 쓰고, 같은 커밋에 테스트를 넣는다.
+- 완료 조건은 `npm run check` 통과와 사용자 흐름이 실제 화면에서 끝까지 동작하는 것이다.
 - 작업 단위마다 docs/ai-log/<본인이름>.md에 로그를 남긴다.

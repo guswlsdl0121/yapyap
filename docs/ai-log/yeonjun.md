@@ -32,3 +32,9 @@
 - AI가 한 일: `docs/README.md`, `POLICY.md`, `DECISIONS.md` 작성, SPEC의 핵심 규칙 표를 POLICY로 이동, `scripts/check-policy-docs.mjs`를 `npm run check`에 연결, AGENTS.md §10과 `/plan`, `/tdd`, `write-copy` 수정
 - 사람이 판단/거절한 것과 이유: 기획과 결정 맥락을 저장소 `docs`에 두고, 비즈니스 정책을 고칠 때 docs에도 같이 남기는 방식으로 설계하기로 결정
 - 검증: `npm run check` 통과(vitest 35개). 규칙 함수를 추가하거나 POLICY의 함수 이름을 틀리게 하면 `check:policy`가 exit 1로 실패하는 것 확인
+
+## 11:08 네이버 해커톤 글의 교훈을 하네스에 반영, TDD 제외
+- 목표: 다른 세션에서 정리한 전략(흐름 우선, AI를 검증자로, 실제 동작 확인, 사고 예방)을 하네스에 넣기
+- AI가 한 일: `/judge` 커맨드 작성, 완료 조건을 "check 통과 + 흐름이 화면에서 끝까지 동작"으로 변경, 되돌리기 어려운 작업의 사전 승인 규칙 추가, `/ship-check`에 문서와 화면 대조 추가, `/tdd`와 테스트 먼저 규칙 삭제
+- 사람이 판단/거절한 것과 이유: TDD는 굳이 필요 없다고 보고 제외. 새 스타터 zip은 이 세션에서 열 수 없어서 요약에 적힌 내용만 반영했고 `/design`은 내용을 몰라 넣지 않음
+- 검증: 루트 `npm run check` 통과. `/judge`는 아직 실행해 보지 않음

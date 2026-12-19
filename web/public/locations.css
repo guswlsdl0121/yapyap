@@ -67,3 +67,38 @@ main.map{
   .location-dock p{font-size:12px}
   .location-dock .primary{font-size:15px;padding:0 11px}
 }
+#more-trees[hidden]{display:none}
+.location-list .row-txt{min-width:0}
+.location-list strong{overflow-wrap:anywhere}
+
+/* Tree pins are used by the offline map and the Google Maps fallback. */
+.locations .map-location .icon{width:16px;height:16px;color:var(--accent)}
+.locations .map-location span{font-size:12px;background:transparent;padding:0 0 0 2px}
+.locations .zoom{bottom:112px;right:14px;gap:10px}
+.tree-pin{
+  position:absolute;flex-direction:column;gap:0;translate:-50% -73%;
+  border-radius:18px;transform-origin:50% 73%;line-height:1;
+}
+.tree-pin:before{
+  content:'';width:clamp(72px,21cqw,94px);aspect-ratio:1;
+  background:url(assets/christmas-tree.webp) center bottom/contain no-repeat;
+  filter:drop-shadow(0 6px 4px #12375d42);
+}
+.tree-caption{
+  position:relative;display:flex;align-items:center;gap:7px;margin-top:-2px;background:white;
+  border-radius:14px;padding:6px 7px 6px 12px;
+  font-size:14px;font-weight:710;white-space:nowrap;box-shadow:0 5px 14px #254e7926;
+}
+.tree-caption:after{
+  content:'';position:absolute;bottom:-4px;left:50%;translate:-50%;rotate:45deg;
+  width:11px;height:11px;background:white;border-radius:2px;
+}
+.tree-caption b{
+  display:flex;align-items:center;gap:3px;border-radius:15px;
+  font-size:13px;font-weight:740;padding:4px 7px;background:#e7f2ff;color:var(--accent);
+}
+.tree-caption .icon{width:14px;height:14px;stroke-width:2.4}
+.tree-pin:focus-visible{z-index:1}
+@media(hover:hover){
+  .tree-pin:hover{z-index:1;transform:translateY(-3px) scale(1.06)}
+}

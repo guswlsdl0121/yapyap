@@ -105,23 +105,35 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
 
   useEffect(() => {
     let disposed = false;
+    let failed = false;
     let clusters: MarkerClusterer | undefined;
     let popup: google.maps.InfoWindow | undefined;
+    const inExchange = embedded && window.parent !== window;
+    function mapUnavailable(message: string) {
+      if (disposed || failed) return;
+      failed = true;
+      setMapError(message);
+      if (inExchange) window.parent.postMessage({ type: "santa:map-unavailable" }, window.location.origin);
+    }
+    function openTree({ name, lat, lng }: Data["spots"][number]) {
+      window.parent.postMessage({ type: "santa:open-tree", spot: { name, lat, lng } }, window.location.origin);
+    }
     const auth = window as Window & { gm_authFailure?: () => void };
-    auth.gm_authFailure = () => setMapError("Google 지도 인증 실패 · 허용 도메인과 API 설정을 확인해 주세요.");
+    auth.gm_authFailure = () => mapUnavailable("Google 지도 인증 실패 · 허용 도메인과 API 설정을 확인해 주세요.");
     async function load() {
       const res = await fetch("/api/live-map");
+      if (!res.ok) throw new Error("지도 정보를 불러오지 못했어요.");
       const result: Data = await res.json();
       if (disposed) return;
       if (!result.browserKey) {
-        setMapError("Google 지도 키가 설정되지 않았어요.");
+        mapUnavailable("Google 지도 키가 설정되지 않았어요.");
         return;
       }
       setOptions({ key: result.browserKey, v: "weekly", language: "ko", region: "KR" });
       const [{ Map: GoogleMap, InfoWindow }, { AdvancedMarkerElement }] = await Promise.all([
         importLibrary("maps"), importLibrary("marker"),
       ]);
-      if (disposed || !mount.current) return;
+      if (disposed || failed || !mount.current) return;
       const view = new GoogleMap(mount.current, {
         mapId: result.mapId,
         center: embedded ? seongsuStation : { lat: 36, lng: 127.7 },
@@ -150,14 +162,29 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
         marker.append(node);
         sizes.set(marker, group.length);
         marker.addListener("click", () => {
+          if (inExchange && group.length === 1) return openTree(group[0]);
           const list = document.createElement("div");
           for (const spot of group) {
             const link = document.createElement("a");
             link.href = spot.source;
-            link.textContent = spot.name + " · 출처 ↗";
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            list.append(link, document.createElement("br"));
+            if (inExchange) {
+              const row = document.createElement("div");
+              row.className = "venue-choice";
+              const button = document.createElement("button");
+              button.type = "button";
+              button.textContent = spot.name;
+              button.setAttribute("aria-label", spot.name + " 선물 보기");
+              button.onclick = () => openTree(spot);
+              link.textContent = "출처 ↗";
+              link.setAttribute("aria-label", spot.name + " 출처 새 창에서 열기");
+              row.append(button, link);
+              list.append(row);
+            } else {
+              link.textContent = spot.name + " · 출처 ↗";
+              list.append(link, document.createElement("br"));
+            }
           }
           popup?.setContent(list);
           popup?.open({ map: view, anchor: marker });
@@ -179,7 +206,7 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
       session.current = connect(result.config, setOthers, setNetwork);
     }
     void load().catch(() => {
-      if (!disposed) setMapError("지도를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
+      mapUnavailable("지도를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.");
     });
     return () => {
       disposed = true;

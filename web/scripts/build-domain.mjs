@@ -10,3 +10,13 @@ await build({
     name: "SantaDomain",
   },
 });
+
+// A separate module keeps Three.js out of the initial map/profile load.
+await build({
+  input: fileURLToPath(new URL("./tree-scene.js", import.meta.url)),
+  output: {
+    file: fileURLToPath(new URL("../public/snow-scene.js", import.meta.url)),
+    format: "es",
+    minify: true,
+  },
+});

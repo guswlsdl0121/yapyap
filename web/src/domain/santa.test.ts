@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import spots from "../gps/spots.json";
+import regional from "../gps/regional.json";
 import {
+  places,
   santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaRegistration, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes, santaInterests,
 } from "./santa";
 
@@ -57,6 +60,35 @@ describe("선물 등록", () => {
 });
 
 const product = {...gift, id:"peer", peer:0};
+describe("전국 명소별 대면 트리", () => {
+  it("기존 세 트리의 번호와 마감 시각을 보존한다", () => {
+    expect(places.slice(0, 3).map(p => [p.name, p.closing])).toEqual([
+      ["별빛광장 크리스마스트리", 22], ["경의선숲길 트리", 21], ["책거리 트리", 20],
+    ]);
+  });
+  it("명소 이름과 좌표가 모두 같은 항목만 합치고 원본 순서를 유지한다", () => {
+    const keys = [...spots, ...regional].map(p => [p.name, p.lat, p.lng].join("|"));
+    expect(places.slice(3).map(p => [p.name, p.lat, p.lng].join("|"))).toEqual([...new Set(keys)]);
+    expect(places.slice(3).every(p => p.address === "전국 명소 · 시연 마감 22시" &&
+      p.closing === 22 && p.spot === "트리 정면에서 만나요")).toBe(true);
+  });
+  it("전국 명소에 놓은 선물은 해당 트리에서만 보이고 다른 트리에서도 신청할 수 있다", () => {
+    const place = places.length - 1;
+    const card = treeGiftCard({ ...product, place }, place);
+    expect(card?.place).toBe(place);
+    expect(treeGiftCard({ ...product, place }, 3)).toBeNull();
+    expect(canApplyAtTree({mode:"real", peer:null, band:"1만 원대", place:3}, card)).toBe(true);
+  });
+  it("전국 명소는 시연 마감 직전 21:50까지 방문을 등록할 수 있다", () => {
+    for (const place of [3, places.length - 1]) {
+      const visit = { place, day:"today", start:"21:40", end:"21:50" };
+      expect(visitTimes("tomorrow", place).at(-1)).toBe("21:50");
+      expect(santaRegistration(gift, visit)?.visit).toEqual(visit);
+      expect(santaRegistration(gift, { ...visit, end:"22:00" })).toBeNull();
+    }
+  });
+});
+
 describe("대면 트리 카드", () => {
   it("공개 가능한 정보만 반환한다", () => {
     expect(treeGiftCard(product,0)).toEqual({id:"peer",peer:0,mode:"real",
@@ -69,7 +101,7 @@ describe("대면 트리 카드", () => {
   });
   it("잘못된 데이터나 장소에 카드를 만들지 않는다", () => {
     expect(treeGiftCard(null,0)).toBeNull();
-    expect(treeGiftCard({...product,place:3},3)).toBeNull();
+    expect(treeGiftCard({...product,place:places.length},places.length)).toBeNull();
   });
   it("같은 트리에 놓은 같은 가격대의 내 선물로 신청한다", () => {
     const mine = {mode:"real",peer:null,band:"1만 원대",place:0};
@@ -82,7 +114,7 @@ describe("대면 트리 카드", () => {
   it("트리에 놓지 않은 내 선물로는 신청할 수 없다", () => {
     const mine = {mode:"real",peer:null,band:"1만 원대"};
     expect(canApplyAtTree(mine,treeGiftCard(product,0))).toBe(false);
-    expect(canApplyAtTree({...mine,place:3},treeGiftCard(product,0))).toBe(false);
+    expect(canApplyAtTree({...mine,place:places.length},treeGiftCard(product,0))).toBe(false);
   });
   it("9,999원과 10,000원은 교환할 수 없다", () => {
     const mine = treeGiftCard({...product,id:"me",peer:null,amount:9999},0);
@@ -107,8 +139,10 @@ describe("내 선물에서 준비하고 트리에서 놓기", () => {
   it("첫 트리와 마지막 트리까지 허용하고 잘못된 장소를 거절한다", () => {
     expect(canPlaceGift(mine, 0)).toBe(true);
     expect(canPlaceGift(mine, 2)).toBe(true);
+    expect(canPlaceGift(mine, 3)).toBe(true);
+    expect(canPlaceGift(mine, places.length - 1)).toBe(true);
     expect(canPlaceGift(mine, -1)).toBe(false);
-    expect(canPlaceGift(mine, 3)).toBe(false);
+    expect(canPlaceGift(mine, places.length)).toBe(false);
   });
   it("중복 배치와 다른 사람의 선물, 비대면 선물은 거절한다", () => {
     expect(canPlaceGift({...mine, place:0}, 1)).toBe(false);
@@ -130,7 +164,7 @@ describe("대면 선물은 트리와 방문 시간대를 함께 등록한다", (
   it("트리가 없거나 방문 시간대가 없으면 대면 선물을 등록하지 않는다", () => {
     expect(santaRegistration(input, null)).toBeNull();
     expect(santaRegistration(input, {...visit, place:undefined})).toBeNull();
-    expect(santaRegistration(input, {...visit, place:3})).toBeNull();
+    expect(santaRegistration(input, {...visit, place:places.length})).toBeNull();
     expect(santaRegistration(input, {...visit, start:"", end:""})).toBeNull();
   });
   it("마감 정각과 뒤집힌 시간대는 거절하고 마감 직전은 받는다", () => {
@@ -212,7 +246,7 @@ describe("트리에 놓을 때 방문 시간을 정한다", () => {
   });
   it("잘못된 날과 위치는 후보가 없다", () => {
     expect(visitTimes("yesterday",1)).toEqual([]);
-    expect(visitTimes("today",3)).toEqual([]);
+    expect(visitTimes("today",places.length)).toEqual([]);
   });
   const slot = {day:"today",place:2,start:"18:00",end:"19:00"};
   it("마감 전에 방문할 수 있다", () => expect(validVisit(slot)).toBe(true));

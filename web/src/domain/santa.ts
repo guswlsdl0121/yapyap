@@ -1,9 +1,19 @@
-import { ageBands, genders, giftKinds, places, topics, demoClock, suggestedTopics, maxInterests } from "../config/santa";
+import { ageBands, genders, giftKinds, demoPlaces, nationalTree, topics, demoClock, suggestedTopics, maxInterests } from "../config/santa";
+import spots from "../gps/spots.json";
+import regional from "../gps/regional.json";
 import { interestMatch, interestWeights } from "./similarity";
 import { band, bands } from "./gift";
+export { settleGifts, fallingHeight } from "./drop";
 
-export { ageBands, genders, giftKinds, places, topics, demoClock, suggestedTopics, maxInterests, band, bands };
+export { ageBands, genders, giftKinds, nationalTree, topics, demoClock, suggestedTopics, maxInterests, band, bands };
 export { textSimilarity, interestSimilarity, interestWeights, interestMatch } from "./similarity";
+
+// Saved gifts refer to a tree by its index. Keep the three original slots first.
+type Place = (typeof demoPlaces)[number] & { lat?: number; lng?: number };
+const landmarks = new Map([...spots, ...regional].map(({ name, lat, lng }) => [
+  JSON.stringify([name, lat, lng]), { name, lat, lng, ...nationalTree },
+]));
+export const places: Place[] = [...demoPlaces, ...landmarks.values()];
 
 function record(input: unknown): input is Record<string, unknown> {
   return input !== null && typeof input === "object";

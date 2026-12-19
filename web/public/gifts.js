@@ -14,7 +14,7 @@ function preparedRow(g) {
   const own = privateItem(g);
   const location = places[g.place]?.name;
   const status = location || (g.mode==='real' ? '대면 · 트리를 골라 주세요' : '비대면 교환');
-  return row(own,'prepared',status+' · '+won(own.amount));
+  return row(own,'prepared',escapeText(status)+' · '+won(own.amount));
 }
 
 function giftHistoryRow(o,product) {
@@ -76,7 +76,7 @@ action.prepared = id => {
     <div class="product">${thumbnail(product,true)}<strong>${escapeText(product.title)}</strong>
       <small>${giftKinds[product.image]} · ${won(product.amount)} · ${modes[g.mode]}</small>
     </div>
-    ${placed?`<p class="hint">${icon('pin')}${placed.name} · ${visitLabel(g)}</p>`:''}
+    ${placed?`<p class="hint">${icon('pin')}${escapeText(placed.name)} · ${visitLabel(g)}</p>`:''}
     <p class="hint">${icon('lock')}다른 산타에게는 가격대와 공개 프로필${placed?' 및 방문 시간':''}만 보여요.</p>
     ${btn('exploreGift',g.mode==='digital'?'비대면 교환 둘러보기':placed?'놓아둔 트리 보기':'지도에서 트리 고르기',id)}`);
 };
@@ -108,7 +108,7 @@ function openRegister(draftId, atTree) {
       <div id="where" class="schedule">
         <label>놓을 트리<select name="place">
           <option value="">트리를 골라 주세요</option>
-          ${places.map((tree,i)=>`<option value="${i}" ${atTree===i?'selected':''}>${tree.name} · ${tree.closing}시까지</option>`).join('')}
+          ${places.map((tree,i)=>`<option value="${i}" ${atTree===i?'selected':''}>${escapeText(tree.name)} · 시연 마감 ${tree.closing}시</option>`).join('')}
         </select></label>
         <div class="schedule-title"><b>방문 가능한 시간대</b><small>오늘 17:50 기준 · 시연</small></div>
         <div class="schedule-range">
@@ -116,7 +116,7 @@ function openRegister(draftId, atTree) {
           <label>시작<select name="start"></select></label>
           <label>종료<select name="end"></select></label>
         </div>
-        <p class="hint">${icon('clock')}등록하면 이 트리에 바로 놓여요. 다른 산타에게 가격대와 방문 시간대가 보여요.</p>
+        <p class="hint">${icon('clock')}등록 후 트리 아래에 선물을 놓을 자리를 고를 수 있어요. 가격대와 방문 시간대가 공개돼요.</p>
       </div>
       <div class="preview"><small>상대에게 보이는 내 엽서</small>
         <div class="postcard sender-note">${senderLine(publicSelf())}
@@ -169,8 +169,9 @@ function openRegister(draftId, atTree) {
       selection[registered.gift.mode].mine = id;
     }
     save();
+    if (registered?.visit) return startTreePlacement(registered.visit.place,id);
     if (atTree===undefined || temp) action.inbox();
     else { panel.close(); render(); }
-    notice(temp?'임시 저장했어요.':registered.visit?places[registered.visit.place].name+'에 선물을 놓았어요.':'내 선물에 등록했어요.');
+    notice(temp?'임시 저장했어요.':'내 선물에 등록했어요.');
   };
 }

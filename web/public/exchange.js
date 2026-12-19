@@ -53,7 +53,7 @@ function historyTime(o,side) {
   return at ? koreanDate.format(at)+' '+koreanTime.format(at) : '수령 시각 기록 없음';
 }
 function historyPlace(o,side) {
-  if (realDeal(o)) return places[o.place]?.name || '장소 미정';
+  if (realDeal(o)) return escapeText(places[o.place]?.name || '장소 미정');
   const address = addresses[o.address?.[side]];
   return address ? '예시 배송지 · '+address : '비대면 배송';
 }
@@ -65,7 +65,7 @@ function chooseVisit(id,place) {
   if (!SantaDomain.canPlaceGift(gift,place)) return staleSelection();
   sheet('언제 트리에 오시나요?',`
     <div class="summary-row">${thumbnail(privateItem(gift))}<div class="row-txt">
-      <strong>${escapeText(privateItem(gift).title)}</strong><small>${places[place].name} · ${gift.band}</small></div></div>
+      <strong>${escapeText(privateItem(gift).title)}</strong><small>${escapeText(places[place].name)} · ${gift.band}</small></div></div>
     <form id="visit" class="form">
       <div class="schedule-title"><b>방문 가능한 시간대</b><small>오늘 17:50 기준 · 시연</small></div>
       <div class="schedule-range">
@@ -98,9 +98,7 @@ function chooseVisit(id,place) {
     demo.placements[id] = {...visit,date:dateLabel(visit.day)};
     selection.real.mine = id;
     save();
-    panel.close();
-    render();
-    notice('트리에 내 선물을 놓았어요.');
+    startTreePlacement(place,id);
   };
 }
 function localTime(time) {
@@ -136,18 +134,18 @@ function setupSchedule(near, counter, theirs) {
     const tree = places[schedule.place];
     submit.disabled = !slots.length;
     if (!slots.length) {
-      $('#directions').innerHTML = `<p class="sub">선택한 트리는 이 시간에 문을 닫아요. 시간이나 트리를 바꿔 주세요.</p>${!counter?btn('alternate','디지털 선물로 다시 고르기',theirs.id,'secondary'):''}`;
+      $('#directions').innerHTML = `<p class="sub">이 시간은 시연 가능한 방문 시간대를 벗어나요. 시간이나 트리를 바꿔 주세요.</p>${!counter?btn('alternate','디지털 선물로 다시 고르기',theirs.id,'secondary'):''}`;
       return;
     }
     const last = slots.at(-1);
     $('#directions').innerHTML = `<p class="place-note">${icon('pin')}<span><b>${tree.address}</b> · 예시 장소<br>${tree.spot}</span></p>
-      ${last<schedule.end?`<p class="hint">${tree.closing}시에 문을 닫아 ${localTime(last)}까지만 만날 수 있어요.</p>`:''}`;
+      ${last<schedule.end?`<p class="hint">${tree.closing}시에 시연이 마감되어 ${localTime(last)}까지만 만날 수 있어요.</p>`:''}`;
     if (counter && meetingDate(counter)===dateLabel(schedule.day) && ['start','end','place'].every(key=>counter[key]===schedule[key])) {
       submit.disabled = true;
       $('#directions').insertAdjacentHTML('beforeend','<p class="hint">이전 제안에서 시간대나 트리를 바꿔 주세요.</p>');
     }
   }
-  place.innerHTML = places.map((tree,i)=>`<option value="${i}">${tree.name}</option>`).join('');
+  place.innerHTML = places.map((tree,i)=>`<option value="${i}">${escapeText(tree.name)}</option>`).join('');
   place.value = String(counter?.place ?? theirs.place ?? 0);
   function updateEnd() {
     const choices = dayTimes(day.value).filter(t=>t>start.value);
@@ -181,7 +179,7 @@ function meetingSummary(o) {
   const slots = pending(o) ? meetingSlots(o) : [];
   const when = slots.length ? meetingDate(o)+' '+localTime(slots[0])+(slots.length>1?' ~ '+localTime(slots.at(-1)):'') : historyTime(o,0);
   return `<div class="appointment">
-    <strong>${icon('tree')}${place.name}<small>예시</small></strong>
+    <strong>${icon('tree')}${escapeText(place.name)}<small>예시</small></strong>
     <span>${icon('clock')}${when}</span>
     <span>${icon('pin')}${place.address} · ${place.spot}</span>
   </div>`;
@@ -197,7 +195,7 @@ function proposalForm(mine, theirs, near=false, counter=null, switched=false) {
     ${compare(mine,theirs)}
     ${real ? `<p class="hint">${icon('clock')}${neighbors[theirs.peer].name}님 방문 예정 · ${visitLabel(theirs)}<br>다른 시간도 제안할 수 있어요.</p>` : ''}
     ${real && !counter && places[mine.place] && places[theirs.place] && mine.place!==theirs.place ?
-      `<p class="hint">${icon('pin')}내 선물은 ${places[mine.place].name}에 놓여 있어요. 약속은 상대 선물이 있는 ${places[theirs.place].name}에서 해요.</p>` : ''}
+      `<p class="hint">${icon('pin')}내 선물은 ${escapeText(places[mine.place].name)}에 놓여 있어요. 약속은 상대 선물이 있는 ${escapeText(places[theirs.place].name)}에서 해요.</p>` : ''}
     <form class="form" id="proposal">
       ${real ? scheduleFields() :
       `<p class="hint">${icon('lock')}수락한 뒤 예시 배송지를 선택해 주세요. 수령을 확인하면 선물이 공개돼요.</p>`}
@@ -317,6 +315,7 @@ action.accept = async id => {
   save();
   panel.close();
   mode = mine.mode;
+  disposeTree();
   mapView?.destroy();
   mapView = null;
   screenRoot.className = 'exchange';

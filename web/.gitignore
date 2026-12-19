@@ -45,3 +45,4 @@ next-env.d.ts
 
 # TypeScript bundle for the SantaSwap static page
 /public/santa-domain.js
+/public/snow-scene.js

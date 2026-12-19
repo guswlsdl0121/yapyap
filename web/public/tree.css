@@ -174,3 +174,24 @@ main.locker{overflow-y:auto;background:white}
   .tree-list .tree-interest{font-size:11.5px;padding:2px 5px}
   .tree-list .subjects{font-size:12px}
 }
+
+.tree-heading h1{padding-inline:var(--margin);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2}
+.tree-heading h1.long-name{font-size:clamp(16px,4.6cqw,20px)}
+.tree-scene canvas{position:absolute;inset:0;opacity:0}
+.tree-scene.ready{overflow:hidden}
+.tree-scene.ready canvas{opacity:1}
+.tree-scene.ready>.fir,.tree-scene.ready>.presents{display:none}
+.tree-scene[aria-busy]>.fir,.tree-scene[aria-busy]>.presents{visibility:hidden}
+.tree-scene[aria-busy]::after{content:'트리를 불러오는 중…';position:absolute;top:47%;color:var(--sub);font-size:14px}
+.placing .tree-legend>div:not(.wrap-options){display:none}
+.placing .tree-help{color:#284c74;font-weight:650}
+.tree-legend .wrap-options{
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;
+  width:100%;max-width:425px;padding:3px 4px;
+}
+.wrap-options button{border-radius:13px;aspect-ratio:1;padding:3px;min-width:0}
+.wrap-options button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--accent),0 3px 7px #21466533}
+.wrap-options button span{width:100%;aspect-ratio:1;background:url(assets/tree-boxes.webp) no-repeat;background-size:800% 100%}
+.drop-actions{display:grid;grid-template-columns:1fr 2.5fr;gap:10px;margin:clamp(9px,2cqh,18px) var(--margin) var(--margin)}
+.drop-actions .tree-place{margin:0}
+.drop-actions .secondary{min-height:0;height:auto;border-radius:16px}

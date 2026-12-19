@@ -76,7 +76,7 @@ const secretRow = (g,event,subtitle,value=g.id,end=icon('right')) => btn(event,
 function ownRow(g,active=false) {
   const own = privateItem(g);
   const label = places[own.place]?.name || modes[g.mode];
-  return row(own,'pick',label+' · '+won(own.amount),g.id,active?icon('check'):icon('right'));
+  return row(own,'pick',escapeText(label)+' · '+won(own.amount),g.id,active?icon('check'):icon('right'));
 }
 function notice(message) {
   clearTimeout(noticeTimer);
@@ -126,6 +126,7 @@ function go(where) {
 }
 function render() {
   if (flying) return;
+  disposeTree();
   if (search && (!onMap() || search.mine !== myItem()?.id)) endSearch();
   mapView?.destroy();
   mapView = null;
@@ -204,7 +205,7 @@ function submitProfile(form) {
   for (const choice of Object.values(selection)) delete choice.theirs;
   save();
   panel.close();
-  if (creating) history.replaceState(null,'','#map');
+  if (creating && currentTree()===null) history.replaceState(null,'','#map');
   render();
   if (!creating) notice('프로필을 저장했어요.');
 }

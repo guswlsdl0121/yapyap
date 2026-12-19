@@ -35,6 +35,7 @@ function giftListRow(g) {
 }
 
 function renderTree(place, view='tree') {
+  disposeTree();
   const gifts = treeGifts(place);
   const info = places[place];
   const list = view === 'list';
@@ -50,7 +51,7 @@ function renderTree(place, view='tree') {
       ${roundBtn('placeList','pin','다른 트리 보기')}
     </div>
     <div class="tree-heading">
-      <h1>${info.name}</h1>
+      <h1 class="${info.name.length>18?'long-name':''}">${escapeText(info.name)}</h1>
       <p>${info.address} <span>·</span> 선물 <b>${gifts.length}개</b>${list && myTags.length ? ' <span>·</span> 관심사 비슷한 순' : ''}</p>
     </div>
     ${list?`<div class="tree-list rows">${gifts.map(giftListRow).join('')}</div>`:
@@ -60,12 +61,13 @@ function renderTree(place, view='tree') {
           ${gifts.map(treePresent).join('')}
         </div>
       </div>`}
-    ${!gifts.length ? '<p class="tree-help">아직 선물이 없어요. 첫 선물을 놓아 보세요.</p>' :
+    ${!gifts.length ? '<div class="tree-legend"><p class="tree-help">아직 선물이 없어요. 첫 선물을 놓아 보세요.</p></div>' :
       !list ? `<div class="tree-legend">
         <p class="tree-help">선물을 눌러 산타의 방문 시간과 관심사를 보세요</p>
         <div>${priceBands.map(band=>bandLabel({band})).join('')}</div>
       </div>`:''}
     ${btn('chooseTreeGift',icon('gift')+'트리에 선물 놓기','','tree-place')}`;
+  if (!list) mountTree(gifts);
 }
 
 action.treeView = view => {
@@ -77,13 +79,14 @@ action.chooseTreeGift = () => {
   const place = currentTree();
   const choices = mineList('real').filter(g=>SantaDomain.canPlaceGift(g,place));
   const placed = treeGifts(place).filter(g=>g.peer===null);
+  if (!choices.length && !placed.length) return action.registerAtTree();
   sheet('트리에 선물 놓기',`
-    ${placed.length ? `<h3>이 트리에 놓은 내 선물</h3>
-      <div class="rows">${placed.map(g=>row(privateItem(g),'giftCard',treeVisit(g))).join('')}</div>` : ''}
-    ${choices.length ? `<p class="sub"><b>${places[place].name}</b>에 놓을 선물을 고른 뒤 방문 시간을 정해 주세요.</p>
+    ${placed.length ? `<h3>내 선물 위치 바꾸기</h3>
+      <div class="rows">${placed.map(g=>row(privateItem(g),'moveTreeGift',treeVisit(g))).join('')}</div>` : ''}
+    ${choices.length ? `<p class="sub"><b>${escapeText(places[place].name)}</b>에 놓을 선물을 고른 뒤 방문 시간을 정해 주세요.</p>
       <div class="rows">${choices.map(g=>row(privateItem(g),'putGift',g.band)).join('')}</div>
       <p class="hint">${icon('lock')}가격대, 공개 프로필과 방문 시간이 보여요.</p>` :
-      '<p class="sub">새 선물을 등록하면 이 트리에 바로 놓여요.</p>'}
+      '<p class="sub">새 선물을 등록하고 트리 아래에 놓을 자리를 골라 보세요.</p>'}
     ${btn('registerAtTree',icon('plus')+'새 선물 등록해서 놓기','',choices.length?'secondary':'primary')}`);
 };
 action.putGift = id => chooseVisit(id,currentTree());
@@ -111,11 +114,11 @@ action.giftCard = id => {
         ${postcardTopics(person.tags,common)}
       </div>
       <div class="tree-meeting">
-        <p class="hint">${icon('pin')}${places[g.place].name}</p>
+        <p class="hint">${icon('pin')}${escapeText(places[g.place].name)}</p>
         ${treeVisit(g,true)}
       </div>
     </div>
-    ${own ? '<p class="hint">내가 놓은 선물이에요. 다른 산타의 선물을 골라 주세요.</p>'+btn('close','다른 선물 보기','','secondary') :
+    ${own ? btn('moveTreeGift','내 선물 위치 바꾸기',id)+btn('close','다른 선물 보기','','secondary') :
       pendingOffer ? btn('offer',icon('clock')+'보낸 신청 보기',pendingOffer.id) :
       btn('applyGift',icon('swap')+'선물 교환 신청',id)}`, 'gift-card');
 };
@@ -130,7 +133,7 @@ action.applyGift = id => {
     <p class="sub">${cardOwner(card).name}님과 교환할 <b>${card.band}</b> 선물을 선택해 주세요.</p>
     ${treeVisit(card)}
     ${choices.length?`<div class="rows">${choices.map(m=>
-      row(privateItem(m),'pairGift',m.band+' · '+places[m.place].name,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">트리에 놓은 같은 가격대의 내 선물이 없어요. 선물을 등록해 주세요.</p>'}
+      row(privateItem(m),'pairGift',m.band+' · '+escapeText(places[m.place].name),m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">트리에 놓은 같은 가격대의 내 선물이 없어요. 선물을 등록해 주세요.</p>'}
     ${btn('registerAtTree',icon('plus')+'선물 등록하기','','secondary')}`);
 };
 

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 const schema = z.array(z.object({
   name: z.string().min(1).max(80),
+  address: z.string().nullish(),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   source: z.url({ protocol: /^https$/ }),
@@ -20,7 +21,7 @@ export async function GET() {
   let live = false;
   if (url && key) {
     try {
-      const endpoint = new URL("/rest/v1/tree_spots?select=name,lat,lng,source&lat=not.is.null&lng=not.is.null&order=name", url);
+      const endpoint = new URL("/rest/v1/tree_spots?select=name,address,lat,lng,source&lat=not.is.null&lng=not.is.null&order=name", url);
       const res = await fetch(endpoint, { headers: { apikey: key }, redirect: "error",
         cache: "no-store", signal: AbortSignal.timeout(4500) });
       if (res.ok) {

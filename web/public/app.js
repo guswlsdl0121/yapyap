@@ -43,11 +43,19 @@ let mapView;
 let search;
 let noticeTimer;
 const selection = { real:{}, digital:{} };
+const onSpot = () => location.hash.startsWith('#spot/');
 const currentTree = () => {
+  if (onSpot()) {
+    try {
+      const name = decodeURIComponent(location.hash.slice(6));
+      const index = places.findIndex(p=>p.name===name && Number.isFinite(p.lat));
+      return index<0 ? null : index;
+    } catch { return null; }
+  }
   const id = /^#tree-(\d+)$/.exec(location.hash)?.[1];
   return places[id] ? Number(id) : null;
 };
-const onMap = () => !['#exchange','#inbox'].includes(location.hash) && currentTree() === null;
+const onMap = () => !onSpot() && !['#exchange','#inbox'].includes(location.hash) && currentTree() === null;
 const action = {};
 const allItems = () => catalog.list();
 const itemById = id => allItems().find(item => item.id === id);
@@ -147,6 +155,7 @@ function render() {
   document.title = 'SantaCross · '+title;
   screenRoot.className = where;
   if (where === 'inbox') renderInbox();
+  else if (onSpot() || (location.protocol!=='file:' && Number.isFinite(places[tree]?.lat))) renderSpot(tree);
   else if (tree !== null) renderTree(tree);
   else if (onMap()) renderMap();
   else renderDigital();
@@ -222,7 +231,7 @@ function submitProfile(form) {
   for (const choice of Object.values(selection)) delete choice.theirs;
   save();
   panel.close();
-  if (creating && currentTree()===null) history.replaceState(null,'','#map');
+  if (creating && !onSpot() && currentTree()===null) history.replaceState(null,'','#map');
   render();
   if (!creating) notice('프로필을 저장했어요.');
 }

@@ -56,6 +56,7 @@ function renderInbox() {
     <div class="gift-tabs" role="group" aria-label="내 선물 분류">
       ${tab('prepared','내가 준비한 선물',mine.length)}${tab('received','받은 선물',received.length)}
     </div>
+    <div id="spot-locker"></div>
     ${ongoing.length?`<section><h3>진행 중인 교환</h3><div class="rows">${ongoing.join('')}</div></section>`:''}
     ${giftTab==='received' ? `<div class="rows">${received.join('')||`<div class="empty-state">${wrappedIcon(true)}
       <h3>아직 받은 선물이 없어요</h3><p class="sub">수령을 확인하면 선물과 교환 기록이 여기에 남아요.</p></div>`}</div>` :
@@ -66,6 +67,25 @@ function renderInbox() {
       ${!mine.length?'<p class="sub">선물을 등록한 뒤 교환을 시작해 보세요.</p>':''}`}
     ${btn('reset','시연 기록 초기화','','text-action')}</div>`;
   screenRoot.scrollTop = 0;
+  if (location.protocol !== 'file:') loadSpotLocker($('#spot-locker'),mine.length);
+}
+
+async function loadSpotLocker(root, count) {
+  try {
+    const res = await fetch('/api/tree-gifts');
+    if (!res.ok) throw new Error();
+    const {gifts} = await res.json();
+    if (!root.isConnected || !gifts.length) return;
+    $('.gift-tabs button span').textContent = count+gifts.length;
+    if (giftTab !== 'prepared') return;
+    root.innerHTML = `<section><h3>트리에 놓은 선물</h3><div class="rows">${gifts.map(g=>
+      `<a class="row" href="#spot/${encodeURIComponent(g.spot)}"><span class="row-txt">
+        <strong>${escapeText(g.title)} · ${won(g.amount)}</strong>
+        <small>${escapeText(g.spot)} · ${escapeText(g.day)} ${escapeText(g.start)} ~ ${escapeText(g.end)}</small>
+      </span>${icon('right')}</a>`).join('')}</div></section>`;
+  } catch {
+    root.textContent = '트리에 놓은 선물을 불러오지 못했어요.';
+  }
 }
 
 action.prepared = id => {

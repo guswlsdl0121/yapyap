@@ -116,6 +116,10 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
       if (inExchange) window.parent.postMessage({ type: "santa:map-unavailable" }, window.location.origin);
     }
     function openTree({ name, lat, lng }: Data["spots"][number]) {
+      if (!inExchange) {
+        window.location.href = "/#spot/" + encodeURIComponent(name);
+        return;
+      }
       window.parent.postMessage({ type: "santa:open-tree", spot: { name, lat, lng } }, window.location.origin);
     }
     const auth = window as Window & { gm_authFailure?: () => void };
@@ -162,14 +166,14 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
         marker.append(node);
         sizes.set(marker, group.length);
         marker.addListener("click", () => {
-          if (inExchange && group.length === 1) return openTree(group[0]);
+          if (group.length === 1) return openTree(group[0]);
           const list = document.createElement("div");
           for (const spot of group) {
             const link = document.createElement("a");
             link.href = spot.source;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            if (inExchange) {
+            {
               const row = document.createElement("div");
               row.className = "venue-choice";
               const button = document.createElement("button");
@@ -181,9 +185,6 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
               link.setAttribute("aria-label", spot.name + " 출처 새 창에서 열기");
               row.append(button, link);
               list.append(row);
-            } else {
-              link.textContent = spot.name + " · 출처 ↗";
-              list.append(link, document.createElement("br"));
             }
           }
           popup?.setContent(list);

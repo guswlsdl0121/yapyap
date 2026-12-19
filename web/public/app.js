@@ -220,7 +220,10 @@ async function linkInterests() {
     demo.related = SantaDomain.relatedInterests(Object.entries(related||{}).map(([tag,words])=>({tag,related:words})),tags);
     save();
     // The 3D scene uses physical positions. Rebuilding it would cancel an in-progress drop.
-    if (!panel.open && !location.hash.startsWith('#map') && !screenRoot.querySelector('.tree-scene')) render();
+    if (panel.open || location.hash.startsWith('#map') || screenRoot.querySelector('.tree-scene')) return;
+    // render() would reopen a tree in its default 3D view. Keep the list the visitor is reading.
+    if (screenRoot.classList.contains('list-view')) renderTree(currentTree(),'list');
+    else render();
   } catch { /* offline single-file demo */ }
 }
 async function submitProfile(form) {

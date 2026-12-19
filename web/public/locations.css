@@ -33,44 +33,18 @@ main.map{
   left:auto;right:14px;gap:4px;padding:0 13px;
   font-size:14px;pointer-events:none;
 }
-.locations .map-location .icon{width:16px;height:16px;color:var(--accent)}
-.locations .map-location span{font-size:12px;background:transparent;padding:0 0 0 2px}
-.locations .zoom{bottom:112px;right:14px;gap:10px}
 .map .zoom div{border-radius:24px}
 .map .zoom .round{width:44px;height:44px;border-radius:50%}
 .map .zoom-in:after{top:45px}
 .map .zoom [data-do=locate]{color:var(--accent)}
-.tree-pin{
-  position:absolute;flex-direction:column;gap:0;translate:-50% -73%;
-  border-radius:18px;transform-origin:50% 73%;line-height:1;
-}
-.tree-pin:before,.location-list .row:before{
-  content:'';width:clamp(72px,21cqw,94px);aspect-ratio:1;
+.location-list .row:before{
+  content:'';width:46px;flex:none;aspect-ratio:1;
   background:url(assets/christmas-tree.webp) center bottom/contain no-repeat;
   filter:drop-shadow(0 6px 4px #12375d42);
 }
-.location-list .row:before{width:46px;flex:none}
 .location-list .row{gap:9px}
 .location-list strong{white-space:normal;word-break:keep-all}
 .location-list small{font-size:13px}
-.tree-caption{
-  position:relative;display:flex;align-items:center;gap:7px;margin-top:-2px;background:white;
-  border-radius:14px;padding:6px 7px 6px 12px;
-  font-size:14px;font-weight:710;white-space:nowrap;box-shadow:0 5px 14px #254e7926;
-}
-.tree-caption:after{
-  content:'';position:absolute;bottom:-4px;left:50%;translate:-50%;rotate:45deg;
-  width:11px;height:11px;background:white;border-radius:2px;
-}
-.tree-caption b{
-  display:flex;align-items:center;gap:3px;border-radius:15px;
-  font-size:13px;font-weight:740;padding:4px 7px;background:#e7f2ff;color:var(--accent);
-}
-.tree-caption .icon{width:14px;height:14px;stroke-width:2.4}
-.tree-pin:focus-visible{z-index:1}
-@media(hover:hover){
-  .tree-pin:hover{z-index:1;transform:translateY(-3px) scale(1.06)}
-}
 .location-dock{
   display:flex;align-items:center;justify-content:space-between;
   position:absolute;inset:auto 14px 14px;padding:15px 15px 15px 18px;
@@ -92,9 +66,4 @@ main.map{
   .location-dock strong{font-size:16px}
   .location-dock p{font-size:12px}
   .location-dock .primary{font-size:15px;padding:0 11px}
-  .tree-caption{font-size:13px;padding-left:9px;gap:5px}
-}
-@media(max-height:660px) and (max-width:540px){
-  .tree-pin:before{width:65px}
-  .locations .zoom{bottom:99px}
 }

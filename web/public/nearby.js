@@ -25,69 +25,56 @@ function nearbyGroups() {
     candidate: outside || shown[0]
   };
 }
-// Coordinates in the 1440 × 900 Yeonnam illustration, in the same order as places.
-const treePins = [[548,341],[869,266],[608,630]];
-function treeMarker(place, index) {
-  const [x,y] = treePins[index];
-  const count = treeGifts(index).length;
-  const label = place.name.replace(/ (크리스마스)?트리$/, '');
-  return btn('openTree',`<span class="tree-caption">${label}<b>${icon('gift')}${count}</b></span>`,
-    index, 'tree-pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${place.name} · 선물 ${count}개"`);
-}
 function nearbyMarker(gift) {
   const [x,y] = slots[gift.peer];
   return btn('marker','<span class="pin-inner"><span class="box green" aria-hidden="true"></span></span>',
     gift.id, 'pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${neighbors[gift.peer].name}님의 선물"`);
 }
 function renderMap() {
-  if (!search) {
-    screenRoot.classList.add('locations', 'google-view');
-    screenRoot.innerHTML = `
-      <h1 class="sr">전국 트리 지도</h1>
-      <div class="map-actions">
-        ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
-        <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
-      </div>
-      <iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>
-      <div class="location-dock">
-        <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
-        ${btn('placeList',icon('list')+'장소 목록')}
-      </div>`;
-    return;
-  }
-  const {shown:found, showingOthers} = search ? nearbyGroups() : {shown:[]};
+  if (search) return renderNearbyDemo();
+  screenRoot.classList.add('locations', 'google-view');
+  screenRoot.innerHTML = `
+    <h1 class="sr">전국 트리 지도</h1>
+    <div class="map-actions">
+      ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
+      <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
+    </div>
+    <iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>
+    <div class="location-dock">
+      <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
+      ${btn('placeList',icon('list')+'장소 목록')}
+    </div>`;
+}
+
+function renderNearbyDemo() {
+  const {shown:found, showingOthers} = nearbyGroups();
   const band = myItem()?.band || '';
-  screenRoot.classList.toggle('locations', !search);
   screenRoot.innerHTML = `
     <h1 class="sr">대면 교환 · 선물 지도</h1>
-    ${search ? `<div class="map-top"><div class="map-status"><div class="pulse"></div><div><b>${band} 산타를 찾고 있어요</b>
-      <small>${!found.length?'근처 산타':showingOthers?'다른 산타':'관심사가 겹치는 산타'} ${found.length}명 · 시연 반경 50m</small></div></div></div>` :
-      btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
+    <div class="map-top"><div class="map-status"><div class="pulse"></div><div><b>${band} 산타를 찾고 있어요</b>
+      <small>${!found.length?'근처 산타':showingOthers?'다른 산타':'관심사가 겹치는 산타'} ${found.length}명 · 시연 반경 50m</small></div></div></div>
     <div id="viewport"><div id="world">
       <img src="assets/yeonnam-map.svg" alt="연남동 트리 명소 예시 지도" draggable="false">
       <span class="me-dot" role="img" aria-label="내 위치 예시"></span>
-      ${(search ? found.map(nearbyMarker) : places.map(treeMarker)).join('')}
+      ${found.map(nearbyMarker).join('')}
     </div></div>
     <div class="map-location">${icon('pin')}연남동 <span>시연 지도</span></div>
     <div class="zoom">
       <div>${roundBtn('zoom','plus','지도 확대','1.3','zoom-in')}${roundBtn('zoom','minus','지도 축소',String(1/1.3),'zoom-out')}</div>
       ${roundBtn('locate','locate','내 위치 보기')}
     </div>
-    ${search ? `<div class="map-dock">
+    <div class="map-dock">
       <div class="dock-row">${btn('found',icon('list')+'근처 산타 '+found.length+'명','','dock-select')}
         ${btn('stop','탐색 종료','','secondary')}</div>
       <p>선물 아이콘은 상대의 실제 위치와 관계없이 표시돼요.</p>
-    </div>` : `<div class="location-dock">
-      <div><strong>트리를 눌러 보세요</strong><p>솔로 산타들의 선물이 기다려요</p></div>
-      ${btn('placeList',icon('list')+'장소 목록')}
-    </div>`}`;
+    </div>`;
   const viewport = $('#viewport');
   viewport.addEventListener('mapzoom', ({detail})=>{
     $('.zoom-in').disabled=detail.max;
     $('.zoom-out').disabled=detail.min;
   });
   mapView=window.createMapGestures(viewport,$('#world'));
-  if (search && found.length) {
+  if (found.length) {
     const next = found.find(g => !search.notified.has(g.peer));
     if (next) {
       // One grouped alert per batch of newly discovered people.

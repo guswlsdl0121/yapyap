@@ -3,6 +3,10 @@
 const linkedSpotIds = () => new Set(Object.values(demo.placements).map(p=>p.remoteId).filter(Boolean));
 function treeGifts(place) {
   const live = activeSpot?.index===place && activeSpot.gifts;
+  if (window.SantaLive && activeSpot?.index===place) {
+    return infoGifts().map(g=>({...g,...g.placement,remoteId:g.id,order:g.placement?.order ?? 0,
+      model:treeWrapModel(g.placement?.model,g.id)}));
+  }
   const shared = new Map((live || []).map(g=>[g.id,g]));
   const gifts = catalog.tree(place).filter(g=>{
     if (!available(g)) return false;
@@ -86,6 +90,7 @@ async function renderSpot(index) {
     spot.localDemo = !live && !config && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
     activeSpot = spot;
     document.title = 'SantaCross · '+spot.name;
+    if (window.SantaLive) SantaLive.watchTree(spot);
 
     await reloadSpot(spot);
   } catch {
@@ -139,6 +144,7 @@ const preparedForTree = place => mineList('real').filter(g=>SantaDomain.canPlace
 
 action.chooseTreeGift = () => {
   const place = currentTree();
+  if (window.SantaLive && activeSpot?.index===place) return SantaLive.chooseGift(activeSpot);
   const choices = preparedForTree(place);
   const placed = treeGifts(place).filter(g=>g.peer===null);
   sheet('내가 준비한 선물',`
@@ -217,7 +223,7 @@ action.pairGift = (id,button) => {
 function infoGifts() {
   const gifts = activeSpot.gifts || [];
   const linked = linkedSpotIds();
-  return gifts.filter(g=>!g.mine || !linked.has(g.id)).sort((a,b)=>Number(b.mine)-Number(a.mine) ||
+  return gifts.filter(g=>window.SantaLive || !g.mine || !linked.has(g.id)).sort((a,b)=>Number(b.mine)-Number(a.mine) ||
     matchWith(b.person).score-matchWith(a.person).score);
 }
 
@@ -226,19 +232,24 @@ function setSpotGifts(spot, rows) {
   spot.gifts = rows.map(g=>({
     ...g, place:spot.index, mode:'real', peer:g.mine ? null : g.id, band:priceBands[g.band],
     slot:g.day+' '+g.start+' ~ '+g.end,
-    person:{name:escapeText(g.name),avatar:g.mine?0:1,tags:g.tags.map(escapeText)}
+    person:{name:escapeText(g.name),avatar:g.mine?0:1,tags:g.tags.map(escapeText),ageBand:escapeText(g.owner?.age || '')}
   }));
 }
 
 async function reloadSpot(spot) {
   try {
-    const res = await fetch('/api/tree-gifts?spot='+encodeURIComponent(spot.name));
-    if (res.status===503 && spot.localDemo && activeSpot===spot && currentTree()===spot.index) {
-      activeSpot = null;
-      return renderTree(spot.index);
+    if (window.SantaLive) {
+      const {gifts} = await SantaLive.api('trees/'+encodeURIComponent(spot.name));
+      setSpotGifts(spot,gifts);
+    } else {
+      const res = await fetch('/api/tree-gifts?spot='+encodeURIComponent(spot.name));
+      if (res.status===503 && spot.localDemo && activeSpot===spot && currentTree()===spot.index) {
+        activeSpot = null;
+        return renderTree(spot.index);
+      }
+      if (!res.ok) throw new Error();
+      setSpotGifts(spot,(await res.json()).gifts);
     }
-    if (!res.ok) throw new Error();
-    setSpotGifts(spot,(await res.json()).gifts);
   } catch {
     spot.failed = true;
   }
@@ -256,7 +267,9 @@ function showSpotGift(id) {
     </div>
     <div class="ticket-interests">${treeInterest(g.person)}${postcardTopics(g.person.tags,interests(g.person))}</div>
     <div class="tree-meeting"><p class="hint">${icon('pin')}${escapeText(activeSpot.name)}</p>${treeVisit(g,true)}</div>
-  </div>${g.mine ? btn('moveTreeGift','포장과 위치 바꾸기',id) : btn('close','닫기')}`, 'gift-card');
+  </div>${g.mine ? btn('moveTreeGift','포장과 위치 바꾸기',id) :
+    window.SantaLive ? SantaLive.applyControls(g) : btn('close','닫기')}`, 'gift-card');
+  if (!g.mine && window.SantaLive) SantaLive.refreshGate();
 }
 
 async function writeSpotGift(spot,method,data) {

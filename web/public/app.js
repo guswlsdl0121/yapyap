@@ -137,6 +137,7 @@ function go(where) {
 }
 function render() {
   if (flying) return;
+  if (window.SantaLive) SantaLive.route();
   disposeTree();
   if (search && (!onMap() || search.mine !== myItem()?.id)) endSearch();
   mapView?.destroy();
@@ -159,8 +160,10 @@ function render() {
   screenRoot.className = where;
   if (where === 'inbox') renderInbox();
   else if (onSpot() || (location.protocol!=='file:' && Number.isFinite(places[tree]?.lat))) renderSpot(tree);
+  else if (tree !== null && window.SantaLive) go('map');
   else if (tree !== null) renderTree(tree);
   else if (onMap()) renderMap();
+  else if (window.SantaLive) SantaLive.digital();
   else renderDigital();
 }
 // Stamps identify a sender. No item data is used to select the artwork.
@@ -220,7 +223,7 @@ async function linkInterests() {
     if (!panel.open && !location.hash.startsWith('#map') && !screenRoot.querySelector('.tree-scene')) render();
   } catch { /* offline single-file demo */ }
 }
-function submitProfile(form) {
+async function submitProfile(form) {
   const f = new FormData(form);
   const creating = !demo.profile;
   const profile = SantaDomain.santaProfile({
@@ -228,6 +231,13 @@ function submitProfile(form) {
     gender:f.get('gender'), tags:f.getAll('topics')
   }, demo.profile?.id || newUserId());
   if (!profile) return notice('닉네임을 1~8자로 입력해 주세요.');
+  if (window.SantaLive) {
+    if (form.dataset.saving) return;
+    form.dataset.saving='true';
+    try { await SantaLive.sync(profile); }
+    catch { return; }
+    finally { delete form.dataset.saving; }
+  }
   demo.profile = profile;
   myTags.splice(0,myTags.length,...profile.tags);
   demo.related = Object.fromEntries(Object.entries(demo.related||{}).filter(([tag])=>profile.tags.includes(tag)));
@@ -263,7 +273,13 @@ function detailSheet(g) {
 document.addEventListener('click', e => {
   const trigger = e.target.closest('[data-do]');
   if (!trigger || flying) return;
-  action[trigger.dataset.do](trigger.dataset.value,trigger);
+  const result=action[trigger.dataset.do](trigger.dataset.value,trigger);
+  if (result?.then) {
+    trigger.disabled=true;
+    result.catch(error=>notice(error.message || '요청을 처리하지 못했어요.')).finally(()=>{
+      if (trigger.isConnected) trigger.disabled=false;
+    });
+  }
 });
 document.addEventListener('keydown', e => {
   if(!flying && !panel.open && !onMap() && !e.altKey && !e.metaKey && !e.ctrlKey && $('.digital-browser')) {

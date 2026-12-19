@@ -1,0 +1,19 @@
+.live-stack,.live-summary,.arrival{display:grid;gap:12px}
+.live-summary,.arrival{background:#e9f3ff;border:1px solid #d2e6ff;border-radius:22px;padding:20px;color:#25416b;line-height:1.45;overflow-wrap:anywhere}
+.live-summary strong{font-size:21px}
+.arrival{text-align:center;justify-items:center}
+.arrival .icon{width:48px;height:48px;color:#166658}
+.arrival h3{font-size:21px;word-break:keep-all}
+.live-times,.live-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#live-gift fieldset[hidden],#live-gift label[hidden],#apply-gate [hidden]{display:none}
+#live-gift label,#live-gift fieldset,.live-times input{min-width:0}
+#live-gift select,#live-gift input,.field input{max-width:100%}
+#apply-gate .primary:disabled{opacity:.54;cursor:not-allowed}
+.google-view .near-trees{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:14px;font-weight:700;padding:8px}
+.near-trees .icon{width:17px;height:17px}
+.google-view .location-dock>div{min-width:0}
+.google-view .location-dock p{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.google-view .location-dock .primary{flex:none}
+.live-tools .secondary{font-size:14px;min-height:40px}
+#live-gift .live-stack{border:0;padding:0}
+#live-gift .live-stack label{display:grid;gap:7px}

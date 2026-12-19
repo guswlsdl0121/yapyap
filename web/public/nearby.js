@@ -75,15 +75,17 @@ window.addEventListener('message',event=>{
 
 function renderMap() {
   if (search) return renderNearbyDemo();
-  if (useIllustratedMap) return renderTreeDemo();
+  if (useIllustratedMap && !window.SantaLive) return renderTreeDemo();
   screenRoot.classList.add('locations', 'google-view');
   screenRoot.innerHTML = `
     <h1 class="sr">전국 트리 지도</h1>
     <div class="map-actions">
       ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
+      ${window.SantaLive ? btn('findTrees',icon('locate')+'가까운 트리','','near-trees') : ''}
       <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
     </div>
-    <iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>
+    ${useIllustratedMap ? '<div class="empty-state"><h2>지도를 불러오지 못했어요</h2><p>장소 목록에서 트리를 골라 주세요.</p></div>' :
+      '<iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>'}
     <div class="location-dock">
       <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
       ${btn('placeList',icon('list')+'장소 목록')}
@@ -151,6 +153,7 @@ function renderNearbyDemo() {
 }
 action.openTree = index => go('tree-'+index);
 action.placeList = () => {
+  if (window.SantaLive) return SantaLive.locations();
   sheet('교환 장소 고르기',`
     <input type="search" id="tree-search" aria-label="트리 명소 검색" placeholder="지역이나 명소 이름으로 검색">
     <div class="rows location-list"></div>
@@ -183,9 +186,10 @@ action.mapHelp = () => sheet('트리에서 만나요',`
     <li>${icon('tree')}<span><b>트리에 선물 놓기</b>트리에서 준비한 선물을 고르고 방문 시간을 정해요. 포장과 자리를 고른 뒤 ‘여기에 놓기’를 눌러 주세요.</span></li>
     <li>${icon('swap')}<span><b>교환 신청하기</b>같은 가격대의 대면 선물이라면 다른 트리에 놓은 선물로도 신청할 수 있어요.</span></li>
   </ol>
-  <p class="hint">${icon('locate')}지도에서 트리를 누르거나 ‘장소 목록’에서 검색하세요. 전국 명소의 22시 마감은 시연용이며 실제 영업시간과 달라요. 위치는 전체 화면에서 동의한 경우에만 공유돼요.</p>
+  <p class="hint">${icon('locate')}${window.SantaLive ? '선물은 어디서나 볼 수 있어요. 트리 100m 안에서 도착 안내에 동의하면 교환을 신청할 수 있어요. 위치는 거리 확인에만 사용하며 다른 사람과의 위치 공유는 전체 화면에서 따로 선택해요.' : '트리를 누르거나 장소 목록에서 검색해 보세요.'}</p>
   ${btn('close','지도로 돌아가기')}
-  ${btn('start','근처 산타 찾기 시연'+icon('right'),'','text-action')}`);
+  ${window.SantaLive ? btn('findTrees','가까운 트리 찾기'+icon('right'),'','text-action') :
+    btn('start','근처 산타 찾기 시연'+icon('right'),'','text-action')}`);
 action.zoom = factor => mapView.zoomBy(Number(factor));
 action.locate = () => {
   mapView.recenter();

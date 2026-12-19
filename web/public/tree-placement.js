@@ -13,6 +13,18 @@ action.moveTreeGift = id => {
 // Keep the visit and preview local to this scene until the user confirms a spot.
 async function saveTreePlacement({gift,visit},spot) {
   const place = currentTree();
+  if (window.SantaLive && activeSpot?.index===place) {
+    const tree = activeSpot;
+    const {x,z,model} = spot;
+    const placement = {x,z,model};
+    const {gift:saved} = visit
+      ? await SantaLive.api('gifts/'+gift.id+'/visit','PATCH',{...visit,placement})
+      : await SantaLive.api('gifts/'+gift.id+'/placement','PATCH',placement);
+    if (tree!==activeSpot) return false;
+    const {gifts} = await SantaLive.api('trees/'+encodeURIComponent(tree.name));
+    setSpotGifts(tree,gifts);
+    return gifts.some(row=>row.id===saved.id);
+  }
   const current = visit ? mineList('real').find(g=>g.id===gift.id) : currentCard(gift.id);
   if (!current || current.peer!==null) return false;
   const live = activeSpot?.index===place ? activeSpot : null;

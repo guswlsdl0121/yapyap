@@ -18,8 +18,10 @@ function digitalInterests(person) {
   </span>`;
 }
 
+const digitalCandidates = () => window.SantaLive ? SantaLive.digitalGifts : peerList('digital');
+
 function renderDigital() {
-  const list = peerList('digital');
+  const list = digitalCandidates();
   const at = Math.max(0,list.findIndex(g=>g.id===selection.digital.theirs));
   const gift = list[at];
   selection.digital.theirs = gift?.id;
@@ -29,7 +31,7 @@ function renderDigital() {
       <h2>지금은 교환할 선물이 없어요</h2>${btn('inbox','내 선물 보기')}</div>`);
     return;
   }
-  const person = neighbors[gift.peer];
+  const person = cardOwner(gift);
   const arrow = (direction, label, disabled) => btn('digitalMove',icon(direction<0?'left':'right'),
     direction,'round',`aria-label="${label}" ${disabled?'disabled':''}`);
   screenRoot.insertAdjacentHTML('beforeend',`
@@ -60,7 +62,7 @@ function renderDigital() {
         <span class="digital-signature" aria-hidden="true">Santa<span>Cross</span></span>
       </article>
       <p class="digital-hint">${icon('lock')}선물은 받은 뒤에 열어 볼 수 있어요.</p>
-      ${btn('digitalApply',icon('swap')+'교환 신청',gift.id,'exchange-btn')}
+      ${btn(window.SantaLive?'liveApply':'digitalApply',icon('swap')+'교환 신청',gift.id,'exchange-btn')}
     </section>`);
   const swipe = $('.digital-swipe');
   let start;
@@ -88,7 +90,7 @@ action.digitalSelect = id => {
     : '교환할 선물이 없어요.';
 };
 action.digitalMove = direction => {
-  const list = peerList('digital');
+  const list = digitalCandidates();
   const index = list.findIndex(g=>g.id===selection.digital.theirs);
   const next = list[index+Number(direction)];
   if (!next) return;
@@ -102,8 +104,8 @@ action.digitalMove = direction => {
 action.digitalList = () => {
   sheet('비대면 교환 목록',`
     <p class="sub">${myTags.length ? '관심사가 비슷한 산타부터 보여 드려요.' : '프로필에 관심사를 추가하면 취향이 비슷한 산타부터 보여요.'}</p>
-    <div class="rows digital-list">${peerList('digital').map(g=>{
-    const person = neighbors[g.peer];
+    <div class="rows digital-list">${digitalCandidates().map(g=>{
+    const person = cardOwner(g);
     const active = g.id===selection.digital.theirs;
     return btn('digitalSelect',avatar(person.avatar)+`<span class="row-txt">
       <strong>${person.name} · ${g.band}</strong>${digitalInterests(person)}</span>`+

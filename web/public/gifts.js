@@ -31,6 +31,7 @@ function giftHistoryRow(o,product) {
 }
 
 function renderInbox() {
+  if (window.SantaLive) return SantaLive.inbox();
   const mine = [...mineList('real'),...mineList('digital')];
   const ready = mine.filter(g=>g.id.startsWith('gift-'));
   const samples = mine.filter(g=>!g.id.startsWith('gift-'));
@@ -109,6 +110,7 @@ action.exploreGift = id => {
 };
 
 action.register = draftId => {
+  if (window.SantaLive) return SantaLive.register(draftId);
   if (location.hash !== '#inbox') return action.inbox();
   const draft = demo.drafts.find(d=>d.id===draftId);
   const method = draft?.mode || mode;

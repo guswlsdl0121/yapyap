@@ -66,8 +66,9 @@ export function canSendGift(mine: GiftSummary | null, other: GiftSummary | null)
     bands.includes(mine.band) && mine.band === other.band;
 }
 
+// My gift must already sit at a tree, but not necessarily at the same one as the other gift.
 export function canApplyAtTree(mine: GiftSummary | null, card: ReturnType<typeof treeGiftCard>) {
-  return card?.mode === "real" && knownPlace(card.place) && canSendGift(mine, card);
+  return card?.mode === "real" && knownPlace(card.place) && knownPlace(mine?.place) && canSendGift(mine, card);
 }
 
 // The two sides confirm independently. An old "opened" flag never counts as receipt.
@@ -94,6 +95,16 @@ export function validVisit(input: unknown) {
       typeof input.start !== "string" || typeof input.end !== "string") return false;
   const times = visitTimes(input.day, input.place);
   return input.start < input.end && times.includes(input.start) && times.includes(input.end);
+}
+
+// A real gift is registered together with its tree and visit window. A digital gift never keeps a place.
+export function santaRegistration(input: unknown, visit: unknown) {
+  const gift = santaGift(input);
+  if (!gift) return null;
+  if (gift.mode === "digital") return {gift, visit: null};
+  if (!record(visit) || !validVisit(visit)) return null;
+  const {day, start, end, place} = visit as {day: string; start: string; end: string; place: number};
+  return {gift, visit: {day, start, end, place}};
 }
 
 export function bySharedInterests<T extends {peer: number | null}>(

@@ -39,7 +39,8 @@ const catalog = (() => {
       [1,'눈꽃 머그컵',12300],[7,'딸기 생크림 케이크',15900],[3,'시더우드 캔들',16600],
       [2,'포근한 니트 머플러',18900],[6,'콜드브루 라떼 세트',12500],[5,'일회용 필름 카메라',26000]
     ];
-    own.forEach((data,i)=>add(mode,null,i,...data));
+    // Own real samples start on a tree so a visitor can apply without registering first.
+    own.forEach((data,i)=>add(mode,null,i,...data,physical ? [0,1,2,0,1][i] : undefined));
     // Seed matching gifts in each tree. Existing IDs keep saved exchanges usable.
     const locations = [0,1,2,0,1,2];
     peers.forEach((data,i)=>add(mode,i,i,...data,physical ? locations[i] : undefined));

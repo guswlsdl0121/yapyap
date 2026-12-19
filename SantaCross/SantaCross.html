@@ -629,6 +629,10 @@ main.welcome {
 </style>
   <style>
 /* The sky continues underneath the map. The markers retain their size while zooming. */
+.google-view .map-actions{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 10px}
+.google-view .map-actions .map-help,.google-view .map-actions a.map-location{position:static;pointer-events:auto;color:var(--accent);text-decoration:none}
+.google-view iframe{width:100%;border:0;flex:1 1 0;min-height:220px}
+.google-view .location-dock{position:static;margin:10px 14px 12px}
 main.map{
   flex-basis:430px;min-height:430px;
   --map-shadow:0 5px 16px #2450801a,0 1px 3px #2450800d;
@@ -1281,7 +1285,7 @@ var SantaDomain = (function(exports) {
 		return !!mine && !!other && mine.peer === null && typeof other.peer === "number" && Number.isInteger(other.peer) && other.peer >= 0 && (mine.mode === "real" || mine.mode === "digital") && mine.mode === other.mode && bands.includes(mine.band) && mine.band === other.band;
 	}
 	function canApplyAtTree(mine, card) {
-		return card?.mode === "real" && knownPlace(card.place) && canSendGift(mine, card);
+		return card?.mode === "real" && knownPlace(card.place) && knownPlace(mine?.place) && canSendGift(mine, card);
 	}
 	function receivedGift(offer, side, product) {
 		if (!record(offer) || !record(product) || side !== 0 && side !== 1 || offer.status !== "agreed" && offer.status !== "done" && offer.status !== "issue" || !Array.isArray(offer.received) || offer.received[side] !== true) return null;
@@ -1303,6 +1307,25 @@ var SantaDomain = (function(exports) {
 		if (!record(input) || !knownPlace(input.place) || typeof input.day !== "string" || typeof input.start !== "string" || typeof input.end !== "string") return false;
 		const times = visitTimes(input.day, input.place);
 		return input.start < input.end && times.includes(input.start) && times.includes(input.end);
+	}
+	function santaRegistration(input, visit) {
+		const gift = santaGift(input);
+		if (!gift) return null;
+		if (gift.mode === "digital") return {
+			gift,
+			visit: null
+		};
+		if (!record(visit) || !validVisit(visit)) return null;
+		const { day, start, end, place } = visit;
+		return {
+			gift,
+			visit: {
+				day,
+				start,
+				end,
+				place
+			}
+		};
 	}
 	function bySharedInterests(gifts, people, interests) {
 		const mine = new Set(interests);
@@ -1336,6 +1359,7 @@ var SantaDomain = (function(exports) {
 	exports.santaGift = santaGift;
 	exports.santaProfile = santaProfile;
 	exports.santaPublicProfile = santaPublicProfile;
+	exports.santaRegistration = santaRegistration;
 	exports.topics = topics;
 	exports.treeGiftCard = treeGiftCard;
 	exports.validVisit = validVisit;
@@ -1385,7 +1409,8 @@ const catalog = (() => {
       [1,'눈꽃 머그컵',12300],[7,'딸기 생크림 케이크',15900],[3,'시더우드 캔들',16600],
       [2,'포근한 니트 머플러',18900],[6,'콜드브루 라떼 세트',12500],[5,'일회용 필름 카메라',26000]
     ];
-    own.forEach((data,i)=>add(mode,null,i,...data));
+    // Own real samples start on a tree so a visitor can apply without registering first.
+    own.forEach((data,i)=>add(mode,null,i,...data,physical ? [0,1,2,0,1][i] : undefined));
     // Seed matching gifts in each tree. Existing IDs keep saved exchanges usable.
     const locations = [0,1,2,0,1,2];
     peers.forEach((data,i)=>add(mode,i,i,...data,physical ? locations[i] : undefined));
@@ -2227,8 +2252,17 @@ const koreanDate = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'
 const koreanTime = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
 const dateLabel = (day,from=Date.now()) => koreanDate.format(from+(day==='tomorrow'?86400000:0));
 
+const ownVisits = [
+  ['today','18:30','20:00'], ['today','18:00','19:30'], ['today','18:10','19:30'],
+  ['tomorrow','14:00','16:00'], ['tomorrow','13:00','15:00']
+];
 function visitFor(g) {
-  if (g.peer===null) return demo.placements[g.id];
+  if (g.peer===null) {
+    const sample = /^real-me(\d)$/.exec(g.id);
+    if (demo.placements[g.id] || !sample || g.place===undefined) return demo.placements[g.id];
+    const [day,start,end] = ownVisits[sample[1]];
+    return {day,start,end,place:g.place};
+  }
   const [day,start,end] = demoVisits[g.peer];
   return {day,start,end,place:g.place};
 }
@@ -2396,6 +2430,8 @@ function proposalForm(mine, theirs, near=false, counter=null, switched=false) {
     ${switched?'<p class="sub">둘 중 한 명이 실물을 가져오지 않아 디지털 선물로 바꿨어요. 원래 실물은 ‘내 선물’에 남아요.</p>':''}
     ${compare(mine,theirs)}
     ${real ? `<p class="hint">${icon('clock')}${neighbors[theirs.peer].name}님 방문 예정 · ${visitLabel(theirs)}<br>다른 시간도 제안할 수 있어요.</p>` : ''}
+    ${real && !counter && places[mine.place] && places[theirs.place] && mine.place!==theirs.place ?
+      `<p class="hint">${icon('pin')}내 선물은 ${places[mine.place].name}에 놓여 있어요. 약속은 상대 선물이 있는 ${places[theirs.place].name}에서 해요.</p>` : ''}
     <form class="form" id="proposal">
       ${real ? scheduleFields() :
       `<p class="hint">${icon('lock')}수락한 뒤 예시 배송지를 선택해 주세요. 수령을 확인하면 선물이 공개돼요.</p>`}
@@ -2745,8 +2781,8 @@ action.chooseTreeGift = () => {
     ${choices.length ? `<p class="sub"><b>${places[place].name}</b>에 놓을 선물을 고른 뒤 방문 시간을 정해 주세요.</p>
       <div class="rows">${choices.map(g=>row(privateItem(g),'putGift',g.band)).join('')}</div>
       <p class="hint">${icon('lock')}가격대, 공개 프로필과 방문 시간이 보여요.</p>` :
-      '<p class="sub">이 트리에 놓을 선물이 없어요. ‘내 선물’에서 대면 교환용 선물을 준비해 주세요.</p>'}
-    ${btn('inbox','내 선물로 이동','',choices.length?'secondary':'primary')}`);
+      '<p class="sub">새 선물을 등록하면 이 트리에 바로 놓여요.</p>'}
+    ${btn('registerAtTree',icon('plus')+'새 선물 등록해서 놓기','',choices.length?'secondary':'primary')}`);
 };
 action.putGift = id => chooseVisit(id,currentTree());
 
@@ -2792,8 +2828,8 @@ action.applyGift = id => {
     <p class="sub">${cardOwner(card).name}님과 교환할 <b>${card.band}</b> 선물을 선택해 주세요.</p>
     ${treeVisit(card)}
     ${choices.length?`<div class="rows">${choices.map(m=>
-      row(privateItem(m),'pairGift',m.band,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">‘내 선물’에서 같은 가격대의 선물을 준비해 주세요.</p>'}
-    ${btn('inbox','내 선물로 이동','','secondary')}`);
+      row(privateItem(m),'pairGift',m.band+' · '+places[m.place].name,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">트리에 놓은 같은 가격대의 내 선물이 없어요. 선물을 등록해 주세요.</p>'}
+    ${btn('registerAtTree',icon('plus')+'선물 등록하기','','secondary')}`);
 };
 
 action.pairGift = (id,button) => {
@@ -2935,7 +2971,7 @@ action.giftTab = tab => {
 function preparedRow(g) {
   const own = privateItem(g);
   const location = places[g.place]?.name;
-  const status = location || (g.mode==='real' ? '대면 · 아직 놓지 않음' : '비대면 교환');
+  const status = location || (g.mode==='real' ? '대면 · 트리를 골라 주세요' : '비대면 교환');
   return row(own,'prepared',status+' · '+won(own.amount));
 }
 
@@ -3010,8 +3046,13 @@ action.exploreGift = id => {
 
 action.register = draftId => {
   if (location.hash !== '#inbox') return action.inbox();
+  openRegister(draftId);
+};
+// The tree page opens the same form with its tree already chosen.
+action.registerAtTree = () => openRegister(undefined,currentTree());
+function openRegister(draftId, atTree) {
   const draft = demo.drafts.find(d=>d.id===draftId);
-  const method = draft?.mode || mode;
+  const method = atTree===undefined ? draft?.mode || mode : 'real';
   sheet('선물 등록',`
     <form id="new-gift" class="form">
       <fieldset class="gift-method"><legend>교환 방식</legend>
@@ -3022,6 +3063,19 @@ action.register = draftId => {
       </fieldset>
       <label>상품명<input name="title" maxlength="20" required placeholder="선물 이름을 적어 주세요"></label>
       <label>가격 (원)<input name="amount" type="number" inputmode="numeric" min="1" max="9999999" required placeholder="예) 12000"></label>
+      <div id="where" class="schedule">
+        <label>놓을 트리<select name="place">
+          <option value="">트리를 골라 주세요</option>
+          ${places.map((tree,i)=>`<option value="${i}" ${atTree===i?'selected':''}>${tree.name} · ${tree.closing}시까지</option>`).join('')}
+        </select></label>
+        <div class="schedule-title"><b>방문 가능한 시간대</b><small>오늘 17:50 기준 · 시연</small></div>
+        <div class="schedule-range">
+          <label>날짜<select name="day"><option value="today">오늘</option><option value="tomorrow">내일</option></select></label>
+          <label>시작<select name="start"></select></label>
+          <label>종료<select name="end"></select></label>
+        </div>
+        <p class="hint">${icon('clock')}등록하면 이 트리에 바로 놓여요. 다른 산타에게 가격대와 방문 시간대가 보여요.</p>
+      </div>
       <div class="preview"><small>상대에게 보이는 내 엽서</small>
         <div class="postcard sender-note">${senderLine(publicSelf())}
         <b id="preview-price"></b>${postcardTopics(myTags,[])}</div></div>
@@ -3033,8 +3087,23 @@ action.register = draftId => {
   const fields = form.elements;
   fields.title.value = draft?.title || '';
   fields.amount.value = draft?.amount || '';
+  const visit = () => ({day:fields.day.value,start:fields.start.value,end:fields.end.value,
+    place:fields.place.value==='' ? undefined : Number(fields.place.value)});
+  function updateEnd() {
+    const choices = SantaDomain.visitTimes(fields.day.value,visit().place).filter(t=>t>fields.start.value);
+    timeOptions(fields.end,choices,choices.includes(fields.end.value)?fields.end.value:choices[Math.min(5,choices.length-1)]);
+  }
+  function updateStart() {
+    const times = SantaDomain.visitTimes(fields.day.value,visit().place);
+    timeOptions(fields.start,times.slice(0,-1),times.includes(fields.start.value)?fields.start.value:times[0]);
+    updateEnd();
+  }
+  fields.place.onchange = fields.day.onchange = updateStart;
+  fields.start.onchange = updateEnd;
+  updateStart();
   function preview(e) {
     if (e?.target.name==='method') fields.ready.checked=false;
+    $('#where').hidden = fields.method.value!=='real';
     const amount = Number(fields.amount.value);
     $('#preview-price').textContent = (amount>0 && priceBand(amount) || '가격대')+' 비밀 선물';
     $('#proof').textContent = fields.method.value==='real'?'예시 영수증으로 구매 인증하기':'시연용 수령 링크 발급하기';
@@ -3047,19 +3116,22 @@ action.register = draftId => {
     const data = {mode:fields.method.value,image:Number(fields.image.value),title:fields.title.value.trim(),amount:Number(fields.amount.value)};
     if (!data.title) return notice('상품명을 적어 주세요.');
     const temp = e.submitter?.value === 'draft';
-    const gift = SantaDomain.santaGift(data);
-    if (!temp && !gift) return notice('선물 종류와 가격을 다시 확인해 주세요.');
+    if (!temp && !SantaDomain.santaGift(data)) return notice('선물 종류와 가격을 다시 확인해 주세요.');
+    const registered = temp ? null : SantaDomain.santaRegistration(data,visit());
+    if (!temp && !registered) return notice('놓을 트리와 방문 시간대를 골라 주세요.');
     demo.drafts = demo.drafts.filter(d=>d.id!==id);
     if (temp) demo.drafts.unshift({id,peer:null,...data});
     else {
-      demo.custom.push({id,peer:null,...gift});
-      selection[gift.mode].mine = id;
+      demo.custom.push({id,peer:null,...registered.gift});
+      if (registered.visit) demo.placements[id] = {...registered.visit,date:dateLabel(registered.visit.day)};
+      selection[registered.gift.mode].mine = id;
     }
     save();
-    action.inbox();
-    notice(temp?'임시 저장했어요.':'내 선물에 등록했어요.');
+    if (atTree===undefined || temp) action.inbox();
+    else { panel.close(); render(); }
+    notice(temp?'임시 저장했어요.':registered.visit?places[registered.visit.place].name+'에 선물을 놓았어요.':'내 선물에 등록했어요.');
   };
-};
+}
 
 ;
 'use strict';
@@ -3104,6 +3176,21 @@ function nearbyMarker(gift) {
     gift.id, 'pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${neighbors[gift.peer].name}님의 선물"`);
 }
 function renderMap() {
+  if (!search) {
+    screenRoot.classList.add('locations', 'google-view');
+    screenRoot.innerHTML = `
+      <h1 class="sr">전국 트리 지도</h1>
+      <div class="map-actions">
+        ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
+        <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
+      </div>
+      <iframe title="Google 전국 트리 지도" src="/map#embedded" allow="geolocation"></iframe>
+      <div class="location-dock">
+        <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
+        ${btn('placeList',icon('list')+'장소 목록')}
+      </div>`;
+    return;
+  }
   const {shown:found, showingOthers} = search ? nearbyGroups() : {shown:[]};
   const band = myItem()?.band || '';
   screenRoot.classList.toggle('locations', !search);
@@ -3160,9 +3247,9 @@ action.mapHelp = () => sheet('트리에서 만나요',`
     <li>${icon('tree')}<span><b>트리에 선물 놓기</b>방문 시간을 정하고 선물을 놓아요. 목록과 선물 카드에서 상대의 방문 시간과 공통 관심사를 확인하세요.</span></li>
     <li>${icon('swap')}<span><b>교환 신청하기</b>같은 가격대의 대면 선물이라면 트리에 놓지 않아도 교환을 신청할 수 있어요.</span></li>
   </ol>
-  <p class="hint">${icon('locate')}파란 점은 시연용 위치예요. 실제 위치를 수집하지 않아요.</p>
+  <p class="hint">${icon('locate')}전국 지도에서는 트리 명소를 볼 수 있어요. 선물 교환 장소는 ‘장소 목록’에서 선택하세요. 위치는 전체 화면에서 동의한 경우에만 공유돼요.</p>
   ${btn('close','지도로 돌아가기')}
-  ${btn('start','근처 산타 찾기'+icon('right'),'','text-action')}`);
+  ${btn('start','근처 산타 찾기 시연'+icon('right'),'','text-action')}`);
 action.zoom = factor => mapView.zoomBy(Number(factor));
 action.locate = () => {
   mapView.recenter();

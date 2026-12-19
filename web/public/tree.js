@@ -84,8 +84,8 @@ action.chooseTreeGift = () => {
     ${choices.length ? `<p class="sub"><b>${places[place].name}</b>에 놓을 선물을 고른 뒤 방문 시간을 정해 주세요.</p>
       <div class="rows">${choices.map(g=>row(privateItem(g),'putGift',g.band)).join('')}</div>
       <p class="hint">${icon('lock')}가격대, 공개 프로필과 방문 시간이 보여요.</p>` :
-      '<p class="sub">이 트리에 놓을 선물이 없어요. ‘내 선물’에서 대면 교환용 선물을 준비해 주세요.</p>'}
-    ${btn('inbox','내 선물로 이동','',choices.length?'secondary':'primary')}`);
+      '<p class="sub">새 선물을 등록하면 이 트리에 바로 놓여요.</p>'}
+    ${btn('registerAtTree',icon('plus')+'새 선물 등록해서 놓기','',choices.length?'secondary':'primary')}`);
 };
 action.putGift = id => chooseVisit(id,currentTree());
 
@@ -131,8 +131,8 @@ action.applyGift = id => {
     <p class="sub">${cardOwner(card).name}님과 교환할 <b>${card.band}</b> 선물을 선택해 주세요.</p>
     ${treeVisit(card)}
     ${choices.length?`<div class="rows">${choices.map(m=>
-      row(privateItem(m),'pairGift',m.band,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">‘내 선물’에서 같은 가격대의 선물을 준비해 주세요.</p>'}
-    ${btn('inbox','내 선물로 이동','','secondary')}`);
+      row(privateItem(m),'pairGift',m.band+' · '+places[m.place].name,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">트리에 놓은 같은 가격대의 내 선물이 없어요. 선물을 등록해 주세요.</p>'}
+    ${btn('registerAtTree',icon('plus')+'선물 등록하기','','secondary')}`);
 };
 
 action.pairGift = (id,button) => {

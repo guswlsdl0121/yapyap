@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes,
+  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaRegistration, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes,
 } from "./santa";
 
 const profile = { name: " 별 ", age: "20대", shareAge: true, gender: "여성", tags: ["커피"] };
@@ -71,9 +71,18 @@ describe("대면 트리 카드", () => {
     expect(treeGiftCard(null,0)).toBeNull();
     expect(treeGiftCard({...product,place:3},3)).toBeNull();
   });
-  it("같은 가격대의 타인에게 신청한다", () => {
-    const mine = {mode:"real",peer:null,band:"1만 원대"};
+  it("같은 트리에 놓은 같은 가격대의 내 선물로 신청한다", () => {
+    const mine = {mode:"real",peer:null,band:"1만 원대",place:0};
     expect(canApplyAtTree(mine,treeGiftCard(product,0))).toBe(true);
+  });
+  it("다른 트리에 놓은 내 선물로도 신청한다", () => {
+    const mine = {mode:"real",peer:null,band:"1만 원대",place:2};
+    expect(canApplyAtTree(mine,treeGiftCard(product,0))).toBe(true);
+  });
+  it("트리에 놓지 않은 내 선물로는 신청할 수 없다", () => {
+    const mine = {mode:"real",peer:null,band:"1만 원대"};
+    expect(canApplyAtTree(mine,treeGiftCard(product,0))).toBe(false);
+    expect(canApplyAtTree({...mine,place:3},treeGiftCard(product,0))).toBe(false);
   });
   it("9,999원과 10,000원은 교환할 수 없다", () => {
     const mine = treeGiftCard({...product,id:"me",peer:null,amount:9999},0);
@@ -107,6 +116,36 @@ describe("내 선물에서 준비하고 트리에서 놓기", () => {
     expect(canPlaceGift({...mine, peer:0}, 0)).toBe(false);
     expect(canPlaceGift({...mine, mode:"digital"}, 0)).toBe(false);
     expect(canPlaceGift(null, 0)).toBe(false);
+  });
+});
+
+describe("대면 선물은 트리와 방문 시간대를 함께 등록한다", () => {
+  const input = {mode:"real", title:" 드립백 ", amount:11200, image:0};
+  const visit = {day:"today", start:"18:00", end:"19:00", place:1};
+  it("선물과 트리와 방문 시간대가 모두 있으면 등록한다", () => {
+    expect(santaRegistration(input, visit)).toEqual({
+      gift:{mode:"real", title:"드립백", amount:11200, image:0}, visit,
+    });
+  });
+  it("트리가 없거나 방문 시간대가 없으면 대면 선물을 등록하지 않는다", () => {
+    expect(santaRegistration(input, null)).toBeNull();
+    expect(santaRegistration(input, {...visit, place:undefined})).toBeNull();
+    expect(santaRegistration(input, {...visit, place:3})).toBeNull();
+    expect(santaRegistration(input, {...visit, start:"", end:""})).toBeNull();
+  });
+  it("마감 정각과 뒤집힌 시간대는 거절하고 마감 직전은 받는다", () => {
+    expect(santaRegistration(input, {...visit, end:"21:00"})).toBeNull();
+    expect(santaRegistration(input, {...visit, start:"19:00", end:"18:00"})).toBeNull();
+    expect(santaRegistration(input, {...visit, end:"20:50"})).not.toBeNull();
+  });
+  it("비대면 선물은 트리 없이 등록하고 넘어온 트리는 버린다", () => {
+    const digital = {...input, mode:"digital"};
+    expect(santaRegistration(digital, null)).toEqual({gift:{mode:"digital", title:"드립백", amount:11200, image:0}, visit:null});
+    expect(santaRegistration(digital, visit)!.visit).toBeNull();
+  });
+  it("선물 정보가 잘못되면 트리가 있어도 등록하지 않는다", () => {
+    expect(santaRegistration({...input, title:" "}, visit)).toBeNull();
+    expect(santaRegistration({...input, amount:0}, visit)).toBeNull();
   });
 });
 

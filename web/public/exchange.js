@@ -18,8 +18,17 @@ const koreanDate = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'
 const koreanTime = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
 const dateLabel = (day,from=Date.now()) => koreanDate.format(from+(day==='tomorrow'?86400000:0));
 
+const ownVisits = [
+  ['today','18:30','20:00'], ['today','18:00','19:30'], ['today','18:10','19:30'],
+  ['tomorrow','14:00','16:00'], ['tomorrow','13:00','15:00']
+];
 function visitFor(g) {
-  if (g.peer===null) return demo.placements[g.id];
+  if (g.peer===null) {
+    const sample = /^real-me(\d)$/.exec(g.id);
+    if (demo.placements[g.id] || !sample || g.place===undefined) return demo.placements[g.id];
+    const [day,start,end] = ownVisits[sample[1]];
+    return {day,start,end,place:g.place};
+  }
   const [day,start,end] = demoVisits[g.peer];
   return {day,start,end,place:g.place};
 }
@@ -187,6 +196,8 @@ function proposalForm(mine, theirs, near=false, counter=null, switched=false) {
     ${switched?'<p class="sub">둘 중 한 명이 실물을 가져오지 않아 디지털 선물로 바꿨어요. 원래 실물은 ‘내 선물’에 남아요.</p>':''}
     ${compare(mine,theirs)}
     ${real ? `<p class="hint">${icon('clock')}${neighbors[theirs.peer].name}님 방문 예정 · ${visitLabel(theirs)}<br>다른 시간도 제안할 수 있어요.</p>` : ''}
+    ${real && !counter && places[mine.place] && places[theirs.place] && mine.place!==theirs.place ?
+      `<p class="hint">${icon('pin')}내 선물은 ${places[mine.place].name}에 놓여 있어요. 약속은 상대 선물이 있는 ${places[theirs.place].name}에서 해요.</p>` : ''}
     <form class="form" id="proposal">
       ${real ? scheduleFields() :
       `<p class="hint">${icon('lock')}수락한 뒤 예시 배송지를 선택해 주세요. 수령을 확인하면 선물이 공개돼요.</p>`}

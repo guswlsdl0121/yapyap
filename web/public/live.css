@@ -9,6 +9,9 @@
 #live-gift fieldset[hidden],#live-gift label[hidden],#apply-gate [hidden]{display:none}
 #live-gift label,#live-gift fieldset,.live-times input{min-width:0}
 #live-gift select,#live-gift input,.field input{max-width:100%}
+/* iOS Safari ignores width on native date/time inputs until appearance is reset. */
+#live-gift input[type=date],#live-gift input[type=time]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left}
+#live-gift input::-webkit-date-and-time-value{text-align:left;margin:0}
 #apply-gate .primary:disabled{opacity:.54;cursor:not-allowed}
 .google-view .map-toolbar .near-trees{padding:0 10px;gap:4px;white-space:nowrap}
 .near-trees .icon{width:17px;height:17px}

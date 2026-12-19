@@ -14,6 +14,15 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
   const localInput = value=>new Date(+new Date(value)+32400000).toISOString().slice(0,16);
   const stamp = value=>value+':00+09:00';
   const today = ()=>localInput(Date.now()).slice(0,10);
+  const clock = minutes=>String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+  // An empty required time blocks submit silently on iOS. Start with the next 10-minute slot after 15 minutes.
+  function defaultVisit() {
+    const [date,time]=localInput(Date.now()+15*60000).split('T');
+    const [h,m]=time.split(':').map(Number);
+    const start=Math.ceil((h*60+m)/10)*10;
+    if (date!==today() || start>22*60+50) return {day:localInput(Date.now()+86400000).slice(0,10),start:'10:00',end:'11:00'};
+    return {day:date,start:clock(start),end:clock(Math.min(start+60,23*60+59))};
+  }
   const label = {pending:'제안 대기',agreed:'교환 확정',cancel:'취소 동의 대기',issue:'문제 확인 중',
     done:'교환 완료',cancelled:'취소됨',expired:'종료',withdrawn:'철회됨',rejected:'거절됨'};
   async function request(path,method='GET',body) {
@@ -302,7 +311,9 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
     const method=atSpot?'real':src.mode||mode;
     const list=atSpot?[{name:atSpot}]:visitOnly?await getVenues():[];
     const selectedSpot=atSpot||src.spot;
-    const day=src.day||src.visit_day||today();
+    const start=src.start||src.starts?.slice(0,5), end=src.end||src.ends?.slice(0,5);
+    const fallback=start&&end?{}:defaultVisit();
+    const day=src.day||src.visit_day||fallback.day||today();
     const req=crypto.randomUUID();
     const title=edit?(atSpot?'방문 시간 선택':visitOnly?'방문 시간과 트리 변경':'선물 수정'):'선물 등록';
     sheet(title,`<form id="live-gift" class="form">
@@ -318,8 +329,8 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
         <label>놓을 트리<select name="spot" required ${atSpot?'disabled':''}><option value="">트리를 골라 주세요</option>
           ${list.map(v=>`<option ${v.name===selectedSpot?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
         <label>방문 날짜 (한국 시간)<input type="date" name="day" min="${today()}" max="${localInput(Date.now()+30*86400000).slice(0,10)}" value="${day}" required></label>
-        <div class="live-times"><label>시작<input name="start" type="time" value="${src.start||src.starts?.slice(0,5)||''}" required></label>
-        <label>종료<input name="end" type="time" value="${src.end||src.ends?.slice(0,5)||''}" required></label></div>
+        <div class="live-times"><label>시작<input name="start" type="time" value="${start||fallback.start}" required></label>
+        <label>종료<input name="end" type="time" value="${end||fallback.end}" required></label></div>
       </fieldset>
       <p class="hint">상대에게는 공개 프로필과 가격대, 대면 방문 일정만 보여요. 상품명과 정확한 가격은 비공개예요.</p>
       <button class="primary" type="submit">${atSpot?'포장과 위치 고르기':edit?'저장하기':'선물 등록하기'}</button>

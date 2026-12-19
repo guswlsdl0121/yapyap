@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Keep agent instructions in the repository's root AGENTS.md.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

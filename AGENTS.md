@@ -3,6 +3,10 @@
 이 파일은 Claude Code, Codex, Cursor 등 이 저장소에서 일하는 모든 AI 에이전트가 따르는 규칙이다.
 목표: 17:00까지 **접속 가능한 웹 서비스 URL** + **테스트로 검증된 핵심 로직** + **판단이 보이는 AI 활용 기록**.
 
+팀이 기술 스택과 구조를 정한다. 기존 변경을 보존하고 요청받지 않은 샘플 앱이나 설계 문서를 추가하지 않는다. 앱은 `web/`, 공통 인프라는 `infra/`에 둔다. 작업 규칙은 이 파일 한 곳에서 관리한다.
+
+Next.js 코드를 작성하기 전에 설치 버전에 맞는 `web/node_modules/next/dist/docs/`의 관련 문서와 지원 중단 안내를 읽는다. 개발·빌드 중 업그레이드 안내가 나오면 사용자 결정에 따라 처리한다.
+
 ## 0. 행사 제약 (바꾸지 말 것)
 - 주제: `CHRISTMAS` + 당일 키워드(`web/src/config/event.ts`의 `SECOND_KEYWORD`). 두 키워드는 장식이 아니라 핵심 기능에 들어가야 한다.
 - 심사: 주제 적합성 / 독창성 / 구현 완성도 / AI 활용 / (본선) 사업성.
@@ -98,3 +102,71 @@ feat(domain): 점수를 등급으로 바꾸는 규칙 추가
 - 의존성 변경 없음
 - 결과 카드 화면은 아직 이 등급을 쓰지 않음
 ```
+
+## 7. 서비스 대시보드
+
+| 서비스 | 프로젝트 대시보드 | 바로가기 |
+|---|---|---|
+| 팀 저장소 | [yapyap](https://github.com/guswlsdl0121/yapyap) | [Actions](https://github.com/guswlsdl0121/yapyap/actions) · [PR](https://github.com/guswlsdl0121/yapyap/pulls) |
+| 팀 배포 | [Vercel yapyap](https://vercel.com/gogo-4a62/yapyap) | [운영 주소](https://yapyap-chi.vercel.app) · [DB 연결 확인](https://yapyap-chi.vercel.app/api/health) |
+| GitHub 배포 예제 | [yapp-cicd-demo](https://github.com/guswlsdl0121/yapp-cicd-demo) | [Actions](https://github.com/guswlsdl0121/yapp-cicd-demo/actions) · [PR](https://github.com/guswlsdl0121/yapp-cicd-demo/pulls) |
+| Vercel 자동 배포 | [yapp-cicd-demo](https://vercel.com/gogo-4a62/yapp-cicd-demo) | [테스트 게시판](https://yapp-cicd-demo.vercel.app) · [조회 API](https://yapp-cicd-demo.vercel.app/api/posts) |
+| Vercel 게시판 | [demo-app](https://vercel.com/gogo-4a62/demo-app) | [게시판](https://yapp-board.vercel.app) · [조회 API](https://yapp-board.vercel.app/api/posts) |
+| Vercel | [yapp-hackathon-check](https://vercel.com/gogo-4a62/yapp-hackathon-check) | [배포 이력](https://vercel.com/gogo-4a62/yapp-hackathon-check/deployments) · [공개 접속 확인 페이지](https://yapp-hackathon-check.vercel.app) |
+| Supabase | [yapp-hackathon-dev](https://supabase.com/dashboard/project/fkcakpycqewgndpdrvhj) | [테이블 편집기](https://supabase.com/dashboard/project/fkcakpycqewgndpdrvhj/editor) · [SQL 편집기](https://supabase.com/dashboard/project/fkcakpycqewgndpdrvhj/sql) |
+
+## 8. MCP
+
+먼저 연결된 도구를 사용한다. 등록 상태는 `codex.cmd mcp list`로 확인한다. 실제 설정은 Codex 사용자 설정에 있으며 `infra/personal/mcp.toml.example`은 로컬에 있을 때만 쓰는 재설정용 예시다. 동일한 서버를 중복 등록하지 않는다.
+
+| 서버 | 사용 범위 |
+|---|---|
+| github | 공식 GitHub MCP를 읽기 전용으로 사용한다. 시작할 때 이 PC의 GitHub CLI 인증을 사용한다. 변경 작업은 Git과 `gh`로 수행한다. |
+| docker | Docker MCP Gateway의 `yapp` 프로필에서 Docker 공식 문서와 MCP 카탈로그를 조회한다. 로컬 컨테이너와 볼륨은 다음 절의 Compose 명령으로 관리한다. |
+| playwright | 격리된 Edge에서 로컬 또는 배포 URL을 열어 사용자 흐름과 모바일 화면을 확인한다. |
+| vercel | 배포 상태와 빌드 로그를 조회한다. 기존 프로젝트 `yapp-hackathon-check`는 접속 확인용이다. 실제 앱을 배포하기 전에 대상 프로젝트를 확인한다. |
+| supabase | `yapp-hackathon-dev` 프로젝트(`fkcakpycqewgndpdrvhj`)에 한정된 읽기 전용 연결이다. 스키마와 쿼리 결과를 확인한다. |
+
+OAuth가 만료되면 해당 서버만 `codex.cmd mcp login vercel` 또는 `codex.cmd mcp login supabase`로 다시 인증한다. CLI 로그인과 MCP 인증은 별개다.
+
+### Docker MCP
+
+Docker Desktop이 실행 중일 때 `docker mcp tools ls --gateway-arg=--profile=yapp`으로 게이트웨이를 확인한다. 새 PC에서만 `docker mcp catalog pull mcp/docker-mcp-catalog` 후 `docker mcp profile create --name yapp --server catalog://mcp/docker-mcp-catalog/docker-docs`로 프로필을 만든다.
+
+## 9. 로컬 실행과 배포 확인
+
+[실행 안내](README.md)에 따라 Node.js 24와 Docker Desktop을 준비한다. 처음에는 §5의 설정을 마치고 아래 명령으로 필요한 서비스를 시작한다.
+
+```sh
+node infra/setup.cjs
+docker compose -f infra/compose.yaml up -d --wait
+docker compose -f infra/compose.yaml ps
+node --test infra/health.test.cjs
+```
+
+- PostgreSQL은 `127.0.0.1:55433`에서 사용자와 DB 이름 모두 `yapyap`을 쓴다. Redis는 `127.0.0.1:56380`이다. 포트는 `infra/.env`의 `LOCAL_DB_PORT`, `LOCAL_CACHE_PORT`로 조정한다.
+- 한 서비스만 필요하면 `--wait` 뒤에 `db` 또는 `cache`를 붙인다. 종료는 `docker compose -f infra/compose.yaml down`으로 한다. 비밀번호 파일과 볼륨을 보존하고 `-v`를 붙이지 않는다.
+- Vercel은 `main`의 `web/`만 배포한다. [Actions](https://github.com/guswlsdl0121/yapyap/actions)에서 [검증 절차](.github/workflows/infra.yml)의 결과를 확인한다. 자동 배포는 테스트와 별개로 시작된다.
+- [운영 화면](https://yapyap-chi.vercel.app)과 [DB 상태](https://yapyap-chi.vercel.app/api/health)를 열고 배포 커밋을 대조한다. 공유 QR에는 확인한 공개 URL만 넣는다. Playwright로 모바일 화면과 로그인 없이 접근 가능한지 확인한다.
+- Preview와 Production은 같은 개발용 Supabase를 쓴다. 원격 DB 변경과 수동 운영 배포는 승인 범위에서만 한다. 수동 미리보기에는 `--environment preview`를 명시한다. 결과 보고에 재현 명령, 검증 결과, 미확인 항목과 후속 담당을 남긴다.
+
+### 연동 예제와 보조 도구
+
+아래 경로는 기존 작업 PC에만 있을 수 있다. 새로 복제한 저장소에서는 위 절차만으로 개발한다.
+
+- Vercel과 Supabase 연동 사례는 `infra/demo-app/api/posts.js`에서 확인한다. 게시판은 `public.board_posts`에 글을 등록하고 최근 50건을 조회한다. 두 예제가 같은 테이블을 쓰므로 공개 테스트 데이터만 쓴다. 예제 폴더에서 `node --test test/posts.test.cjs`와 `gh run list`로 확인한다.
+- `infra/personal/compose.yaml`은 별도 예제용이다. PostgreSQL은 55432(사용자와 DB 이름은 `team`), Redis는 56379다. 위 Compose 명령에서 파일 경로만 바꾼다.
+- 보조 CLI 의존성이 없을 때만 `npm ci --prefix infra/personal`을 실행한다. 기존 Vercel CLI 연결은 예제 프로젝트이므로 배포 전 대상을 확인한다. Supabase CLI의 연결 대상은 production으로 표시된다.
+
+```powershell
+.\infra\personal\node_modules\.bin\supabase.cmd db query --workdir infra/personal --remote --read-only "SELECT 1 AS connection_ok"
+.\infra\personal\node_modules\.bin\vercel.cmd --cwd infra/personal ls yapyap
+.\infra\personal\node_modules\.bin\qrcode.cmd -o infra/personal/qr.png "https://yapyap-chi.vercel.app"
+```
+
+### 빈 저장소에 배포 환경 재현
+
+1. 빈 저장소를 별도로 복제한다. 게시판 재현 시 `git -C infra/demo-app ls-files`의 파일만 복사한다. 인증 파일, 환경 파일, Git 및 CLI 상태는 제외한다.
+2. 게시판 DB 변경 이력은 `infra/personal/supabase/migrations/`에 있다. 프로젝트 ID와 적용 승인을 확인한다.
+3. Vercel GitHub 앱에 저장소 접근을 허용한다. 앱 루트와 운영 브랜치를 지정하고 Preview와 Production에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`를 설정한다.
+4. Actions를 활성화하고 검증 URL, 테스트 명령, 응답 형식과 커밋 확인 방식을 앱에 맞춘다. 게시판은 `.github/workflows/demo.yml`의 `X-Demo-Revision`을 사용한다. 첫 푸시 후 `gh run list`와 실제 DB 응답을 확인한다. PR을 쓰는 저장소라면 미리보기도 확인한다.

@@ -9,6 +9,7 @@
 | [DECISIONS.md](DECISIONS.md) | 기술·운영·서비스 결정과 이유 | 결정이 새로 생기거나 뒤집힐 때 |
 
 그 밖의 문서:
+- [Gemini 연동과 관심사 유사도](GEMINI_AND_SIMILARITY.md) — API 요청·응답, 추천 점수 계산 예시, 장애 확인 방법
 - [ai-log/](ai-log/README.md): 사람별 작업 로그. 시간순으로 쌓는 History 제출용 기록이다.
 - [report-template.md](report-template.md): AI 활용 보고서 양식.
 

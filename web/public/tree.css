@@ -4,31 +4,30 @@ main.locker,main.tree-page{flex:1 1 0}
 main.locker{overflow-y:auto;background:white}
 .locker .sheet{gap:14px;padding:18px}
 .locker-top{display:flex;align-items:center;justify-content:space-between}
-.locker-top .text-action{color:#d22637;gap:4px}
-.locker h1,.tree-heading h1{font-size:24px;letter-spacing:-.05em;font-weight:830}
+.locker-top .text-action{color:var(--accent);gap:4px}
+.locker h1,.tree-heading h1{font-size:24px;letter-spacing:-.04em;font-weight:740}
 .art-select label{display:grid;text-align:center;gap:4px}
 .art-select label>span:last-child{font-weight:620;font-size:12px}
-.art-select label:has(:checked)>span:last-child{color:#c32638}
+.art-select label:has(:checked)>span:last-child{color:var(--accent)}
 #preview-name{overflow-wrap:anywhere}
 #preview-name:empty{display:none}
 #new-gift .preview small{font-size:13px}
 
 .tree-page{
   --margin:clamp(12px,4cqw,20px);
-  min-height:435px;background:#deefff;container-type:size;
+  min-height:435px;container-type:size;
 }
-.tree-page .sky{background-image:linear-gradient(#f4fbff73,#f4fbff0d 60%),url(assets/portrait.webp)}
 .tree-bar,.tree-legend>div,.tree-place,.tree-bar a{display:flex;align-items:center;justify-content:center}
 .tree-bar{padding:clamp(10px,2.4cqh,20px) var(--margin) 0;justify-content:space-between}
-.tree-bar a,.tree-bar .round{box-shadow:var(--blue-shadow);background:#fffffff2;height:42px;width:42px}
-.tree-bar a .icon{width:19px}
-.tree-bar .round[data-do=placeList]{color:#17664f}
-.tree-bar .mode-switch button{padding:0 clamp(9px,3.5cqw,17px);font-size:14px;gap:5px;height:35px;min-height:0}
-.tree-bar .mode-switch [aria-pressed=true]{background:#17664f}
-.tree-heading{text-align:center;padding:clamp(9px,2.7cqh,20px) 0 4px}
-.tree-heading p,.tree-help{font-size:14px;font-weight:615;color:#425c79;margin-top:6px}
+.tree-bar .round{height:44px;width:44px;color:var(--ink);background:#ffffff80}
+.tree-bar .round .icon{width:21px;height:21px}
+.tree-bar .mode-switch{background:#ffffffa6;box-shadow:none}
+.tree-bar .mode-switch button{padding:0 clamp(9px,3.5cqw,17px);font-size:14px;gap:5px;height:36px;min-height:0;font-weight:650;color:#344761}
+.tree-bar .mode-switch [aria-pressed=true]{background:var(--accent);color:white}
+.tree-heading{text-align:center;padding:clamp(9px,3.2cqh,24px) 0 4px}
+.tree-heading p,.tree-help{font-size:14px;font-weight:540;color:#294669;margin-top:7px}
 .tree-heading p span{margin:0 4px}
-.tree-heading p b{color:#0b6047}
+.tree-heading p b{color:var(--ink)}
 .tree-scene{
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   position:relative;flex:1;min-height:0;margin-top:min(1cqh,10px);
@@ -81,44 +80,78 @@ main.locker{overflow-y:auto;background:white}
 .price-label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:680;color:#344e6b;font-size:13px}
 .price-label:before{content:'';width:9px;height:9px;background:var(--tone);border-radius:50%}
 .tree-legend{padding:0 8px;text-align:center}
-.tree-help{text-align:center;color:#273f5f;font-weight:710;margin:0}
-.tree-legend>div{gap:clamp(8px,3cqw,15px);margin:10px auto 0}
-.tree-legend .price-label{font-size:clamp(11px,3.2cqw,13px)}
+.tree-help{text-align:center;color:var(--sub);font-weight:560;margin:0}
+.tree-legend>div{gap:clamp(8px,3cqw,15px);margin:12px auto 0}
+.tree-legend .price-label{font-size:clamp(11px,3.2cqw,13px);font-weight:610}
 .tree-place{
   margin:clamp(10px,2.5cqh,20px) var(--margin) var(--margin);
-  height:clamp(44px,7.5cqh,54px);flex:none;
-  background:linear-gradient(#ff5054,#f43142);box-shadow:0 5px 13px #d6273924;
-  color:white;border-radius:17px;font-weight:770;font-size:17px;
+  height:clamp(48px,8cqh,56px);flex:none;
+  background:var(--primary);
+  color:white;border-radius:16px;font-weight:680;font-size:17px;
 }
 .tree-place .icon{width:20px}
-.tree-page.list-view .sky{background-color:#f2f7fe;background-image:linear-gradient(#dceeff,transparent 45%)}
-.tree-list{flex:1;padding:12px var(--margin) 4px;min-height:0;align-content:start;overflow-y:auto;gap:9px}
-.tree-list .row{background:white;gap:9px;box-shadow:0 2px 6px #35599b0b;padding:12px}
-.tree-list .row-txt{gap:6px}
-.tree-list .row-txt strong{font-size:16px}
+.tree-list{
+  flex:1;padding:16px var(--margin) 8px;min-height:0;align-content:start;
+  overflow-y:auto;gap:10px;scrollbar-width:none;scroll-padding-block:10px;
+}
+.tree-list .row{
+  background:var(--frost);gap:10px;box-shadow:var(--blue-shadow);padding:15px 12px;
+  border-radius:22px;border:1px solid #ffffffae;
+}
+.tree-list .row-txt{gap:7px}
+.tree-list .row-txt strong{font-size:16px;font-weight:700}
 .tree-list .row-txt small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tree-list .icon{width:15px}
 .tree-list .tree-line{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .tree-list .subjects{gap:4px 7px;flex-wrap:wrap;font-size:13px}
-.tree-visit{display:inline-flex;align-items:center;gap:5px;color:#126751;font:680 14px/1.4 Pretendard,sans-serif;font-variant-numeric:tabular-nums}
+.tree-visit{display:inline-flex;align-items:center;gap:5px;color:#36536f;font:590 14px/1.4 Pretendard,sans-serif;font-variant-numeric:tabular-nums}
 .tree-visit .icon{width:16px;height:16px;color:inherit}
 .tree-interest{
-  display:inline-block;width:fit-content;white-space:nowrap;color:#50627e;background:#edf2f8;
-  font-size:12px;line-height:1.5;font-weight:700;padding:2px 7px;border-radius:8px;
+  display:inline-flex;align-items:center;width:fit-content;white-space:nowrap;color:#52657b;background:#eef2f7;
+  font-size:12px;line-height:1.5;font-weight:630;padding:2px 7px;border-radius:20px;
 }
-.tree-interest.shared{color:#b82039;background:#ffeaec}
-.gift-card .tree-interest{font-size:13px;margin-top:7px}
-.gift-card .subjects .match,.tree-list .subjects .match{color:#b82039;font-weight:790}
-.tree-meeting{display:grid;gap:6px}
-.tree-meeting .tree-visit{gap:8px;font-size:16px}
-.tree-meeting .tree-visit .icon{width:18px;height:18px}
-.gift-hero{background:linear-gradient(#fff,var(--pale));border-radius:19px;text-align:center;padding:0 13px 20px}
+.tree-interest.shared{color:#1055bb;background:#deedff}
+.gift-card .subjects .match,.tree-list .subjects .match{color:#1055bb;font-weight:740}
+
+/* The wrapped gift and its public details share one frosted card. */
+.tree-ticket{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:26px;
+  padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;
+  background:var(--ice);
+  border:1px solid #fff9;
+}
+.tree-ticket:before{
+  content:'';position:absolute;z-index:-1;right:-22%;bottom:-12%;width:105%;aspect-ratio:2;
+  background:url(assets/postmark.svg) center/contain no-repeat;transform:rotate(-25deg);opacity:.08;
+}
+.ticket-header,.ticket-header>span,.ticket-interests{display:flex;align-items:center;gap:8px}
+.ticket-header{justify-content:space-between}
+.ticket-header>span:first-child{min-width:0}
+.ticket-name{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+.ticket-header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:680}
+.ticket-header .avatar{width:32px;background-color:#ffffffc9}
+.ticket-header .price-label,.ticket-header .age-band{background:#fff9;border-radius:18px;margin:0}
+.ticket-header .price-label{padding:6px 10px}
+.ticket-interests{flex-wrap:wrap;justify-content:center}
+.ticket-interests .subjects{flex-wrap:wrap;justify-content:center;gap:6px;color:#3c536f;font-size:14px}
+.ticket-interests .tree-interest{background:#ffffffa8;font-size:13px;padding:4px 9px}
+.ticket-interests button{gap:2px;color:var(--accent)}
+.ticket-interests button .icon{width:14px}
+.tree-meeting{display:grid;gap:8px;padding-top:16px;border-top:1px solid #2a608b36}
+.tree-meeting .tree-visit,.tree-meeting .hint{gap:8px;font-size:15px;color:var(--ink);font-weight:610;word-break:keep-all}
+.tree-meeting .tree-visit{color:#395674}
+.tree-meeting .visit-slot{display:inline-block;color:var(--ink);text-wrap:balance}
+.tree-meeting .icon{width:18px;height:18px;color:#456385}
+.gift-hero{text-align:center}
 .gift-hero .thumbnail{background:none;margin:auto}
-.gift-hero .sealed-box{width:116px;margin:auto}
-.gift-hero h3{font-size:22px;letter-spacing:-.035em;overflow-wrap:anywhere}
-.gift-hero p{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:7px;color:#44556e;font-size:14px;font-weight:590}
-.gift-hero .price-label{font-size:14px}
+.gift-hero .sealed-box{width:clamp(106px,17dvh,144px);margin:auto}
+.gift-hero h3{font-size:23px;font-weight:730;letter-spacing:-.035em;overflow-wrap:anywhere}
+.gift-hero p{margin-top:5px;color:#44556e;font-size:14px;font-weight:590}
 .gift-card .primary{min-height:52px}
+@media(hover:hover){
+  .tree-place:hover{background:#2e3c50}
+  .tree-list .row:hover,.tree-bar .round:hover{background:white}
+}
 @container (max-height:530px){
   .tree-heading h1{font-size:21px}
   .tree-heading p,.tree-help{font-size:13px;margin-top:3px}
@@ -128,6 +161,10 @@ main.locker{overflow-y:auto;background:white}
   .tree-place{margin-block:9px}
 }
 @media(max-width:359px){
+  .tree-ticket{padding:14px;gap:12px}
+  .tree-meeting .tree-visit,.tree-meeting .hint{font-size:13.5px}
+  .ticket-header,.ticket-header>span{gap:4px}
+  .ticket-header .avatar{width:27px}
   .tree-bar .mode-switch button{font-size:13px;padding:0 8px}
   .tree-list .row{padding:10px 8px;gap:6px}
   .tree-list .sealed-box{width:43px}

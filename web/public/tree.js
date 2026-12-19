@@ -9,7 +9,8 @@ const cardOwner = g => g.peer === null ? publicSelf() : neighbors[g.peer];
 const colorKey = g => 'band-'+priceBands.indexOf(g.band);
 const bandLabel = g => `<span class="price-label ${colorKey(g)}">${g.band}</span>`;
 const sealedBox = g => `<span class="sealed-box ${colorKey(g)}" aria-hidden="true"><span class="box"></span></span>`;
-const treeVisit = (g, full=false) => `<span class="tree-visit">${icon('clock')}${full?'방문 예정 · ':''}${escapeText(visitLabel(g))}</span>`;
+const treeVisit = (g, full=false) => `<span class="tree-visit">${icon('clock')}
+  <span>${full?'방문 예정 ':''}<span class="visit-slot">${escapeText(visitLabel(g))}</span></span></span>`;
 function treeInterest(common) {
   const label = myTags.length ? `공통 관심사 ${common.length}개` : '내 관심사 미설정';
   return `<span class="tree-interest${common.length?' shared':''}">${label}</span>`;
@@ -96,19 +97,24 @@ action.giftCard = id => {
   const common = own ? [] : interests(person);
   const pendingOffer = demo.offers.find(o=>pending(o) && o.theirs===id);
   sheet('선물 카드',`
-    <div class="gift-hero ${colorKey(g)}">
-      ${own ? thumbnail(own,true) : sealedBox(g)}
-      <h3>${own ? escapeText(own.title) : person.name+'님의 비밀 선물'}</h3>
-      <p>${own ? giftKinds[own.image]+' · ' : ''}${bandLabel(g)}</p>
-    </div>
-    <div class="postcard sender-note">
-      ${senderLine(person)}
-      ${own ? '' : myTags.length ? treeInterest(common) : btn('profile','관심사 추가하기'+icon('right'),'','tree-interest')}
-      ${postcardTopics(person.tags,common)}
-    </div>
-    <div class="tree-meeting">
-      <p class="hint">${icon('pin')}${places[g.place].name}</p>
-      ${treeVisit(g,true)}
+    <div class="tree-ticket">
+      <div class="ticket-header">
+        <span>${avatar(person.avatar)}<span class="ticket-name"><b>${person.name}</b>${ageTag(person)}</span></span>
+        ${bandLabel(g)}
+      </div>
+      <div class="gift-hero ${colorKey(g)}">
+        ${own ? thumbnail(own,true) : sealedBox(g)}
+        <h3>${own ? escapeText(own.title) : person.name+'님의 비밀 선물'}</h3>
+        ${own ? '<p>'+giftKinds[own.image]+'</p>' : ''}
+      </div>
+      <div class="ticket-interests">
+        ${own ? '' : myTags.length ? treeInterest(common) : btn('profile','관심사 추가하기'+icon('right'),'','tree-interest')}
+        ${postcardTopics(person.tags,common)}
+      </div>
+      <div class="tree-meeting">
+        <p class="hint">${icon('pin')}${places[g.place].name}</p>
+        ${treeVisit(g,true)}
+      </div>
     </div>
     ${own ? '<p class="hint">내가 놓은 선물이에요. 다른 산타의 선물을 골라 주세요.</p>'+btn('close','다른 선물 보기','','secondary') :
       pendingOffer ? btn('offer',icon('clock')+'보낸 신청 보기',pendingOffer.id) :

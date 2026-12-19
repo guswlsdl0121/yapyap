@@ -1,4 +1,4 @@
-웹앱에 사용한 일곱 이미지는 내장 이미지 생성 도구로 제작한 후 WebP로 저장했습니다. 아래는 각 이미지에 사용한 프롬프트입니다.
+아래 이미지는 내장 이미지 생성 도구로 제작한 후 WebP로 저장했습니다. 아래는 각 이미지에 사용한 프롬프트입니다.
 
 ## landscape.webp
 
@@ -46,3 +46,11 @@ Along ONLY the bottom 22% is a delightful panoramic miniature hand-illustrated s
 ## christmas-tree.webp
 
 Use case: stylized-concept. Create one exquisite miniature 3D Christmas tree sprite on true transparent alpha, for a Korean winter gift exchange app. Front view, 4:5 portrait, centered and tightly framed from the top star to the tiny base. Show the entire tree without clipping, taking up 96% of canvas height. A plump triangular fir with soft layered branches in deep pine green and fresh spruce, softly rounded frosting of bright snow on each tier, a generous polished golden five-point star on top, a few cherry-red satin ribbon bows, jewel-red and champagne-gold spherical baubles, tiny warm golden pinlights draped between the tiers. Rich tactile plush toy texture, subtle ambient occlusion, soft winter morning light from upper left, snowy pale blue highlights and warm reflections. Charming, cozy, premium handcrafted winter diorama, visually clean silhouette that reads even at small size. The tree ends in a very short visible brown trunk. Only this single tree on a fully transparent background. No presents, ground, snow mound, pedestal, pot, cast shadow, surrounding particles, people, scenery, letters, borders or watermarks.
+
+## waving-santa.webp
+
+One full-body Santa Claus waving, transparent cutout for a Korean mobile app. Charming minimalist 3D soft matte vinyl figure, standing upright facing the viewer, large round head, chubby belly, happy black crescent eyes, rosy peach cheeks, little round red nose, thick snow-white sculpted beard and mustache, scarlet Santa hat with pompom flopping left, vibrant red coat and mittens, white trim, dark belt with gold buckle, two dark brown boots. His left arm (on viewer's right) waves high above his shoulder, his other hand rests by his side. Soft studio lighting, smooth rounded shapes, clear at small sizes. Entire figure from hat to boots with a small clear margin. Genuine transparent background, no ground shadow, no text, no props or scenery.
+
+## santa-wreath.webp
+
+A single festive 3D Santa portrait badge isolated on a genuinely transparent background, square image. A plump miniature Santa Claus head snugly nestled inside a lush circular green fir wreath. His face fills the ring center almost entirely. Classic scarlet red Santa cap with soft white trim and a white pompom, round rosy peach cheeks, tiny black bead eyes, a small round warm red nose, thick white mustache and a rounded sculpted snow-white beard. Kindly smile, looking straight ahead. The dimensional wreath consists of natural overlapping dark evergreen sprigs with softly rounded needles, dotted with a few tiny red berries and two little red satin bows on the upper right and lower left. Clear face, fully visible eyes. Playful handcrafted designer figurine, polished soft matte vinyl, soft studio lighting, readable as a small Korean app profile badge. Centered front view of the complete wreath, nearly filling a square canvas with a narrow clear margin on all sides. Only the head and surrounding wreath. No body or hands, text, card, letterforms, emblem border, background, hanging hook, props, drop shadow, or loose objects.

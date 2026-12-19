@@ -44,6 +44,14 @@ function renderInbox() {
   screenRoot.className = 'locker';
   screenRoot.innerHTML = `<div class="sheet">
     <div class="locker-top"><h1>내 선물</h1>${btn('register',icon('plus')+'선물 등록','','primary')}</div>
+    ${btn('profile',`
+      <span class="pass-info">
+        <span class="pass-label">산타 프로필</span>
+        <strong>${myName()}${ageTag(publicSelf())}</strong>
+        <small>${myTags.map(t=>'<span>#'+t+'</span>').join(' ')||'공개 관심사 없음'}</small>
+      </span>
+      <span class="pass-edit">프로필 수정${icon('right')}</span>
+      <span class="wreath" aria-hidden="true"></span>`,'','santa-pass')}
     <div class="gift-tabs" role="group" aria-label="내 선물 분류">
       ${tab('prepared','내가 준비한 선물',mine.length)}${tab('received','받은 선물',received.length)}
     </div>
@@ -55,7 +63,6 @@ function renderInbox() {
       ${ready.length?`<div class="rows">${ready.map(preparedRow).join('')}</div>`:''}
       ${samples.length?`<section><h3>시연용으로 준비된 선물</h3><div class="rows">${samples.map(preparedRow).join('')}</div></section>`:''}
       ${!mine.length?'<p class="sub">선물을 등록한 뒤 교환을 시작해 보세요.</p>':''}`}
-    ${btn('profile',avatar(0)+'<span class="row-txt"><strong>'+myName()+ageTag(publicSelf())+'</strong><small>'+(myTags.join(' · ')||'공개 관심사 없음')+'</small></span>프로필 수정'+icon('right'),'','row profile-link')}
     ${btn('reset','시연 기록 초기화','','text-action')}</div>`;
   screenRoot.scrollTop = 0;
 }

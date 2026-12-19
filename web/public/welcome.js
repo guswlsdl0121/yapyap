@@ -56,14 +56,13 @@ action.profile = () => {
 function renderWelcome() {
   screenRoot.className = 'welcome';
   const scene = `<span class="brand">Santa<span>Cross</span></span>
-    <span class="santa-scene" aria-hidden="true">
-      ${sparkles()}${avatar(0)}<span class="box green"></span><span class="box red"></span>
-    </span>`;
+    <span class="santa-greeting">우리, 서로의 산타가 될까요?</span>
+    <span class="santa-scene" aria-hidden="true"></span>`;
   screenRoot.innerHTML = `<div class="welcome-hero">${scene}</div>${profileForm(false)}`;
   bindProfileForm();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   screenRoot.insertAdjacentHTML('afterbegin',`<button type="button" class="santa-splash" aria-label="산타크로스 시작 화면 건너뛰기">
-    ${scene}<span>우리, 서로의 산타가 될까요?</span>
+    ${scene}
   </button>`);
   const splash = $('.santa-splash');
   const dismiss = () => splash.remove();

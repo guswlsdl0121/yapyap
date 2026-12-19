@@ -152,7 +152,7 @@ function render() {
 }
 // Stamps identify a sender. No item data is used to select the artwork.
 function seal(n) {
-  return `<span class="seal seal-${n}" aria-hidden="true"><span class="seal-face">${avatar(n)}<span>CHRISTMAS</span></span></span>`;
+  return `<span class="seal" aria-hidden="true">${avatar(n)}</span>`;
 }
 function senderLine(person) {
   return `<span class="from"><em>From</em> <b>${person.name}</b>${ageTag(person)}</span>${seal(person.avatar)}`;

@@ -2,93 +2,120 @@ main.welcome {
   flex: 1 1 0;
   overflow-y: auto;
   scrollbar-width: none;
-  background: #dff2ff;
+  background: #c9e5ff;
 }
 .welcome-hero,.santa-splash {
+  position: relative;
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  container-type: size;
-  background: linear-gradient(#f4fbff55,transparent),url(assets/portrait.webp) center 65% / cover;
+  background: url(assets/winter-pines.svg) center 69% / 113% auto repeat-x,
+    linear-gradient(#65afff,#9dd0ff 40%,#c9e5ff 93%);
 }
 .welcome-hero {
-  flex: 1 0 calc(174px + var(--top));
-  margin-bottom: -28px;
-  padding: calc(16px + var(--top)) 0 32px;
+  flex: 1 0 calc(265px + var(--top));
+  padding: calc(17px + var(--top)) 0 43px;
+  margin-bottom: -30px;
 }
 .welcome .brand {
-  width: fit-content;
-  font-size: clamp(24px,21cqh,36px);
-  text-shadow: 0 2px white;
+  font-size: clamp(26px,13cqh,34px);
+  margin-bottom: clamp(10px,6cqh,24px);
+}
+.santa-greeting {
+  position: relative;
+  padding: 10px 16px;
+  border-radius: 15px;
+  font-size: 14px;
+  background: white;
+  color: var(--ink);
+  font-weight: 680;
+  box-shadow: 0 5px 17px #2a669112;
+}
+.santa-greeting:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  background: white;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 0 0 4px 0;
 }
 .santa-scene {
   position: relative;
-  display: block;
-  width: min(66cqw,105cqh);
-  aspect-ratio: 1.62;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 115px;
+  max-height: 245px;
+  margin-top: 15px;
+  background: url(assets/waving-santa.webp) center / contain no-repeat;
+  filter: drop-shadow(0 5px 5px #1559871f);
 }
-.santa-scene .avatar,.santa-scene .box {
+.santa-scene:after {
+  content: '';
   position: absolute;
-  filter: drop-shadow(0 6px 5px #365f902e);
+  width: min(25%,42cqh);
+  height: 6%;
+  left: 50%;
+  bottom: -2%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #44699540;
+  filter: blur(5px);
+  z-index: -1;
 }
-.santa-scene .avatar {width: 57%; left: 21%; top: 0; transform: rotate(-6deg)}
-.santa-scene .box {width: 36%; height: auto; aspect-ratio: 1; bottom: -5%}
-.santa-scene .green {left: -2%; transform: rotate(-13deg)}
-.santa-scene .red {right: -3%; transform: rotate(12deg)}
-.santa-scene .sparkles {inset: 12% 13% 13%}
 .santa-splash {
   position: absolute;
   inset: 0;
   z-index: 1;
-  gap: 24px;
-  background-position: center;
-  background-color: #cae9ff;
-  background-size: 100% 100%;
+  gap: 0;
+  background: var(--woods),linear-gradient(#65afff,#badeff 37%,#edf6ff 76%,white);
+  padding-bottom: 5%;
   animation: splash-out .28s 1s ease-in both;
 }
 .santa-splash:active:not(:disabled) {transform: none}
-.santa-splash .brand {font-size: min(13cqw,61px)}
+.santa-splash .brand {font-size: min(12cqw,53px); margin-bottom: 9cqh}
+.santa-splash .santa-greeting {font-size: 16px; padding: 13px 18px}
 .santa-splash .santa-scene {
-  width: min(73cqw,55cqh);
+  flex: 0 1 min(34cqh,68cqw);
+  max-height: 310px;
+  margin-top: 21px;
   animation: pop .5s cubic-bezier(.2,.85,.32,1.12);
 }
-.santa-splash>span:last-child {font-size: 18px; font-weight: 750}
 @keyframes splash-out {to {opacity: 0}}
 
 .welcome #profile-form {
   flex: none;
   position: relative;
-  border-radius: 28px 28px 0 0;
-  background: #fff;
-  box-shadow: 0 -4px 22px #4263960c;
-  padding: 24px 6cqw calc(18px + var(--safe));
-  gap: 17px;
+  border-radius: 32px 32px 0 0;
+  background: linear-gradient(155deg,#eef5ff,#f9fcff 27%,white 74%);
+  box-shadow: inset 0 1px 0 #fff,0 -5px 22px #4574b309;
+  padding: 23px 5.7cqw calc(17px + var(--safe));
+  gap: 15px;
 }
-.profile-intro h1 {font-size: 25px; font-weight: 820; letter-spacing: -.045em}
-.profile-intro p {margin-top: 6px; font-size: 14px; color: #536983; word-break: keep-all; line-height: 1.45}
-#profile-form label>small,#profile-form legend small {margin-left: 4px; color: #596e85}
+.profile-intro h1 {font-size: 24px; font-weight: 760; letter-spacing: -.043em}
+.profile-intro p {margin-top: 5px; font-size: 14px; color: var(--sub); word-break: keep-all; line-height: 1.45}
+#profile-form label>small,#profile-form legend small {margin-left: 4px; color: var(--sub)}
 #profile-form .filters label {min-width: 0}
-#profile-form .age-privacy {padding: 11px 13px}
-#profile-form .categories span {font-size: 14px; padding: 9px 13px; font-weight: 620}
-#profile-form .categories input:checked+span {box-shadow: inset 0 0 0 1px #f3676f}
-.welcome .primary {
-  margin-top: 5px;
-  font-size: 17px;
-  min-height: 54px;
-  box-shadow: 0 6px 14px #cf213b27,inset 0 1px 2px #fff6,inset 0 -2px #d20f343b;
-}
-@media (max-width:540px) and (max-height:750px) {
-  .welcome-hero {flex-basis: calc(152px + var(--top))}
+#profile-form .age-privacy {padding: 10px 13px}
+#profile-form .categories span {font-size: 14px; padding: 9px 13px; font-weight: 610}
+.welcome .primary {margin-top: 3px; font-size: 17px; min-height: 54px}
+@media (max-width:540px) and (max-height:790px) {
+  .welcome-hero {flex-basis: calc(241px + var(--top))}
+  .welcome .brand {margin-bottom: 9px}
+  .welcome .santa-scene {min-height: 102px}
   .welcome #profile-form {padding-block: 18px calc(12px + var(--safe)); gap: 12px}
   .welcome .primary {min-height: 48px}
 }
 @media (max-width:540px) and (max-height:680px) {
   .welcome #profile-form {gap: 10px}
-  .profile-intro h1 {font-size: 23px}
+  .profile-intro h1 {font-size: 22px}
   .profile-intro p {margin-top: 4px}
   .welcome #profile-form .age-privacy {padding-block: 8px}
-  .welcome #profile-form .categories span {padding: 7px 10px}
+  .welcome #profile-form .categories span {padding: 8px 10px}
 }
 @media (max-width:359px) {
   .welcome #profile-form {padding-inline: 16px}

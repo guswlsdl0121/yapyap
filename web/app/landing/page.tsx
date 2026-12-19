@@ -1,5 +1,5 @@
-// SantaCross 소개 페이지. 사용자가 얻는 세 가지 가치(설렘, 외출, 인연)를 먼저 보여 주고,
-// 두 키워드(CHRISTMAS, 솔로)가 기능이 된 자리를 그 뒤에 둔다.
+// SantaCross 소개 페이지. 사용자가 얻는 세 가지 가치(설렘, 외출, 인연)를 가장 먼저, 가장 크게 보여 준다.
+// 그 가치가 하루 저녁에 어떻게 이어지는지를 이야기로 보여 준 뒤, 두 키워드(CHRISTMAS, 솔로)가 기능이 된 자리를 둔다.
 // 여기 적는 기능은 데모(/)에 실제로 있는 것만 쓴다.
 
 const face = (n: number) => ({ backgroundPosition: `${(n % 3) * 50}% ${Math.floor(n / 3) * 100}%` });
@@ -9,6 +9,14 @@ const PROMISES = [
   { emoji: "🎁", label: "뭐가 들었는지 모르는 선물" },
   { emoji: "🎄", label: "혼자서도 갈 수 있는 트리 명소" },
   { emoji: "🤝", label: "거기서 만나는 한 사람" },
+];
+
+// 예시로 그린 저녁. 시각과 장소는 데모의 예시 데이터와 맞춘다
+const EVENING = [
+  { time: "오후 6:20", value: "외출", title: "선물을 들고 집을 나서요", body: "소파 대신 목도리를 둘러요. 오늘은 갈 곳이 있으니까요." },
+  { time: "오후 7:00", value: "외출", title: "트리 앞에 도착해요", body: "불빛 아래에서 나와 같은 ‘빨간 장갑 27’을 가진 사람을 찾아요." },
+  { time: "오후 7:05", value: "설렘", title: "상자를 맞바꿔요", body: "뭐가 들었을까. 수령을 확인하는 순간, 받은 선물이 열려요." },
+  { time: "오후 7:10", value: "인연", title: "이야기가 시작돼요", body: "“저도 커피 좋아해요.” 그다음은 두 사람의 몫이에요." },
 ];
 
 const CHRISTMAS = [
@@ -53,9 +61,9 @@ function Value({ no, tag, tone, title, body, points, visual, flip = false }: {
       <div className={flip ? "lg:order-2" : ""}>
         <p className={`flex items-center gap-3 font-brand font-black ${tone}`}>
           <span className="text-5xl leading-none">{no}</span>
-          <span className="text-lg tracking-[0.12em]">{tag}</span>
+          <span className="rounded-full bg-current/10 px-4 py-1.5 text-2xl">{tag}</span>
         </p>
-        <h3 className="mt-4 text-[30px] font-extrabold leading-[1.3] sm:text-[38px]">{title}</h3>
+        <h3 className="mt-5 text-[32px] font-extrabold leading-[1.28] sm:text-[44px]">{title}</h3>
         <p className="mt-5 text-lg leading-relaxed text-sub">{body}</p>
         <ul className="mt-6 flex flex-col gap-3">
           {points.map((point) => (
@@ -175,7 +183,8 @@ export default function Landing() {
             <i className="santa" aria-hidden="true" />
           </div>
           <p className="max-w-md text-[15px] leading-relaxed text-[#344863] text-pretty lg:text-lg">
-            같은 가격대의 선물을 준비한 솔로와 크리스마스트리 앞에서 만나요. 멀리 있는 산타와는 엽서를 읽고 비대면으로도 선물을 주고받을 수 있어요.
+            혼자라서 집에만 있던 크리스마스였다면, 올해는 선물 하나 들고 나가 보세요. 트리 앞에는 같은 마음으로 나온 또 다른 솔로가, 뭐가 들었는지 모를
+            선물을 들고 기다리고 있어요.
           </p>
           <ul className="flex flex-col items-center gap-2 lg:items-start">
             {PROMISES.map(({ emoji, label }) => (
@@ -205,7 +214,8 @@ export default function Landing() {
             크리스마스의 세 가지
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-sub">
-            산타크로스(SantaCross)에서 누군가의 산타가 되어 보세요. 혼자 보내던 크리스마스에 설렘과 나갈 이유, 새로운 인연이 생겨요.
+            산타크로스(SantaCross)는 선물을 주고받는 데서 멈추지 않아요. 혼자 보내던 크리스마스에 상자를 여는 설렘, 집을 나설 이유, 새로운 인연의
+            가능성을 만들어요.
           </p>
         </div>
 
@@ -214,8 +224,8 @@ export default function Landing() {
             no="01"
             tag="설렘"
             tone="text-santa"
-            title={<>받아 보기 전까지는<br />비밀이에요</>}
-            body="트리 앞에서 만나든 비대면으로 교환하든, 서로가 준비한 선물은 약속이 잡힌 뒤에도 비밀이에요. 어떤 선물일지 상상하며 기다려 보세요."
+            title={<>뭐가 들었을까?<br />받는 순간까지 비밀이에요</>}
+            body="상대의 선물은 포장된 채로만 보여요. 아는 건 ‘1만 원대’라는 가격대 하나뿐. 약속을 잡고 트리로 가는 내내 상자 속을 상상하게 돼요. 내가 준비한 선물도 상대에게는 똑같이 비밀이에요."
             points={["정확한 금액은 숨기고 ‘1만 원대’처럼 가격대만 표시해요", "‘수령 확인하고 열기’를 누르면 내가 받은 선물이 보여요", "두 사람 모두 수령을 확인하면 교환이 끝나요"]}
             visual={mystery}
           />
@@ -224,8 +234,8 @@ export default function Landing() {
             no="02"
             tag="외출"
             tone="text-pine"
-            title={<>혼자서도, 트리 명소에<br />갈 이유가 생겨요</>}
-            body="크리스마스트리 명소는 같이 갈 사람이 있어야 가는 곳 같았죠. 산타크로스에서는 트리가 곧 약속 장소예요. 기다리는 사람이 있으니, 혼자 나서는 걸음이 어색하지 않아요."
+            title={<>올해는 집 대신,<br />트리 앞에 서 있어요</>}
+            body="혼자서는 좀처럼 가지 않던 크리스마스트리 명소가 약속 장소가 돼요. 기다리는 사람이 있으니 혼자 나서는 걸음이 어색하지 않고, 가는 길의 불빛과 거리까지 내 크리스마스가 돼요."
             points={["지도에서 트리에 선물을 놓을 때 방문 시간대를 골라요", "내 선물을 트리에 놓지 않고도 교환을 신청할 수 있어요", "시간이 맞지 않으면 다른 시간대를 제안해 보세요"]}
             visual={outing}
           />
@@ -233,11 +243,35 @@ export default function Landing() {
             no="03"
             tag="인연"
             tone="text-santa"
-            title={<>선물만 바꾸고<br />끝이 아닐지도 몰라요</>}
-            body="‘저도 커피랑 책을 좋아해요.’ 트리 앞에서 같은 오너먼트를 확인하고 나면, 서로 좋아하는 것들로 첫인사를 건네 보세요."
+            title={<>교환이 끝난 자리에서<br />인연이 시작될지도 몰라요</>}
+            body="선물만 건네고 돌아서지 않아도 돼요. 취향이 통하는 사람을 먼저 골라 만났으니, 트리 앞에서 건넬 첫마디가 이미 있어요. “저도 커피랑 책을 좋아해요.” 그다음 이야기는 두 사람의 몫이에요."
             points={["대면 목록과 비대면 교환에서 공통 관심사가 많은 산타부터 보여요", "겹치는 관심사는 색으로 강조해요", "취향이 다른 산타와도 선물을 나눌 수 있어요"]}
             visual={bond}
           />
+        </div>
+      </section>
+
+      <section className="bg-ink py-20 text-white lg:py-28">
+        <div className="mx-auto max-w-6xl px-6">
+          <Eyebrow className="text-[#a6d9ff]">ONE EVENING</Eyebrow>
+          <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
+            혼자 보내던 저녁이
+            <br />
+            이렇게 달라져요
+          </h2>
+          <p className="mt-5 text-lg text-white/65">세 가지가 하루 저녁에 이어지는 모습을 예시로 그려 봤어요.</p>
+          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {EVENING.map(({ time, value, title, body }) => (
+              <li key={title} className="flex flex-col rounded-3xl bg-white/8 p-6 ring-1 ring-white/10">
+                <div className="flex items-center justify-between">
+                  <span className="font-brand text-lg font-black text-[#a6d9ff]">{time}</span>
+                  <span className="rounded-full bg-white/12 px-3 py-1 text-sm font-bold">{value}</span>
+                </div>
+                <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

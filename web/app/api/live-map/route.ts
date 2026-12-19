@@ -34,5 +34,7 @@ export async function GET() {
   const combined = [...spots, ...regional.filter(spot => !names.has(spot.name))];
   const browserKey = process.env.GOOGLE_MAPS_BROWSER_KEY;
   const mapId = process.env.GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID";
-  return Response.json({ spots: combined, live, config, browserKey, mapId }, { headers: { "Cache-Control": "no-store" } });
+  // Venues only change by migration. Let the CDN answer and refresh in the background; never cache the fallback.
+  const cache = live ? "public, max-age=0, s-maxage=60, stale-while-revalidate=3600" : "no-store";
+  return Response.json({ spots: combined, live, config, browserKey, mapId }, { headers: { "Cache-Control": cache } });
 }

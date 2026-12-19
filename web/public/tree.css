@@ -5,7 +5,7 @@ main.locker{overflow-y:auto;background:white}
 .locker .sheet{gap:14px;padding:18px}
 .locker-top{display:flex;align-items:center;justify-content:space-between}
 .locker-top .text-action{color:var(--accent);gap:4px}
-.locker h1,.tree-heading h1{font-size:24px;letter-spacing:-.04em;font-weight:740}
+.locker h1,.tree-heading h1{font-size:var(--text-head);letter-spacing:-.02em;font-weight:var(--weight-semibold)}
 .art-select label{display:grid;text-align:center;gap:4px}
 .art-select label>span:last-child{font-weight:620;font-size:12px}
 .art-select label:has(:checked)>span:last-child{color:var(--accent)}
@@ -25,7 +25,7 @@ main.locker{overflow-y:auto;background:white}
 .tree-bar .mode-switch button{padding:0 clamp(9px,3.5cqw,17px);font-size:14px;gap:5px;height:36px;min-height:0;font-weight:650;color:#344761}
 .tree-bar .mode-switch [aria-pressed=true]{background:var(--accent);color:white}
 .tree-heading{text-align:center;padding:clamp(9px,3.2cqh,24px) 0 4px}
-.tree-heading p,.tree-help{font-size:14px;font-weight:540;color:#294669;margin-top:7px}
+.tree-heading p,.tree-help{font-size:var(--text-small);font-weight:var(--weight-medium);color:var(--sub);margin-top:7px}
 .tree-heading p span{margin:0 4px}
 .tree-heading p b{color:var(--ink)}
 .tree-scene{
@@ -74,7 +74,7 @@ main.locker{overflow-y:auto;background:white}
 .band-1{--gift-position:0% 0%;--tone:#d92f40;--pale:#fff0f1}
 .band-2{--gift-position:100% 0%;--tone:#2779c8;--pale:#e4f1ff}
 .band-3{--gift-position:50% 0%;--tone:#deecfa;--pale:#f0f7fe}
-.price-label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:680;color:#344e6b;font-size:13px}
+.price-label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:var(--weight-semibold);color:var(--chip-ink);font-size:var(--text-caption)}
 .price-label:before{content:'';width:9px;height:9px;background:var(--tone);border:1px solid #789bc44d;border-radius:50%}
 .tree-legend{padding:0 8px;text-align:center}
 .tree-help{text-align:center;color:var(--sub);font-weight:560;margin:0}
@@ -84,7 +84,7 @@ main.locker{overflow-y:auto;background:white}
   margin:clamp(10px,2.5cqh,20px) var(--margin) var(--margin);
   height:clamp(48px,8cqh,56px);flex:none;
   background:var(--primary);
-  color:white;border-radius:16px;font-weight:680;font-size:17px;
+  color:white;border-radius:var(--radius-button);font-weight:var(--weight-semibold);font-size:var(--text-body);
 }
 .tree-place .icon{width:20px}
 .tree-list{
@@ -104,11 +104,11 @@ main.locker{overflow-y:auto;background:white}
 .tree-visit{display:inline-flex;align-items:center;gap:5px;color:#36536f;font:590 14px/1.4 Pretendard,sans-serif;font-variant-numeric:tabular-nums}
 .tree-visit .icon{width:16px;height:16px;color:inherit}
 .tree-interest{
-  display:inline-flex;align-items:center;width:fit-content;white-space:nowrap;color:#52657b;background:#eef2f7;
+  display:inline-flex;align-items:center;width:fit-content;white-space:nowrap;color:var(--sub);background:var(--chip);
   font-size:12px;line-height:1.5;font-weight:630;padding:2px 7px;border-radius:20px;
 }
-.tree-interest.shared{color:#1055bb;background:#deedff}
-.gift-card .subjects .match,.tree-list .subjects .match{color:#1055bb;font-weight:740}
+.tree-interest.shared{color:var(--accent);background:var(--rose)}
+.gift-card .subjects .match,.tree-list .subjects .match{color:var(--accent);font-weight:var(--weight-semibold)}
 
 /* The wrapped gift and its public details share one frosted card. */
 .tree-ticket{
@@ -142,7 +142,7 @@ main.locker{overflow-y:auto;background:white}
 .gift-hero{text-align:center}
 .gift-hero .thumbnail{background:none;margin:auto}
 .gift-hero .sealed-box{width:clamp(106px,17dvh,144px);margin:auto}
-.gift-hero h3{font-size:23px;font-weight:730;letter-spacing:-.035em;overflow-wrap:anywhere}
+.gift-hero h3{font-size:var(--text-head);font-weight:var(--weight-semibold);letter-spacing:-.02em;overflow-wrap:anywhere}
 .gift-hero p{margin-top:5px;color:#44556e;font-size:14px;font-weight:590}
 .gift-card .primary{min-height:52px}
 @media(hover:hover){

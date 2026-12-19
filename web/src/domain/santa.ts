@@ -5,6 +5,7 @@ import { interestMatch, interestWeights, interestWord, type Related } from "./si
 import { band, bands } from "./gift";
 export { settleGifts, fallingHeight, treeWrapModel } from "./drop";
 export { treeWraps } from "../config/santa";
+export { mapPinGroups } from "../gps/map-clusters";
 
 export { ageBands, genders, giftKinds, nationalTree, topics, demoClock, suggestedTopics, maxInterests, band, bands };
 export { textSimilarity, interestSimilarity, interestWeights, interestMatch, interestWord, relatedInterests } from "./similarity";

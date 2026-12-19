@@ -1,62 +1,66 @@
 /* The sky continues underneath the map. The markers retain their size while zooming. */
-.google-view .map-actions{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 10px;position:relative;z-index:1}
-.google-view .map-actions .map-help,.google-view .map-actions a.map-location{position:static;pointer-events:auto;color:var(--accent);text-decoration:none}
 .google-view iframe{
-  width:100%;border:0;flex:1 1 0;min-height:220px;margin-top:-38px;
-  /* Let the winter sky show through above the map. Keep the attribution fully visible. */
-  mask-image:linear-gradient(transparent,#0002 24px,#000b 76px,#000 116px);
+  width:100%;border:0;flex:1 1 auto;min-height:220px;
 }
-.google-view .location-dock{position:static;margin:10px 14px 12px}
+.google-view .location-dock{position:static;margin:10px 14px 14px;flex:none}
 main.map{
   flex-basis:430px;min-height:430px;
   --map-shadow:0 5px 16px #2450801a,0 1px 3px #2450800d;
-  background:var(--snow),var(--winter);
+  background:var(--map-gradient);
 }
-#viewport{mask-image:linear-gradient(transparent,#000 17%,#000 75%,transparent)}
+main.map.locations::after{
+  content:"";position:absolute;inset:0 0 auto;height:72px;z-index:1;
+  pointer-events:none;background:linear-gradient(var(--header-sky) 5px,#c2dfff00);
+}
+.map-toolbar{
+  position:absolute;top:14px;left:14px;right:14px;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+}
+.map-toolbar .map-help,.map-toolbar .location-chip,.map-toolbar .near-trees{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
+  border:1px solid #ffffffa8;border-radius:24px;background:#ffffff3d;backdrop-filter:blur(16px);
+  font-size:var(--text-small);font-weight:var(--weight-semibold);color:var(--ink);pointer-events:auto;
+}
+.map-toolbar .map-help{padding:0 14px 0 10px}
+.map-help span{
+  width:19px;height:19px;display:grid;place-items:center;border-radius:50%;
+  background:var(--accent);color:white;font-size:var(--text-small);
+}
+.map-toolbar .location-chip{padding:0 13px;gap:4px}
+.location-chip .icon{width:16px;height:16px;color:var(--accent)}
+.locations #viewport{mask-image:none}
+#viewport{mask-image:linear-gradient(transparent,#000 82px,#000)}
+.locations #viewport{bottom:-40px}
 #world img{opacity:.86}
 .map .pulse{background:var(--accent);box-shadow:0 0 0 5px #1264e61f}
-.map .zoom>*,.map .map-status,.map .map-dock,.map-help,.locations .map-location,.location-dock{
+.map .zoom>*,.map .map-status,.map .map-dock,.locations .map-location,.location-dock{
   background:var(--frost);box-shadow:var(--map-shadow);backdrop-filter:blur(16px);
   border:1px solid #ffffffa8;
 }
-.map-top,.map-help{z-index:1}
-.map-help,.locations .map-location{
-  position:absolute;top:14px;bottom:auto;left:14px;
-  border-radius:24px;
-  gap:6px;font-size:14px;font-weight:660;min-height:40px;padding:0 14px 0 10px;
-}
-.map-help span{
-  border-radius:50%;height:19px;width:19px;background:var(--accent);color:white;
-  font-size:14px;line-height:19px;font-weight:750;
-}
-.locations .map-location{
-  left:auto;right:14px;gap:4px;padding:0 13px;
-  font-size:14px;pointer-events:none;
-}
+.map-top{z-index:1}
 .map .zoom div{border-radius:24px}
 .map .zoom .round{width:44px;height:44px;border-radius:50%}
 .map .zoom-in:after{top:45px}
-.map .zoom [data-do=locate]{color:var(--accent)}
+.map .zoom [data-do=locate]{color:var(--primary)}
 .location-list .row:before{
   content:'';width:46px;flex:none;aspect-ratio:1;
-  background:url(assets/sky-christmas-tree.webp) center bottom/contain no-repeat;
-  filter:drop-shadow(0 6px 4px #12375d42);
+  background:var(--map-marker) url(assets/map-tree.svg) center/19.507px 26.222px no-repeat;
+  border-radius:50%;
 }
 .location-list .row{gap:9px}
 .location-list strong{white-space:normal;word-break:keep-all}
 .location-list small{font-size:13px}
 .location-dock{
-  display:flex;align-items:center;justify-content:space-between;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
   position:absolute;inset:auto 14px 14px;padding:15px 15px 15px 18px;
   border-radius:26px;
 }
-.location-dock strong{font-size:18px;font-weight:720;letter-spacing:-.035em}
-.location-dock p{font-size:13px;font-weight:500;color:var(--sub);margin-top:5px}
+.location-dock strong{font-size:var(--text-body-lg);font-weight:var(--weight-bold);letter-spacing:0}
+.location-dock p{font-size:var(--text-caption);font-weight:var(--weight-medium);color:var(--sub);margin-top:4px}
 .location-dock .primary{
-  width:auto;min-height:48px;gap:6px;padding:0 15px;border-radius:16px;
-  font-size:16px;
+  flex-shrink:0;width:91px;min-height:48px;padding:0;border-radius:16px;
+  font-size:var(--text-body);white-space:nowrap;
 }
-.location-dock .icon{width:18px;stroke-width:2.6}
 .location-guide{display:grid;gap:16px;list-style:none;margin:0;padding:0}
 .location-guide li{display:flex;gap:12px;font-size:14px;line-height:1.5;color:var(--sub);word-break:keep-all}
 .location-guide .icon{width:36px;height:36px;padding:7px;background:#e6f1ff;color:var(--accent);border-radius:50%}
@@ -65,40 +69,24 @@ main.map{
   .location-dock{padding:11px}
   .location-dock strong{font-size:16px}
   .location-dock p{font-size:12px}
-  .location-dock .primary{font-size:15px;padding:0 11px}
+  .location-dock .primary{font-size:var(--text-body);padding:0}
 }
 #more-trees[hidden]{display:none}
 .location-list .row-txt{min-width:0}
 .location-list strong{overflow-wrap:anywhere}
 
-/* Tree pins are used by the offline map and the Google Maps fallback. */
-.locations .map-location .icon{width:16px;height:16px;color:var(--accent)}
-.locations .map-location span{font-size:12px;background:transparent;padding:0 0 0 2px}
+/* Marker positions are geographic points in the illustration, never gift counts. */
 .locations .zoom{bottom:112px;right:14px;gap:10px}
+#tree-markers{position:absolute;inset:0;pointer-events:none}
 .tree-pin{
-  position:absolute;flex-direction:column;gap:0;translate:-50% -73%;
-  border-radius:18px;transform-origin:50% 73%;line-height:1;
+  position:absolute;
+  translate:-50% -50%;
+  pointer-events:auto;
+  transform-origin:center;
 }
-.tree-pin:before{
-  content:'';width:clamp(72px,21cqw,94px);aspect-ratio:1;
-  background:url(assets/sky-christmas-tree.webp) center bottom/contain no-repeat;
-  filter:drop-shadow(0 6px 4px #12375d42);
-}
-.tree-caption{
-  position:relative;display:flex;align-items:center;gap:7px;margin-top:-2px;background:white;
-  border-radius:14px;padding:6px 7px 6px 12px;
-  font-size:14px;font-weight:710;white-space:nowrap;box-shadow:0 5px 14px #254e7926;
-}
-.tree-caption:after{
-  content:'';position:absolute;bottom:-4px;left:50%;translate:-50%;rotate:45deg;
-  width:11px;height:11px;background:white;border-radius:2px;
-}
-.tree-caption b{
-  display:flex;align-items:center;gap:3px;border-radius:15px;
-  font-size:13px;font-weight:740;padding:4px 7px;background:#e7f2ff;color:var(--accent);
-}
-.tree-caption .icon{width:14px;height:14px;stroke-width:2.4}
 .tree-pin:focus-visible{z-index:1}
 @media(hover:hover){
-  .tree-pin:hover{z-index:1;transform:translateY(-3px) scale(1.06)}
+  .tree-pin:hover{z-index:1;transform:scale(1.06)}
 }
+.map-list-actions{display:flex;justify-content:space-between;gap:10px}
+.map-list-actions .text-action{display:inline-flex;align-items:center}

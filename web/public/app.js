@@ -227,7 +227,7 @@ async function submitProfile(form) {
   const f = new FormData(form);
   const creating = !demo.profile;
   const profile = SantaDomain.santaProfile({
-    name:f.get('nickname'), age:f.get('age'), shareAge:f.has('shareAge'),
+    name:f.get('nickname'), age:f.get('age'), shareAge:false,
     gender:f.get('gender'), tags:f.getAll('topics')
   }, demo.profile?.id || newUserId());
   if (!profile) return notice('닉네임을 1~8자로 입력해 주세요.');

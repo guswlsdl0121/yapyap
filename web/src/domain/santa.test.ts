@@ -2,12 +2,20 @@ import { describe, expect, it } from "vitest";
 import spots from "../gps/spots.json";
 import regional from "../gps/regional.json";
 import {
-  places, spotVisitDates,
+  places, spotVisitDates, suggestedTopics, maxInterests,
   santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, santaPlacement, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes, santaInterests,
 } from "./santa";
 
 const profile = { name: " 별 ", age: "20대", shareAge: true, gender: "여성", tags: ["커피"] };
 describe("브라우저 산타 프로필", () => {
+  it("프로필에 표시된 13개 관심사 중 최대 3개를 선택할 수 있다", () => {
+    expect(suggestedTopics).toEqual([
+      "커피", "독서", "홈카페", "디저트", "베이킹", "향기", "캠핑",
+      "인테리어", "패션", "뜨개질", "산책", "여행", "사진",
+    ]);
+    expect(maxInterests).toBe(3);
+    expect(santaInterests(suggestedTopics)).toEqual(["커피", "독서", "홈카페"]);
+  });
   it("브라우저에서 받은 ID를 유지하고 닉네임만 있어도 된다", () => {
     const first = santaProfile({name: "산타"}, "device")!;
     expect(first).toMatchObject({id:"device", name:"산타", tags:[], shareAge:false});

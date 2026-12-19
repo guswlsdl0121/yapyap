@@ -364,7 +364,7 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
       const active=deals.filter(e=>['pending','agreed','cancel','issue'].includes(e.status));
       screenRoot.innerHTML=`<div class="sheet">
         <div class="locker-top"><h1>내 선물</h1>${btn('register',icon('plus')+'선물 등록')}</div>
-        ${btn('profile','<span class="pass-info"><span class="pass-label">산타 프로필</span><strong>'+myName()+ageTag(publicSelf())+'</strong><small>'+esc(myTags.join(' · ')||'공개 관심사 없음')+'</small>'+'</span><span class="pass-edit">수정'+icon('right')+'</span>','','santa-pass')}
+        ${btn('profile','<span class="pass-info"><span class="pass-label">산타 프로필</span><strong>'+myName()+ageTag(publicSelf())+'</strong><small>'+(myTags.map(tag=>'<span>#'+esc(tag)+'</span>').join(' ')||'공개 관심사 없음')+'</small></span><span class="pass-edit">프로필 수정'+icon('right')+'</span><span class="wreath" aria-hidden="true"></span>','','santa-pass')}
         <div class="live-tools">${btn('liveAlerts','알림 '+unread+'개','','secondary')}${btn('allDeals','교환 기록','','secondary')}</div>
         ${section('진행 중인 교환',active.map(e=>rowButton('liveDeal',e.id,state(e)+' · '+otherGift(e).name+'님',e.spot||'비대면 교환')))}
         <div class="gift-tabs">${tab('prepared','준비한 선물',gifts.length)}${tab('received','받은 선물',received.length)}</div>

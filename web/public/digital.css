@@ -1,5 +1,5 @@
 main.exchange:has(.digital-browser) {flex: 1 0 420px}
-nav a[href="#exchange"][aria-current] {color: #d53540}
+nav a[href="#exchange"][aria-current] {color: var(--accent)}
 .digital-browser {
   container-type: size;
   display: flex;
@@ -20,8 +20,8 @@ nav a[href="#exchange"][aria-current] {color: #d53540}
   padding-top: 6px;
   max-height: 48px;
 }
-.digital-top h1 {font-size: clamp(20px,5.8cqw,25px); font-weight: 770; letter-spacing: -.045em}
-.digital-top small {font: 800 14px Nunito,sans-serif; color: #32567a; margin-left: 3px}
+.digital-top h1 {font-size: var(--text-head); font-weight: var(--weight-semibold); letter-spacing: -.02em}
+.digital-top small {font: var(--weight-semibold) var(--text-small)/var(--line-ui) var(--font-ui); color: var(--sub); margin-left: 3px}
 .digital-list-btn {
   border-radius: 30px;
   background: #ffffffa8;
@@ -38,13 +38,10 @@ nav a[href="#exchange"][aria-current] {color: #d53540}
   grid-template-columns: minmax(0,1fr);
   flex: none;
   width: 90%;
-  height: min(109cqw, 100cqh - 178px, 438px);
+  height: min(125cqw, 100cqh - 158px, 520px);
   padding: 17px 5cqw 15px;
   border-radius: 32px;
-  background:
-    radial-gradient(ellipse at top left,#d6ccfa,transparent 48%),
-    radial-gradient(ellipse at 86% 92%,#b3f0fc,transparent 58%),
-    linear-gradient(144deg,#edf4ff,#d5e7fc 55%,#c1e9ff);
+  background: var(--ice);
   box-shadow: inset 0 0 0 1px #fffc,0 12px 28px #1e407714;
   touch-action: pan-y pinch-zoom;
   user-select: none;
@@ -56,7 +53,7 @@ nav a[href="#exchange"][aria-current] {color: #d53540}
   opacity: .13;
   transform: rotate(-26deg);
 }
-.digital-labels,.digital-labels .price-label {font-size: 14px; font-weight: 700; color: #2e455e}
+.digital-labels,.digital-labels .price-label {font-size: var(--text-small); font-weight: var(--weight-semibold); color: var(--ink)}
 .digital-labels>span:first-child {background: #ffffffb8; border-radius: 99px; padding: 6px 12px}
 .digital-labels .price-label {gap: 7px}
 .digital-labels .price-label:before {width: 10px; height: 10px}
@@ -75,7 +72,7 @@ nav a[href="#exchange"][aria-current] {color: #d53540}
 .digital-stage .round:disabled {opacity: .38}
 .digital-present {
   position: relative;
-  width: min(48cqw,100cqh,144px);
+  width: min(58cqw,100cqh,190px);
   aspect-ratio: 1;
   animation: parcel-in .28s ease-out;
 }
@@ -106,9 +103,9 @@ nav a[href="#exchange"][aria-current] {color: #d53540}
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-size: clamp(23px,6.9cqw,29px);
-  font-weight: 780;
-  letter-spacing: -.045em;
+  font-size: var(--text-head);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -.02em;
   padding-bottom: 12px;
   border-bottom: 1px solid #417db938;
 }
@@ -122,18 +119,18 @@ nav a[href="#exchange"][aria-current] {color: #d53540}
   background: #ffffffac;
   color: #315677;
 }
-.digital-interests b.shared {color: #fff; background: #095ccf}
+.digital-interests b.shared {color: var(--accent); background: var(--rose)}
 .digital-interests .subjects {font-size: 14px; gap: 6px; color: #384e67}
-.digital-interests .match {color: #084eae; text-decoration: underline; text-underline-offset: 3px}
+.digital-interests .match {color: var(--accent); font-weight: var(--weight-semibold)}
 .digital-postcard .digital-interests {align-items: start; flex-direction: column; margin: 13px 0 11px}
 .digital-postcard .subjects span {background: #ffffff8a; color: #344e69}
-.digital-postcard .subjects .match {background: #ffffffcf; color: #0958bf; text-decoration: none}
+.digital-postcard .subjects .match {background: var(--rose); color: var(--accent)}
 .digital-message strong {font: 870 17px/1.25 Nunito,sans-serif; color: var(--berry); letter-spacing: -.02em}
 .digital-message p {
   font-size: 16px;
   line-height: 1.45;
-  font-weight: 610;
-  color: #304760;
+  font-weight: var(--weight-medium);
+  color: var(--ink);
   word-break: keep-all;
   max-width: 16em;
   margin: 4px 0 0;

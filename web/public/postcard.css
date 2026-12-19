@@ -12,10 +12,10 @@
 }
 .postcard em{font:800 .96em/1 Nunito,sans-serif;letter-spacing:-.035em;color:#325b8e}
 .from{display:flex;align-items:center;gap:6px;min-width:0}
-.from b{font-size:18px;font-weight:760;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.from b{font-size:var(--text-body-lg);font-weight:var(--weight-semibold);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .postcard .age-band{color:#39557a;background:#ffffffa3;border-radius:8px;padding:2px 6px;margin:0}
-.subjects{display:flex;gap:5px;white-space:nowrap;color:#4c5f76;font-size:12px;font-weight:570}
-.subjects .match{color:#0754c7;font-weight:740}
+.subjects{display:flex;gap:5px;white-space:nowrap;color:var(--sub);font-size:var(--text-caption);font-weight:var(--weight-medium)}
+.subjects .match{color:var(--accent);font-weight:var(--weight-semibold)}
 .sender-note{display:block;padding:17px 16px 17px 78px;border-radius:21px;--stamp:48px}
 .sender-note .subjects{flex-wrap:wrap;margin-top:6px;font-size:13px;gap:4px 7px;white-space:normal}
 .sender-note .tree-interest{margin-top:6px}
@@ -29,7 +29,7 @@
 .mail .letter{padding:24px 22px 36px;--stamp:60px}
 .mail .seal{top:20px;left:auto;right:20px}
 .mail .letter:before{width:120%;left:46%;bottom:-21%}
-.letter-lines{font-size:18px;line-height:1.65;letter-spacing:-.03em;font-weight:580;margin-top:24px;color:#253c56;word-break:keep-all;overflow-wrap:anywhere}
+.letter-lines{font-size:var(--text-body-lg);line-height:1.5;letter-spacing:0;font-weight:var(--weight-medium);margin-top:24px;color:#253c56;word-break:keep-all;overflow-wrap:anywhere}
 .letter-lines p{margin:.55em 0}
 .letter-lines .to{padding-right:68px}
 .letter-lines b{color:#0754c7}

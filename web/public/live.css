@@ -9,7 +9,7 @@
 #live-gift label,#live-gift fieldset,.live-times input{min-width:0}
 #live-gift select,#live-gift input,.field input{max-width:100%}
 #apply-gate .primary:disabled{opacity:.54;cursor:not-allowed}
-.google-view .near-trees{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:14px;font-weight:700;padding:8px}
+.google-view .map-toolbar .near-trees{padding:0 10px;gap:4px;white-space:nowrap}
 .near-trees .icon{width:17px;height:17px}
 .google-view .location-dock>div{min-width:0}
 .google-view .location-dock p{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

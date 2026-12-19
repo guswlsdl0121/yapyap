@@ -27,13 +27,33 @@ function nearbyGroups() {
 }
 // Coordinates in the 1440 × 900 Yeonnam illustration, in the same order as places.
 const treePins = [[548,341],[869,266],[608,630]];
-function treeMarker(place, index) {
-  const [x,y] = treePins[index];
-  const count = treeGifts(index).length;
-  const label = place.name.replace(/ (크리스마스)?트리$/, '');
-  return btn('openTree',`<span class="tree-caption">${label}<b>${icon('gift')}${count}</b></span>`,
-    index, 'tree-pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${place.name} · 선물 ${count}개"`);
+const treeMapPins = treePins.map(([x,y], index) => ({ index, x:x/1440, y:y/900 }));
+let treeClusters = [];
+function updateTreeMarkers({width,height,viewportWidth,zoom}) {
+  const radius = zoom >= 3 ? 0 : Math.min(208, viewportWidth * .53);
+  const groups = SantaDomain.mapPinGroups(treeMapPins,width,height,radius);
+  const layer = $('#tree-markers');
+  if (!layer) return;
+  const key = groups.map(group=>group.indexes.join(',')).join('|');
+  if (layer.dataset.groups===key) return;
+  layer.dataset.groups = key;
+  treeClusters = groups;
+  layer.innerHTML = groups.map((group,index)=>{
+    const pos = `style="left:${group.x*100}%;top:${group.y*100}%"`;
+    if (group.indexes.length===1) {
+      const id = group.indexes[0];
+      return btn('openTree','',id,'tree-pin map-tree-marker',
+        pos+` aria-label="${escapeText(places[id].name)}"`);
+    }
+    const count = group.indexes.length;
+    return btn('treeCluster',String(count),index,'tree-pin map-tree-marker map-tree-cluster',
+      pos+` aria-label="주변 트리 ${count}곳 확대"`);
+  }).join('');
 }
+action.treeCluster = index => {
+  const group = treeClusters[Number(index)];
+  if (group) mapView.focus(group);
+};
 function nearbyMarker(gift) {
   const [x,y] = slots[gift.peer];
   return btn('marker','<span class="pin-inner"><span class="box green" aria-hidden="true"></span></span>',
@@ -73,43 +93,48 @@ window.addEventListener('message',event=>{
   action.openTree(index);
 });
 
+function mapToolbar(locationChip, middle = '') {
+  return `<div class="map-toolbar">
+    ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
+    ${middle}
+    ${locationChip}
+  </div>`;
+}
+
 function renderMap() {
   if (search) return renderNearbyDemo();
   if (useIllustratedMap && !window.SantaLive) return renderTreeDemo();
   screenRoot.classList.add('locations', 'google-view');
   screenRoot.innerHTML = `
     <h1 class="sr">전국 트리 지도</h1>
-    <div class="map-actions">
-      ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
-      ${window.SantaLive ? btn('findTrees',icon('locate')+'가까운 트리','','near-trees') : ''}
-      <a class="map-location" href="/map">위치 공유 · 전체 화면 ↗</a>
-    </div>
+    ${mapToolbar(`<a class="location-chip" href="/map" aria-label="위치 공유 · 전체 화면">${icon('pin')}위치 공유</a>`, window.SantaLive ? btn('findTrees',icon('locate')+'가까운 트리','','near-trees') : '')}
     ${useIllustratedMap ? '<div class="empty-state"><h2>지도를 불러오지 못했어요</h2><p>장소 목록에서 트리를 골라 주세요.</p></div>' :
       '<iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>'}
     <div class="location-dock">
-      <div><strong>선물을 교환할까요?</strong><p>교환 가능한 트리를 골라보세요</p></div>
-      ${btn('placeList',icon('list')+'장소 목록')}
+      <div><strong>트리를 눌러 보세요</strong><p>솔로 산타들의 선물이 기다려요</p></div>
+      ${btn('placeList','장소 목록')}
     </div>`;
 }
 
-function illustratedMap(markers) {
+function illustratedMap(markers, showLocation = true) {
   return `<div id="viewport"><div id="world">
       <img src="assets/yeonnam-map.svg" alt="연남동 트리 명소 예시 지도" draggable="false">
       <span class="me-dot" role="img" aria-label="내 위치 예시"></span>
       ${markers}
     </div></div>
-    <div class="map-location">${icon('pin')}연남동 <span>시연 지도</span></div>
+    ${showLocation?`<div class="map-location">${icon('pin')}연남동 <span>시연 지도</span></div>`:''}
     <div class="zoom">
       <div>${roundBtn('zoom','plus','지도 확대','1.3','zoom-in')}${roundBtn('zoom','minus','지도 축소',String(1/1.3),'zoom-out')}</div>
       ${roundBtn('locate','locate','내 위치 보기')}
     </div>`;
 }
 
-function bindIllustratedMap() {
+function bindIllustratedMap(onZoom) {
   const viewport = $('#viewport');
   viewport.addEventListener('mapzoom', ({detail})=>{
     $('.zoom-in').disabled=detail.max;
     $('.zoom-out').disabled=detail.min;
+    onZoom?.(detail);
   });
   mapView=window.createMapGestures(viewport,$('#world'));
 }
@@ -118,13 +143,13 @@ function renderTreeDemo() {
   screenRoot.classList.add('locations');
   screenRoot.innerHTML = `
     <h1 class="sr">대면 교환 · 선물 지도</h1>
-    ${btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
-    ${illustratedMap(places.slice(0,treePins.length).map(treeMarker).join(''))}
+    ${illustratedMap('<div id="tree-markers"></div>',false)}
+    ${mapToolbar(`<span class="location-chip" aria-label="연남동 시연 지도">${icon('pin')}연남동</span>`)}
     <div class="location-dock">
       <div><strong>트리를 눌러 보세요</strong><p>솔로 산타들의 선물이 기다려요</p></div>
-      ${btn('placeList',icon('list')+'장소 목록')}
+      ${btn('placeList','장소 목록')}
     </div>`;
-  bindIllustratedMap();
+  bindIllustratedMap(updateTreeMarkers);
 }
 
 function renderNearbyDemo() {
@@ -156,6 +181,10 @@ action.placeList = () => {
   if (window.SantaLive) return SantaLive.locations();
   sheet('교환 장소 고르기',`
     <input type="search" id="tree-search" aria-label="트리 명소 검색" placeholder="지역이나 명소 이름으로 검색">
+    <div class="map-list-actions">
+      ${btn('mapHelp','지도 도움말','','text-action')}
+      ${location.protocol==='file:'?'':'<a class="text-action" href="/map">위치 공유 · 전체 화면 ↗</a>'}
+    </div>
     <div class="rows location-list"></div>
     <button type="button" class="secondary" id="more-trees">장소 더 보기</button>`);
   const input = $('#tree-search');

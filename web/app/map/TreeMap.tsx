@@ -39,6 +39,7 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
   const [me, setMe] = useState<Point | null>(null);
   const [others, setOthers] = useState<Point[]>([]);
   const [ready, setReady] = useState(false);
+  const [zoom, setZoom] = useState(embedded ? 14 : 6);
   const [locating, setLocating] = useState(false);
   const [notice, setNotice] = useState("");
   const privatePin = useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
@@ -108,6 +109,7 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
     let failed = false;
     let clusters: MarkerClusterer | undefined;
     let popup: google.maps.InfoWindow | undefined;
+    let zoomListener: google.maps.MapsEventListener | undefined;
     const inExchange = embedded && window.parent !== window;
     function mapUnavailable(message: string) {
       if (disposed || failed) return;
@@ -143,9 +145,11 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
         center: embedded ? seongsuStation : { lat: 36, lng: 127.7 },
         zoom: embedded ? 14 : 6,
         mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
-        gestureHandling: "greedy", zoomControl: true, cameraControl: false,
+        gestureHandling: "greedy", zoomControl: false, cameraControl: false,
+        minZoom: 1, maxZoom: 21,
       });
       map.current = view;
+      zoomListener = view.addListener("zoom_changed", () => setZoom(view.getZoom() ?? 6));
       if (embedded) locate(true);
       else fitTo(view, result.spots);
       popup = new InfoWindow({ maxWidth: 260 });
@@ -160,10 +164,11 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
       const markers = [...venues.values()].map(group => {
         const marker = new AdvancedMarkerElement({
           position: group[0], title: group.map(s => s.name).join(", "),
+          anchorLeft: "-50%", anchorTop: "-50%",
         });
-        const node = pin("🎄", "fir");
-        if (group.length > 1) node.append(pin(String(group.length), "badge"));
-        marker.append(node);
+        // Exact coordinates are always represented by an unnumbered tree.
+        // If multiple venues share coordinates, clicking opens the venue choices.
+        marker.append(pin("", "map-tree-marker"));
         sizes.set(marker, group.length);
         marker.addListener("click", () => {
           if (group.length === 1) return openTree(group[0]);
@@ -197,8 +202,11 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
         renderer: {
         render({ markers: members, position }) {
           const count = members.reduce((sum, marker) => sum + (sizes.get(marker) ?? 1), 0);
-          const cluster = new AdvancedMarkerElement({ position, title: "주변 트리 확대" });
-          cluster.append(pin("🎄 " + count, "tree-count"));
+          const cluster = new AdvancedMarkerElement({
+            position, title: `주변 트리 ${count}곳 확대`,
+            anchorLeft: "-50%", anchorTop: "-50%",
+          });
+          cluster.append(pin(String(count), "map-tree-marker map-tree-cluster"));
           return cluster;
         },
       } });
@@ -213,6 +221,7 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
       disposed = true;
       delete auth.gm_authFailure;
       popup?.close();
+      zoomListener?.remove();
       clusters?.setMap(null);
       if (privatePin.current) privatePin.current.map = null;
       accuracyRing.current?.setMap(null);
@@ -268,6 +277,12 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
   function fit(points: Point[]) {
     if (map.current) fitTo(map.current, points);
   }
+  function zoomBy(delta: number) {
+    const view = map.current;
+    if (!view) return;
+    const current = view.getZoom() ?? zoom;
+    view.setZoom(Math.max(1, Math.min(21, current + delta)));
+  }
 
   useEffect(() => {
     if (!notice) return;
@@ -282,13 +297,23 @@ export default function TreeMap({ embedded = false }: { embedded?: boolean }) {
       <section aria-label="전국 명소와 위치 공유 참여자" ref={mount}
         onPointerDownCapture={markInteraction} onWheelCapture={markInteraction}
         onKeyDownCapture={markInteraction}/>
-      <button className="locate" type="button" title="내 위치 보기" aria-label="내 위치 보기"
-        aria-busy={locating} disabled={!ready || locating} onClick={() => locate()}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
-          <path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>
-        </svg>
-      </button>
+      <div className="map-controls">
+        <div className="map-zoom-group">
+          <button type="button" aria-label="지도 확대" title="지도 확대" disabled={!ready || zoom>=21} onClick={() => zoomBy(1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 12h12M12 6v12"/></svg>
+          </button>
+          <button type="button" aria-label="지도 축소" title="지도 축소" disabled={!ready || zoom<=1} onClick={() => zoomBy(-1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 12h11"/></svg>
+          </button>
+        </div>
+        <button className="locate" type="button" title="내 위치 보기" aria-label="내 위치 보기"
+          aria-busy={locating} disabled={!ready || locating} onClick={() => locate()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+            <path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>
+          </svg>
+        </button>
+      </div>
       {(locating || notice) && <div className="fix-status" role="status">{locating ? "내 위치 확인 중…" : notice}</div>}
     </div>
     {!embedded && <footer>

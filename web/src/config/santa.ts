@@ -24,7 +24,7 @@ export const nationalTree = {
 export const demoClock = "17:50";
 
 // 프로필에서 먼저 보여 주는 관심사. 이 밖의 관심사는 직접 입력한다.
-export const suggestedTopics = ["커피", "독서", "디저트", "여행", "사진", "산책", "캠핑", "패션"];
+export const suggestedTopics = topics;
 export const maxInterests = 3;
 // 글자가 달라도 결이 같은 관심사 묶음. 추천 유사도 계산에 쓴다.
 export const topicGroups = [

@@ -2,8 +2,8 @@
 .visit-picker .summary-row small{word-break:keep-all;line-height:1.4}
 .visit-picker .summary-row strong{white-space:normal;overflow-wrap:anywhere}
 .schedule-title,.exact-time{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.schedule-title b{font-size:16px;font-weight:760}
-.schedule-title small{font-weight:540}
+.schedule-title b{font-size:var(--text-body);font-weight:var(--weight-semibold)}
+.schedule-title small{font-weight:var(--weight-medium)}
 .schedule-range{
   display:grid;grid-template-columns:.9fr 1fr 1fr;gap:10px;
   border-radius:17px;background:var(--paper);padding:12px

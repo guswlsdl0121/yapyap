@@ -29,7 +29,7 @@ window.createMapGestures = function createMapGestures(viewport, world) {
 
   function move(x, y, zoom, smooth = false) {
     cancelAnimationFrame(animation);
-    const changed = target?.zoom !== zoom;
+    const changed = target?.zoom !== zoom || !view;
     target = {
       zoom,
       x: clamp(x, width - baseW * zoom, 0),
@@ -48,7 +48,8 @@ window.createMapGestures = function createMapGestures(viewport, world) {
     } else draw(target);
     if (changed) {
       viewport.dispatchEvent(new CustomEvent('mapzoom', {
-        detail: { min: zoom === 1, max: zoom === maxZoom }
+        detail: { min: zoom === 1, max: zoom === maxZoom, zoom,
+          width: baseW * zoom, height: baseH * zoom, viewportWidth: width }
       }));
     }
   }
@@ -148,6 +149,7 @@ window.createMapGestures = function createMapGestures(viewport, world) {
   return {
     zoomBy: factor => zoomAt(target, factor, width / 2, height / 2, 0, 0, true),
     recenter: () => center(home, 1, true),
+    focus: point => center(point, Math.min(maxZoom, target.zoom * 1.55), true),
     destroy() {
       cancelAnimationFrame(animation);
       observer.disconnect();

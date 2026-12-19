@@ -1,35 +1,68 @@
-body{margin:0;color:#143731;font-family:system-ui,sans-serif}
-main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-header,.counts{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{padding:14px 4%;font-size:13px}
-header a{color:#106752;text-decoration:none;font-weight:700}
-h1{font-size:17px;margin:0}
-b{color:#ce334a}
-footer{padding:14px max(16px,calc((100% - 510px)/2)) max(14px,env(safe-area-inset-bottom))}
-button{font:inherit;font-size:14px;font-weight:700;color:#165344;background:#edf6f2;border:0;border-radius:14px;padding:11px;flex:1;cursor:pointer}
-button:disabled{opacity:.65;cursor:default}
-small,p{display:block;font-size:12px;line-height:1.5;margin:8px 0;color:#516761}
-small{font-weight:700}
-.share{width:100%;background:#c72e45;color:white;padding:14px}
-.fir,.person{border-radius:50%;background:white;display:grid;place-items:center;font-size:21px;box-shadow:0 2px 10px #05251b44;outline:2px solid #127954}
-.person{background:#b9263f;color:white;font-size:16px;font-weight:bold;outline-color:white}
-.self{background:#1659ce}
-.fir i{position:absolute;top:-7px;right:-8px;background:#106752;color:white;padding:2px 5px;border-radius:12px;font:700 12px system-ui}
-@media(max-height:500px){main{height:650px}}
-.compact{height:100dvh;grid-template-rows:minmax(0,1fr)}
-.failure{position:absolute;z-index:10;left:8%;top:38%;width:84%;box-sizing:border-box;background:white;color:#962338;padding:16px;border-radius:15px}
-.fir,.person{width:34px;height:34px;position:relative}
-.tree-count,.badge{background:#0f634d;border:2px solid white;color:white;font:700 14px system-ui;border-radius:24px;box-shadow:0 3px 8px #17403945;padding:8px 10px;white-space:nowrap}
-.badge{position:absolute;top:-6px;right:-8px;padding:2px 5px;font-size:11px}
-.gm-style-iw a{display:inline-block;padding:6px 0;color:#116249;font:600 14px system-ui}
-.venue-choice{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.venue-choice button{display:flex;align-items:center;gap:6px;justify-content:space-between;min-width:0;min-height:44px;text-align:left;font:650 14px/1.4 system-ui;word-break:keep-all;overflow-wrap:anywhere}
-.venue-choice button::after{content:"›";font-size:20px;line-height:1}
-.venue-choice a{white-space:nowrap}
-.map-wrap{position:relative;min-height:0}
-.map-wrap section{height:100%}
-.locate{position:absolute;right:8px;bottom:126px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:white;color:#1767ed;border-radius:50%;box-shadow:0 2px 8px #14396840}
-.locate[aria-busy=true] svg{animation:locating 0.8s ease-in-out infinite alternate}
-@keyframes locating{to{opacity:.25}}
-.my-fix{width:16px;height:16px;background:#1767ed;border-radius:50%;border:3px solid white;box-shadow:0 0 0 9px #1767ed30,0 2px 6px #14396866;transform:translateY(50%)}
-.fix-status{position:absolute;bottom:34px;left:calc(50% - 20px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 120px);background:#102640ed;color:white;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.45;pointer-events:none;word-break:keep-all}
+@import "../../public/design-system.css";
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--surface-gradient);
+  font: var(--weight-medium) var(--text-body)/var(--line-ui) var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+main {height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto}
+header,.counts {display: flex; align-items: center; justify-content: space-between; gap: 8px}
+header {padding: 18px 4%; font-size: var(--text-small); background: var(--header-sky)}
+header a {color: var(--ink); text-decoration: none; font-weight: var(--weight-semibold)}
+h1 {font-size: var(--text-body-lg); font-weight: var(--weight-bold); margin: 0}
+b {color: var(--accent)}
+footer {padding: 16px max(16px, calc((100% - 510px)/2)) max(16px, env(safe-area-inset-bottom))}
+button {
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+  background: var(--chip);
+  border: 0;
+  border-radius: var(--radius-button);
+  padding: 12px;
+  flex: 1;
+  cursor: pointer;
+}
+button:disabled {opacity: .65; cursor: default}
+button:focus-visible, a:focus-visible {outline: 3px solid var(--sky); outline-offset: 3px}
+small,p {display: block; font-size: var(--text-caption); line-height: var(--line-ui); margin: 8px 0; color: var(--sub)}
+small {font-weight: var(--weight-semibold)}
+.share {width: 100%; background: var(--primary); color: white; padding: 15px; min-height: 52px; font-size: var(--text-body)}
+.person {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: var(--text-body);
+  font-weight: var(--weight-bold);
+  outline: 2px solid white;
+  box-shadow: var(--blue-shadow);
+}
+.self {background: #3183ff}
+@media(max-height:500px) {main {height: 650px}}
+.compact {height: 100dvh; grid-template-rows: minmax(0, 1fr)}
+.failure {position: absolute; z-index: 10; left: 8%; top: 38%; width: 84%; box-sizing: border-box; background: white; color: var(--accent); padding: 16px; border-radius: var(--radius-button)}
+.gm-style-iw a {display: inline-block; padding: 6px 0; color: var(--sub); font: var(--weight-semibold) var(--text-small)/var(--line-ui) var(--font-ui)}
+.venue-choice {display: flex; align-items: center; gap: 10px; margin-bottom: 6px}
+.venue-choice button {display: flex; align-items: center; gap: 6px; justify-content: space-between; min-width: 0; min-height: 44px; text-align: left; word-break: keep-all; overflow-wrap: anywhere}
+.venue-choice button::after {content: "›"; font-size: var(--text-code); line-height: 1}
+.venue-choice a {white-space: nowrap}
+.map-wrap {position: relative; min-height: 0}
+.map-wrap section {height: 100%}
+.map-controls {position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.map-zoom-group,.locate {background:var(--frost);border:1px solid #ffffffa8;box-shadow:var(--blue-shadow);backdrop-filter:blur(16px);border-radius:24px}
+.map-zoom-group {display:grid;position:relative}
+.map-zoom-group::after {content:"";position:absolute;top:50%;left:10px;width:24px;height:1px;background:#dae2ea}
+.map-controls button {width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--primary);border-radius:22px}
+.map-controls .locate {background:var(--frost)}
+.locate[aria-busy=true] svg {animation: locating 0.8s ease-in-out infinite alternate}
+@keyframes locating {to {opacity: .25}}
+.my-fix {width: 16px; height: 16px; background: #3183ff; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 9px #3183ff30, 0 2px 6px #14396866; transform: translateY(50%)}
+.fix-status {position: absolute; bottom: 34px; left: calc(50% - 20px); transform: translateX(-50%); width: max-content; max-width: calc(100% - 120px); background: var(--frost); color: var(--ink); padding: 10px 14px; border-radius: var(--radius-field); font-size: var(--text-caption); line-height: var(--line-ui); pointer-events: none; word-break: keep-all; box-shadow: var(--blue-shadow)}

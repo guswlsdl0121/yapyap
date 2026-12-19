@@ -1,0 +1,82 @@
+@font-face {
+  font-family: Pretendard;
+  src: url(assets/fonts/PretendardVariable.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* SantaCross Figma type system and color palette. */
+:root {
+  --font-ui: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --ink: #18283d;
+  --primary: #181e29;
+  --accent: #d92f40;
+  --sub: #506580;
+  --muted: #778ba4;
+  --muted-light: #97abc5;
+  --nav-muted: #687b90;
+  --chip-ink: #3b526b;
+  --paper: #eff5fc;
+  --chip: #edf4ff;
+  --secondary-bg: #e7f1ff;
+  --line: #d9e5f3;
+  --sky: #5eabff;
+  --header-sky: #bfdbff;
+  --map-marker: #eb3447;
+  --map-gradient: linear-gradient(180deg, #5eabff 0%, #95caff 30%, #d6ecff 62%, #f2f7ff 86%, #fff 98%);
+  --frost: #ffffffde;
+  --rose: #fff0f2;
+  --surface-gradient: linear-gradient(155deg, #eef5ff, #f9fcff 27%, #fff 74%);
+  --blue-shadow: 0 5px 16px #244d8610, 0 1px 2px #23497d08;
+  --text-head: 24px;
+  --text-code: 20px;
+  --text-body-lg: 18px;
+  --text-body: 16px;
+  --text-small: 14px;
+  --text-caption: 12px;
+  --text-tiny: 10px;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --line-ui: 1.4;
+  --radius-field: 12px;
+  --radius-button: 16px;
+  --radius-card: 24px;
+}
+
+/* Map markers correspond to the Figma single-location and grouped-location components. */
+.map-tree-marker {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  border: 1.5px solid var(--map-marker);
+  border-radius: 50px;
+  background: var(--map-marker);
+  color: #fff;
+}
+.map-tree-marker::before {
+  content: "";
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: url(assets/map-tree.svg) center 5px / 19.507px 26.222px no-repeat;
+}
+.map-tree-marker.map-tree-cluster {
+  width: auto;
+  height: 37px;
+  padding: 0 12px 0 2px;
+  gap: 0;
+  font: var(--weight-semibold) var(--text-small)/var(--line-ui) var(--font-ui);
+  white-space: nowrap;
+}
+.map-tree-marker.map-tree-cluster::before {
+  width: 34px;
+  height: 34px;
+  margin-right: -2px;
+  background-position: center 4.34px;
+  background-size: 16.581px 22.289px;
+}

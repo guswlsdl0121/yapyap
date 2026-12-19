@@ -71,6 +71,8 @@ const operations: Record<string, [string, z.ZodType?]> = {
   "POST exchanges/:id/withdraw": ["withdraw"],
   "POST exchanges/:id/cancel": ["cancel", z.strictObject({ decision: z.enum(["request","approve","decline","withdraw"]).optional() })],
   "POST exchanges/:id/confirm": ["confirm"],
+  "POST exchanges/:id/code": ["meet.code"],
+  "POST exchanges/:id/meet": ["meet.verify", z.strictObject({ code: z.string().regex(/^\d{4}$/) })],
   "POST exchanges/:id/delivery": ["delivery", z.strictObject({ address: z.union([z.literal(0),z.literal(1)]) })],
   "GET exchanges/:id/reveal": ["reveal"],
   "POST nearby/trees": ["nearby", z.strictObject({ ...point, spot: spot.optional() })],

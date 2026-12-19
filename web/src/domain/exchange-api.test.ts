@@ -28,6 +28,15 @@ describe("exchangeCommand", () => {
     expect(exchangeCommand("POST",["exchanges",id,"confirm"],{side:1})).toBe(400);
     expect(exchangeCommand("PATCH",["gifts",":id"],{title:"test"})).toBe(404);
   });
+  it("issues a meeting code without input and verifies only four digits", () => {
+    expect(exchangeCommand("POST",["exchanges",id,"code"],{})).toEqual({op:"meet.code",target:id,data:{}});
+    expect(exchangeCommand("POST",["exchanges",id,"meet"],{code:"0000"})).toEqual({op:"meet.verify",target:id,data:{code:"0000"}});
+    expect(exchangeCommand("POST",["exchanges",id,"meet"],{code:"9999"})).toMatchObject({op:"meet.verify"});
+    for (const code of ["123","12345","12a4",1234,""]) expect(exchangeCommand("POST",["exchanges",id,"meet"],{code})).toBe(400);
+    expect(exchangeCommand("POST",["exchanges",id,"meet"],{})).toBe(400);
+    expect(exchangeCommand("POST",["exchanges",id,"code"],{code:"1234"})).toBe(400);
+    expect(exchangeCommand("GET",["exchanges",id,"code"],{})).toBe(405);
+  });
   it("validates placement limits and public profile input", () => {
     const set = (x:number) => exchangeCommand("PATCH",["gifts",id,"placement"],{model:"01",x,z:0});
     expect(set(.54)).toMatchObject({op:"placement",target:id});

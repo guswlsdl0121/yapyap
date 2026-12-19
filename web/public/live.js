@@ -8,7 +8,8 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
     403:'트리 100m 안에서 도착을 다시 확인해 주세요.',404:'대상을 찾지 못했어요.',
     409:'이미 처리됐거나 진행 중인 교환이 있어요.'};
   let auth, profileKey, events, revision, generation=0, refreshLater=false;
-  let gifts=[],drafts=[],deals=[],received=[],alerts=[],digitalGifts=[];
+  let gifts=[],drafts=[],deals=[],received=[],alerts=[],digitalGifts=[],greeted=false;
+  const seenAlerts=new Set();
   const koreanDate = value=>new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const localInput = value=>new Date(+new Date(value)+32400000).toISOString().slice(0,16);
   const stamp = value=>value+':00+09:00';
@@ -78,8 +79,19 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
       try {
         const {notifications}=await api('notifications');
         if (events!==channel) return;
+        const fresh=notifications.filter(n=>!n.readAt && !seenAlerts.has(n.id));
+        const first=!seenAlerts.size && !greeted;
+        notifications.forEach(n=>seenAlerts.add(n.id));
         alerts=notifications;
         $('.inbox i').hidden=!alerts.some(n=>!n.readAt);
+        const shown=$('#meet-code')?.dataset.id;
+        if (shown && fresh.some(n=>n.exchangeId===shown && n.kind==='confirm')) {
+          await action.liveDeal(shown);
+          return notice('만남을 확인했어요. 선물을 열어 보세요.');
+        }
+        if (fresh.length && (!initial || first)) notice(fresh.length>1?'새 교환 소식 '+fresh.length+'개 · 내 선물에서 확인해 주세요.':
+          (eventLabels[fresh[0].kind]||'교환 소식')+' 알림이 왔어요 · 내 선물에서 확인해 주세요.');
+        greeted=true;
         if (initial) return;
         if (panel.open || screenRoot.classList.contains('placing')) { refreshLater=true; return; }
         refreshContent(spot);
@@ -471,8 +483,9 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
           btn('rejectLive','거절',id,'text-action');
       }
     } else if(e.status==='agreed') {
-      if (!product) controls+=!real && e.deliveryRef===null?btn('deliveryLive','예시 배송지 선택',id):
-        btn('confirmLive','수령 확인하고 열기',id);
+      if (!product) controls+=real?'<p class="hint">만나서 한 사람이 코드를 보여 주고 상대가 입력하면 두 사람 모두 수령이 확인돼요.</p>'+
+          btn('meetCode','만남 코드 보여 주기',id)+btn('meetEnter','상대 코드 입력하기',id,'secondary'):
+        e.deliveryRef===null?btn('deliveryLive','예시 배송지 선택',id):btn('confirmLive','수령 확인하고 열기',id);
       else controls+='<p class="hint">상대방의 수령을 기다리고 있어요.</p>';
       if (!product && !e.otherReceived) controls+=btn('cancelLive','약속 취소 요청',id,'secondary');
     } else if(e.status==='cancel') {
@@ -486,6 +499,28 @@ if (location.protocol !== 'file:') window.SantaLive = (() => {
   action.rejectLive=id=>mutateDeal(id,'reject');
   action.withdrawLive=id=>mutateDeal(id,'withdraw');
   action.confirmLive=id=>mutateDeal(id,'confirm');
+  action.meetCode=async id=>{
+    const {code,expiresAt}=await api(dealFor(id)+'/code','POST');
+    sheet('만남 코드','<div class="meet-code" id="meet-code" data-id="'+id+'">'+esc(code)+'</div>'+
+      '<p class="sub">상대가 이 코드를 입력하면 교환이 완료돼요. '+koreanDate(expiresAt)+'까지 5분 동안 쓸 수 있어요.</p>'+
+      btn('meetCode','새 코드 만들기',id,'secondary')+btn('liveDeal','돌아가기',id,'text-action'));
+  };
+  action.meetEnter=id=>{
+    sheet('상대 코드 입력',`<form class="form" id="meet-form">
+      <label>상대 화면의 4자리 코드<input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <button class="primary">만남 확인하기</button></form>`+btn('liveDeal','돌아가기',id,'text-action'));
+    formSubmit('#meet-form',async data=>{
+      let result;
+      try { result=await api(dealFor(id)+'/meet','POST',{code:data.code}); }
+      catch(error) {
+        if (error.status===409) throw new Error('코드가 만료됐거나 시도 횟수를 넘었어요. 상대에게 새 코드를 요청해 주세요.');
+        throw error;
+      }
+      if (!result.ok) return notice('코드가 달라요. 남은 시도 '+result.left+'번');
+      await action.liveDeal(id);
+      notice('만남을 확인했어요. 선물을 열어 보세요.');
+    });
+  };
   action.cancelLive=id=>mutateDeal(id,'cancel',{decision:'request'});
   action.withdrawCancel=id=>mutateDeal(id,'cancel',{decision:'withdraw'});
   action.approveCancel=id=>mutateDeal(id,'cancel',{decision:'approve'});

@@ -8,7 +8,7 @@ declare
   visit jsonb:=jsonb_build_object('spot','강릉 월화거리','day',(now() at time zone 'Asia/Seoul')::date+1,
     'start','12:00','end','14:00','mode','real','title','secret','amount',12000);
   digital jsonb:='{"mode":"digital","title":"secret","amount":12000,"kind":1}';
-  offer jsonb; answer jsonb;
+  offer jsonb; answer jsonb; wrong text;
 begin
   pa:=public.santa_api(a,'register',null,'{"name":"A","gender":"여성","tags":["커피"]}')->'user';
   pb:=public.santa_api(b,'register',null,'{"name":"B","age":"20대","shareAge":true}')->'user';
@@ -69,6 +69,43 @@ begin
   answer:=public.santa_api(b,'exchange',tx,'{}')->'exchange';
   perform public.santa_api(b,'counter',tx,jsonb_build_object('start',answer->'start','end',answer->'end'));
   perform public.santa_api(a,'accept',tx,jsonb_build_object('meetingAt',answer->'start'));
+  begin
+    perform public.santa_api(a,'confirm',tx,'{}');
+    raise exception 'confirmed without meeting';
+  exception when sqlstate 'PT409' then null; end;
+  begin
+    perform public.santa_api(b,'meet.verify',tx,'{"code":"0000"}');
+    raise exception 'verified before a code';
+  exception when sqlstate 'PT409' then null; end;
+  begin
+    answer:=public.santa_api(a,'meet.code',tx,'{}');
+    assert answer->>'code' ~ '^[0-9]{4}$';
+    assert (answer->>'expiresAt')::timestamptz between now()+interval '4 minutes' and now()+interval '5 minutes';
+    begin
+      perform public.santa_api(a,'meet.verify',tx,jsonb_build_object('code',answer->>'code'));
+      raise exception 'verified own code';
+    exception when sqlstate 'PT409' then null; end;
+    begin
+      perform public.santa_api(c,'meet.verify',tx,jsonb_build_object('code',answer->>'code'));
+      raise exception 'unrelated verifier';
+    exception when sqlstate 'PT404' then null; end;
+    assert public.santa_api(b,'meet.verify',tx,jsonb_build_object('code',answer->>'code'))->'exchange'->>'status'='done';
+    assert public.santa_api(a,'reveal',tx,'{}')->'gift'->>'title'='secret';
+    assert public.santa_api(b,'reveal',tx,'{}')->'gift'->>'title'='secret';
+    assert public.santa_api(a,'notifications',null,'{}')->'notifications' @> '[{"kind":"confirm"}]';
+    raise exception using errcode='P0999';
+  exception when sqlstate 'P0999' then null; end;
+  answer:=public.santa_api(a,'meet.code',tx,'{}');
+  wrong:=lpad(((answer->>'code')::int+1)%10000||'',4,'0');
+  for i in reverse 4..0 loop
+    assert public.santa_api(b,'meet.verify',tx,jsonb_build_object('code',wrong))=jsonb_build_object('ok',false,'left',i);
+  end loop;
+  begin
+    perform public.santa_api(b,'meet.verify',tx,jsonb_build_object('code',answer->>'code'));
+    raise exception 'sixth attempt';
+  exception when sqlstate 'PT409' then null; end;
+  answer:=public.santa_api(a,'meet.code',tx,'{}');
+  assert public.santa_api(b,'meet.verify',tx,jsonb_build_object('code','abcd'))->>'left'='4';
   perform public.santa_api(a,'cancel',tx,'{}');
   perform public.santa_api(b,'cancel',tx,'{"decision":"approve"}');
   perform public.santa_api(a,'depart',null,'{}');

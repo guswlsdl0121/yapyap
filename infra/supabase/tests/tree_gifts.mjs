@@ -10,6 +10,7 @@ const migration = [
   "202612190006_gift_kind_other.sql",
   "202612190007_tree_wraps.sql",
   "202612190008_exchange_api.sql",
+  "202612190009_meet_code.sql",
 ]
   .map(file => sql("../migrations/" + file)).join("\n")
   .replace(/^(begin|commit);\s*$/gm, "");

@@ -1,6 +1,7 @@
 .live-stack,.live-summary,.arrival{display:grid;gap:12px}
 .live-summary,.arrival{background:#e9f3ff;border:1px solid #d2e6ff;border-radius:22px;padding:20px;color:#25416b;line-height:1.45;overflow-wrap:anywhere}
 .live-summary strong{font-size:21px}
+.meet-code{font-size:56px;font-weight:800;letter-spacing:.3em;text-indent:.3em;text-align:center;padding:24px 0;border-radius:22px;background:#e9f3ff;color:#25416b}
 .arrival{text-align:center;justify-items:center}
 .arrival .icon{width:48px;height:48px;color:#166658}
 .arrival h3{font-size:21px;word-break:keep-all}

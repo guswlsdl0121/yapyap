@@ -86,7 +86,7 @@ body {
 }
 
 @media (max-width: 40rem) and (max-height: 49rem) {
-  .intro { padding-top: 70px; row-gap: 14px; }
+  .intro { padding-top: 110px; row-gap: 14px; }
   .invite { padding-block: 9px; }
   .actions { grid-row-start: 3; }
 }

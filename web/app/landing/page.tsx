@@ -80,6 +80,16 @@ const STEPS = [
   { title: "선물을 열어 봐요", body: "트리 앞에서 선물을 맞바꾸거나 비대면으로 받아요. 각자 수령을 확인하면 받은 선물이 보여요.", art: <i className="gift gift-green block w-20" /> },
 ];
 
+// 맨 위 목차. href는 아래 각 섹션의 id와 맞춘다
+const TOC = [
+  { href: "#values", label: "가치" },
+  { href: "#keywords", label: "키워드" },
+  { href: "#ai", label: "AI" },
+  { href: "#evening", label: "하루 저녁" },
+  { href: "#how", label: "사용법" },
+  { href: "#business", label: "사업 모델" },
+];
+
 const shadow = "shadow-[0_9px_30px_#466eb01b]";
 
 function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -219,10 +229,21 @@ const bond = (
 export default function Landing() {
   return (
     <main className="overflow-x-clip">
-      <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-6 sm:py-5">
+      <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-5 py-3 sm:px-6 sm:py-5">
         <a href="/landing" className="font-brand text-2xl font-black text-pine">
           Santa<span className="text-ink">Cross</span>
         </a>
+        <nav aria-label="목차" className="order-last w-full lg:order-none lg:w-auto">
+          <ul className="flex gap-1 overflow-x-auto lg:gap-2">
+            {TOC.map(({ href, label }) => (
+              <li key={href} className="shrink-0">
+                <a href={href} className="block rounded-full bg-white/75 px-2 py-1.5 text-[13px] font-bold text-pine backdrop-blur transition hover:bg-white lg:px-4 lg:py-2 lg:text-[15px]">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <a href="/" className="flex items-center gap-1.5 rounded-full bg-ink px-5 py-3 text-[17px] font-extrabold text-white shadow-[0_10px_26px_#18213059] ring-4 ring-white/70 transition hover:bg-santa sm:px-8 sm:py-4 sm:text-xl">
           서비스 바로가기
           <span aria-hidden>→</span>
@@ -239,7 +260,7 @@ export default function Landing() {
             />
           ))}
         </div>
-        <div className="intro relative mx-auto grid max-w-6xl justify-items-center gap-y-5 px-5 pt-24 text-center lg:grid-cols-[1.1fr_0.9fr] lg:justify-items-start lg:gap-x-10 lg:gap-y-6 lg:px-6 lg:pt-40 lg:pb-24 lg:text-left">
+        <div className="intro relative mx-auto grid max-w-6xl justify-items-center gap-y-5 px-5 pt-32 text-center lg:grid-cols-[1.1fr_0.9fr] lg:justify-items-start lg:gap-x-10 lg:gap-y-6 lg:px-6 lg:pt-40 lg:pb-24 lg:text-left">
           <div>
             <Eyebrow className="text-pine">CHRISTMAS × SOLO</Eyebrow>
             <h1 className="mt-2 text-[clamp(30px,8vw,56px)] font-extrabold leading-[1.2] tracking-tight lg:mt-4">
@@ -337,7 +358,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="bg-linear-to-b from-[#eaf4ff] to-[#d3edff] py-20 lg:py-28">
+      <section id="keywords" className="bg-linear-to-b from-[#eaf4ff] to-[#d3edff] py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow className="text-santa">TWO KEYWORDS</Eyebrow>
           <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
@@ -370,7 +391,7 @@ export default function Landing() {
               </ul>
             </div>
           </div>
-          <div className="mt-10 rounded-[32px] bg-ink p-7 text-white sm:p-10">
+          <div id="ai" className="mt-10 scroll-mt-10 rounded-[32px] bg-ink p-7 text-white sm:p-10">
             <Eyebrow className="text-[#a6d9ff]">POWERED BY GEMINI API</Eyebrow>
             <h3 className="mt-3 text-2xl font-extrabold leading-snug sm:text-[32px]">
               글자가 달라도 같은 취향,
@@ -401,7 +422,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="bg-ink py-20 text-white lg:py-28">
+      <section id="evening" className="bg-ink py-20 text-white lg:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow className="text-[#a6d9ff]">ONE EVENING</Eyebrow>
           <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
@@ -425,7 +446,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
+      <section id="how" className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
         <Eyebrow className="text-pine">HOW IT WORKS</Eyebrow>
         <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">선물 등록부터 수령까지 네 걸음</h2>
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -440,7 +461,7 @@ export default function Landing() {
         </ol>
       </section>
 
-      <section className="bg-white py-20 lg:py-28">
+      <section id="business" className="bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow className="text-santa">BUSINESS MODEL</Eyebrow>
           <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">

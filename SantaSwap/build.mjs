@@ -1,5 +1,6 @@
 // Run with Node.js to produce the self-contained, offline demo.
 import { readFileSync, writeFileSync } from 'node:fs';
+import '../web/scripts/build-domain.mjs';
 
 const source = new URL('../web/public/', import.meta.url);
 const read = name => readFileSync(new URL(name, source));

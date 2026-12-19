@@ -25,40 +25,47 @@ function nearbyGroups() {
     candidate: outside || shown[0]
   };
 }
+// Coordinates in the 1440 × 900 Yeonnam illustration, in the same order as places.
+const treePins = [[548,341],[869,266],[608,630]];
+function treeMarker(place, index) {
+  const [x,y] = treePins[index];
+  const count = treeGifts(index).length;
+  const label = place.name.replace(/ (크리스마스)?트리$/, '');
+  return btn('openTree',`<span class="tree-caption">${label}<b>${icon('gift')}${count}</b></span>`,
+    index, 'tree-pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${place.name} · 선물 ${count}개"`);
+}
+function nearbyMarker(gift) {
+  const [x,y] = slots[gift.peer];
+  return btn('marker','<span class="pin-inner"><span class="box green" aria-hidden="true"></span></span>',
+    gift.id, 'pin', `style="left:${x/14.4}%;top:${y/9}%" aria-label="${neighbors[gift.peer].name}님의 선물"`);
+}
 function renderMap() {
-  const mine = myItem();
-  const {shown:found, showingOthers} = nearbyGroups();
-  const band = mine?.band || '';
-  const control = search ?
-    `<div class="map-status"><div class="pulse"></div><div><b>${band} 산타를 찾고 있어요</b>
-      <small>${!found.length?'근처 산타':showingOthers?'다른 산타':'관심사가 겹치는 산타'} ${found.length}명 · 시연 반경 50m</small></div></div>` : modeSwitch();
+  const {shown:found, showingOthers} = search ? nearbyGroups() : {shown:[]};
+  const band = myItem()?.band || '';
+  screenRoot.classList.toggle('locations', !search);
   screenRoot.innerHTML = `
-    <h1 class="sr">선물 지도</h1>
+    <h1 class="sr">대면 교환 · 선물 지도</h1>
+    ${search ? `<div class="map-top"><div class="map-status"><div class="pulse"></div><div><b>${band} 산타를 찾고 있어요</b>
+      <small>${!found.length?'근처 산타':showingOthers?'다른 산타':'관심사가 겹치는 산타'} ${found.length}명 · 시연 반경 50m</small></div></div></div>` :
+      btn('mapHelp','<span aria-hidden="true">?</span>도움말','','map-help')}
     <div id="viewport"><div id="world">
       <img src="assets/yeonnam-map.svg" alt="연남동 트리 명소 예시 지도" draggable="false">
       <span class="me-dot" role="img" aria-label="내 위치 예시"></span>
-      ${found.map(g=>{
-        const [x,y]=slots[g.peer];
-        const label=search ? neighbors[g.peer].name+'님의 비밀 선물' : '근처 비밀 선물 미리보기 '+(g.peer+1);
-        return `<button type="button" class="pin" style="left:${x/14.4}%;top:${y/9}%" data-do="marker" data-value="${g.id}" aria-label="${escapeText(label)}">
-          <span class="pin-inner"><span class="box green" aria-hidden="true"></span></span></button>`;
-      }).join('')}
+      ${(search ? found.map(nearbyMarker) : places.map(treeMarker)).join('')}
     </div></div>
-    <div class="map-top">${control}</div>
     <div class="map-location">${icon('pin')}연남동 <span>시연 지도</span></div>
     <div class="zoom">
       <div>${roundBtn('zoom','plus','지도 확대','1.3','zoom-in')}${roundBtn('zoom','minus','지도 축소',String(1/1.3),'zoom-out')}</div>
-      ${roundBtn('locate','locate','내 위치로 돌아가기')}
+      ${roundBtn('locate','locate','내 위치 보기')}
     </div>
-    <div class="map-dock">
-      ${mine ?
-        `<div class="dock-row">
-          ${btn(search?'found':'choose',search?icon('list')+'근처 산타 '+found.length+'명':
-            wrappedIcon()+'<span class="row-txt"><small>'+band+'</small><strong>내 비밀 선물</strong></span>'+icon('down'),'','dock-select')}
-          ${search?btn('stop','탐색 종료','','secondary'):btn('start','근처 산타 찾기')}
-        </div>` : btn('register',icon('plus')+'내 선물 담기')}
-      <p>${search?'선물 아이콘은 상대의 실제 위치와 관계없이 표시돼요.':found.length?'선물 위치는 미리보기예요. 탐색을 켜고 산타를 만나 보세요.':'같은 가격대의 산타가 없어요. 내 선물을 바꿔 보세요.'}</p>
-    </div>`;
+    ${search ? `<div class="map-dock">
+      <div class="dock-row">${btn('found',icon('list')+'근처 산타 '+found.length+'명','','dock-select')}
+        ${btn('stop','탐색 종료','','secondary')}</div>
+      <p>선물 아이콘은 상대의 실제 위치와 관계없이 표시돼요.</p>
+    </div>` : `<div class="location-dock">
+      <div><strong>트리를 눌러 보세요</strong><p>솔로 산타들의 선물이 기다려요</p></div>
+      ${btn('register',icon('plus')+'선물 등록')}
+    </div>`}`;
   const viewport = $('#viewport');
   viewport.addEventListener('mapzoom', ({detail})=>{
     $('.zoom-in').disabled=detail.max;
@@ -75,8 +82,22 @@ function renderMap() {
     }
   }
 }
+action.openTree = index => go('tree-'+index);
+action.mapHelp = () => sheet('트리에서 만나요',`
+  <p class="sub">크리스마스를 혼자 보내는 솔로끼리 서로의 산타가 되어 보세요.</p>
+  <ol class="location-guide">
+    <li>${icon('tree')}<span><b>만날 트리 고르기</b>숫자는 트리마다 놓인 선물 수예요. 트리를 누르면 어떤 산타가 어떤 선물을 준비했는지 볼 수 있어요.</span></li>
+    <li>${icon('gift')}<span><b>선물 등록하기</b>대면 교환에서는 공개 프로필과 상품명·종류·가격대가 보여요. 정확한 금액은 나만 볼 수 있어요.</span></li>
+    <li>${icon('swap')}<span><b>교환 신청하기</b>같은 가격대의 선물을 고르고 만날 시간을 제안해요. 약속은 내 선물함에서 확인하세요.</span></li>
+  </ol>
+  <p class="hint">${icon('locate')}파란 점은 시연용 위치예요. 실제 위치를 수집하지 않아요.</p>
+  ${btn('close','지도로 돌아가기')}
+  ${btn('start','근처 산타 찾기'+icon('right'),'','text-action')}`);
 action.zoom = factor => mapView.zoomBy(Number(factor));
-action.locate = () => mapView.recenter();
+action.locate = () => {
+  mapView.recenter();
+  notice('시연용 내 위치로 돌아왔어요.');
+};
 action.marker = id => {
   const gift = nearbyGroups().shown.find(g=>g.id===id);
   if (!gift) return;
@@ -195,7 +216,12 @@ action.switchPair = id => {
   delete search.fallback;
   proposalForm(mine,theirs,true,null,true);
 };
-action.digitalRegister = () => { endSearch(); mode='digital'; render(); action.register(); };
+action.digitalRegister = () => {
+  endSearch();
+  history.replaceState(null,'','#exchange');
+  render();
+  action.register();
+};
 
 // A fresh page has no active location session. Only confirmed nearby trades persist.
 if (demo.offers.some(o=>o.near && pending(o))) endSearch();

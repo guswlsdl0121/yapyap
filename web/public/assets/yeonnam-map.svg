@@ -1,22 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="900" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <title>연남동과 홍대입구역 주변 일러스트 지도</title>
-<desc>경의선숲길을 중심으로 연남동 카페거리, 동진시장, 연트럴파크, 연남 놀이터와 경의선책거리를 그린 가상 지도입니다. 별빛광장과 숲길, 책거리의 만남 장소에 크리스마스트리가 있습니다.</desc>
+<desc>경의선숲길을 중심으로 연남동 카페거리, 동진시장, 연트럴파크, 연남 놀이터와 경의선책거리를 그린 가상 지도입니다.</desc>
 <defs>
-  <g id="christmas">
-    <ellipse cy="-1" rx="22" ry="7" fill="#5c9487" opacity=".26"/>
-    <path d="M-4-14H4V-1Q0 1-4-1Z" fill="#a76e51" stroke="#fff" stroke-width="2.5"/>
-    <path d="M0-53-14-32Q-13-31-9-31L-18-19Q-17-18-13-18L-23-6Q0 1 23-6L13-18Q17-18 18-19L9-31Q13-31 14-32Z" fill="#269977" stroke="#fff" stroke-width="4.5"/>
-    <path d="M0-52V-3Q14-3 23-6L13-18Q17-18 18-19L9-31Q13-31 14-32Z" fill="#1d806a"/>
-    <path d="M-9-36Q-2-29 11-32M-14-22Q-3-15 15-21M-19-9Q-8-3 18-10" stroke="#f6e493" stroke-width="1.7"/>
-    <circle cx="-3" cy="-32" r="3.1" fill="#ff6550"/>
-    <circle cx="8" cy="-20" r="3" fill="#f7b444"/>
-    <circle cx="-10" cy="-21" r="2.9" fill="#a3d6ff"/>
-    <circle cx="0" cy="-8" r="3.2" fill="#ff6244"/>
-    <circle cx="-14" cy="-9" r="3.1" fill="#ffd444"/>
-    <circle cx="15" cy="-11" r="2.6" fill="#fbeab9"/>
-    <path d="M0-61 3-55 11-54 5.5-49 7-42 0-45-7-42-5.5-49-11-54-3-55Z" fill="#ffca43" stroke="#fff" stroke-width="4"/>
-    <path d="M0-61 3-55 11-54 5.5-49 7-42 0-45-7-42-5.5-49-11-54-3-55Z" fill="#ffcc47" stroke="#ec9e32" stroke-width="1.2"/>
-  </g>
   <g id="pine">
     <ellipse cy="1" rx="11" ry="4" fill="#8cbfae" opacity=".44"/>
     <rect x="-1.6" y="-10" width="3.2" height="11" rx="1.6" fill="#a37f5a"/>
@@ -255,9 +240,6 @@
 <use xlink:href="#birch" transform="translate(833.6 620.6) scale(0.54)"/>
 <use xlink:href="#pine" transform="translate(839.6 625.4) scale(0.43)"/>
 <use xlink:href="#pine" transform="translate(827 626.6) scale(0.6)"/>
-<use xlink:href="#christmas" transform="translate(344 416) scale(0.96)"/>
-<use xlink:href="#christmas" transform="translate(606 550) scale(0.96)"/>
-<use xlink:href="#christmas" transform="translate(747 711) scale(0.96)"/>
 <use xlink:href="#kiosk" transform="translate(630 230) scale(0.6)"/>
 <use xlink:href="#kiosk" transform="translate(695 201) scale(0.6)"/>
 <use xlink:href="#kiosk" transform="translate(667 242) scale(0.6)"/>
@@ -312,8 +294,8 @@
 <text x="424" y="121" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >연남 공방거리</text>
 <use xlink:href="#building" transform="translate(685 790) scale(0.88)" stroke="none" fill="none"/>
 <text x="702" y="796" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >동교초등학교</text>
-<use xlink:href="#cafe" transform="translate(792 166) scale(0.88)" stroke="none" fill="none"/>
-<text x="809" y="172" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >카페 산책</text>
+<use xlink:href="#cafe" transform="translate(733 148) scale(0.88)" stroke="none" fill="none"/>
+<text x="750" y="154" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >카페 산책</text>
 <use xlink:href="#cafe" transform="translate(1142 281) scale(0.88)" stroke="none" fill="none"/>
 <text x="1159" y="287" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >커피 공방</text>
 <use xlink:href="#shop" transform="translate(698 571) scale(0.88)" stroke="none" fill="none"/>
@@ -328,7 +310,7 @@
 <text x="1333" y="102" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >겨울 다방</text>
 <use xlink:href="#building" transform="translate(600 44) scale(0.88)" stroke="none" fill="none"/>
 <text x="617" y="50" font-size="13" font-weight="550" fill="#788da0" text-anchor="start" >연남로 우체국</text>
-<text x="485" y="389" font-size="16" font-weight="700" fill="#586e87" stroke-width="3.7">연남동 카페거리</text>
+<text x="485" y="427" font-size="16" font-weight="700" fill="#586e87" stroke-width="3.7">연남동 카페거리</text>
 <text x="667" y="239" font-size="16" font-weight="700" fill="#586e87" stroke-width="3.7">동진시장</text>
 <text x="813" y="677" font-size="16" font-weight="700" fill="#586e87" stroke-width="3.7">경의선책거리</text>
 <text x="1010" y="502" font-size="16" font-weight="700" fill="#428e77" stroke-width="3.7">연남 놀이터</text>
@@ -336,9 +318,6 @@
 <text x="985" y="176" transform="rotate(-45 985 176)" font-size="16" font-weight="700" fill="#428e77" stroke-width="3.7">경의선숲길</text>
 <text x="234" y="311" font-size="13" font-weight="700" fill="#428e77" stroke-width="3.7">연남 어린이공원</text>
 <text x="1271" y="496" font-size="13" font-weight="700" fill="#428e77" stroke-width="3.7">동교 공원</text>
-<text x="344" y="436" font-size="16" font-weight="750" fill="#28715d" stroke-width="5">별빛광장 트리</text>
-<text x="606" y="570" font-size="16" font-weight="750" fill="#28715d" stroke-width="5">숲길 트리</text>
-<text x="747" y="731" font-size="16" font-weight="750" fill="#28715d" stroke-width="5">책거리 트리</text>
 <text x="414" y="704" font-size="20" font-weight="800" fill="#368b55" text-anchor="end" stroke-width="4">홍대입구역</text>
 <rect x="496" y="679" width="24" height="24" rx="6" fill="#f9c862" stroke="white" stroke-width="2"/>
 <text x="508" y="697" font-size="16" font-weight="800" fill="#694f1f" stroke="none">3</text>

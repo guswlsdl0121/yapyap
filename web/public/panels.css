@@ -90,6 +90,8 @@ input::placeholder{color:#8291a4}
 .locker .mode-switch{box-shadow:none;border:0;background:#edf2f8}
 .locker .mode-switch button{flex:1;min-height:36px;font-size:15px;padding:0 5px}
 #notice{position:fixed;bottom:36px;left:50%;transform:translate(-50%,15px);border-radius:16px;color:#fff;background:#182e4cef;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;padding:14px 19px;font-weight:600;width:max-content;text-align:center;z-index:8;box-shadow:var(--blue-shadow)}
+.glass #notice{top:calc(15px + var(--top));bottom:auto}
+@media(min-width:541px){.glass #notice{top:60px}}
 #notice.show{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){
   .primary:not(:disabled):hover{background:#d72e39}

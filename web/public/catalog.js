@@ -1,7 +1,7 @@
 'use strict';
 
 // Public profiles omit the age band entirely when its owner keeps it private.
-const ageBands = ['10대','20대','30대','40대','50대','60대','70대','80대','90대 이상'];
+const {ageBands, places, giftKinds, bands:priceBands, band:priceBand} = SantaDomain;
 const neighbors = [
   { name:'별', ageBand:'20대', avatar:1, tags:['커피','독서','홈카페'], carrying:true },
   { name:'소복이', avatar:2, tags:['디저트','베이킹','커피'], carrying:false },
@@ -10,16 +10,9 @@ const neighbors = [
   { name:'빙수', ageBand:'30대', avatar:5, tags:['커피','여행','홈카페'], carrying:false },
   { name:'루돌프', avatar:1, tags:['사진','여행','산책'], carrying:true },
 ];
-const modes = { real:'실물 교환', digital:'디지털 교환' };
-const places = [
-  { name:'별빛광장 크리스마스트리', address:'마포구 연남로 25', spot:'트리를 정면으로 보고 왼쪽 빨간 우체통 앞', closing:22 },
-  { name:'경의선숲길 트리', address:'마포구 숲길로 12', spot:'트리 옆 하얀 눈사람 조형물 앞', closing:21 },
-  { name:'책거리 트리', address:'마포구 책거리길 8', spot:'트리 맞은편 초록색 벤치 옆', closing:20 },
-];
-const priceBands = ['1만 원 미만','1만 원대','2만 원대','3만 원 이상'];
-const priceBand = value => priceBands[Math.min(3, Math.floor(value / 10000))];
+const modes = { real:'대면 교환', digital:'비대면 교환' };
 const won = n => n.toLocaleString('ko-KR')+'원';
-const myTags = ['커피','독서','디저트'];
+const myTags = [];
 const interests = person => person.tags.filter(tag => myTags.includes(tag));
 
 // Keep the simulated service's public projections separate from its sample contents.
@@ -27,17 +20,17 @@ const interests = person => person.tags.filter(tag => myTags.includes(tag));
 const catalog = (() => {
   const contents = new Map();
   const cards = [];
-  function add(mode,peer,index,image,title,amount) {
+  function add(mode,peer,index,image,title,amount,place) {
     const id = mode+'-'+(peer===null?'me':'peer')+index;
     const card=Object.freeze({id,mode,peer,band:priceBand(amount)});
     cards.push(card);
-    contents.set(id,{...card,image,title,amount});
+    contents.set(id,{...card,image,title,amount,place});
   }
   for(const mode of Object.keys(modes)) {
     const physical = mode==='real';
     const own = physical ? [
       [0,'커피 드립백 세트',11200],[3,'포레스트 캔들',16500],
-      [7,'딸기 케이크 세트',24000],[4,'초코칩 쿠키',8900]
+      [7,'딸기 케이크 세트',24000],[4,'초코칩 쿠키',8900],[8,'영화 관람권 세트',32000]
     ] : [
       [0,'윈터 드립백 세트',11200],[4,'버터 쿠키 상자',15200],
       [1,'홈카페 머그 세트',21900],[3,'미니 소이 캔들',9500]
@@ -47,12 +40,31 @@ const catalog = (() => {
       [2,'포근한 니트 머플러',18900],[6,'콜드브루 라떼 세트',12500],[5,'일회용 필름 카메라',26000]
     ];
     own.forEach((data,i)=>add(mode,null,i,...data));
-    peers.forEach((data,i)=>add(mode,i,i,...data));
+    // Seed matching gifts in each tree. Existing IDs keep saved exchanges usable.
+    const locations = [0,1,2,0,1,2];
+    peers.forEach((data,i)=>add(mode,i,i,...data,physical ? locations[i] : undefined));
+    if (physical) {
+      add(mode,2,6,3,'겨울밤 미니 캔들',7900,0);
+      add(mode,5,7,5,'포켓 필름 카메라',32500,0);
+      add(mode,1,8,7,'크리스마스 케이크',25000,0);
+      add(mode,0,9,0,'싱글 오리진 원두',24000,1);
+      add(mode,3,10,4,'진저브레드 쿠키',9500,1);
+      add(mode,4,11,8,'영화관 커플 티켓',31000,2);
+    }
   }
   const details = id => contents.get(id) || demo.custom.find(g=>g.id===id);
   return {
     list() {
-      return cards.concat(demo.custom.map(({id,mode,amount})=>({id,mode,peer:null,band:priceBand(amount)})));
+      const registered = demo.custom.map(({id,mode,amount})=>({id,mode,peer:null,band:priceBand(amount)}));
+      return registered.reverse().concat(cards);
+    },
+    tree(place) {
+      return [...demo.custom].reverse().concat([...contents.values()])
+        .map(g=>SantaDomain.treeGiftCard(g,place)).filter(Boolean);
+    },
+    physical(g) {
+      const gift = details(g.id);
+      if (gift?.mode === 'real') return {title:gift.title, image:gift.image};
     },
     mine(g) {
       const own = details(g.id);

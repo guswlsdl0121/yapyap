@@ -48,7 +48,7 @@ function setupSchedule(near, counter, theirs) {
     const tree = places[schedule.place];
     submit.disabled = !slots.length;
     if (!slots.length) {
-      $('#directions').innerHTML = `<p class="sub">이 시간대에는 관람할 수 있는 트리가 없어요. 다른 시간대를 골라 주세요.</p>${!counter?btn('alternate','디지털 선물로 다시 고르기',theirs.id,'secondary'):''}`;
+      $('#directions').innerHTML = `<p class="sub">선택한 트리는 이 시간에 문을 닫아요. 시간이나 트리를 바꿔 주세요.</p>${!counter?btn('alternate','디지털 선물로 다시 고르기',theirs.id,'secondary'):''}`;
       return;
     }
     const last = slots.at(-1);
@@ -59,20 +59,13 @@ function setupSchedule(near, counter, theirs) {
       $('#directions').insertAdjacentHTML('beforeend','<p class="hint">이전 제안에서 시간대나 트리를 바꿔 주세요.</p>');
     }
   }
-  function updatePlaces() {
-    const last = place.value || String(counter?.place ?? 0);
-    const schedule = readSchedule();
-    place.innerHTML = places.map((tree,i)=>meetingSlots({...schedule,place:i}).length ?
-      `<option value="${i}" ${last===String(i)?'selected':''}>${tree.name}</option>`:'').join('');
-    place.disabled = !place.options.length;
-    if (place.disabled) place.innerHTML = '<option value="">운영 중인 트리 없음</option>';
-    directions();
-  }
+  place.innerHTML = places.map((tree,i)=>`<option value="${i}">${tree.name}</option>`).join('');
+  place.value = String(counter?.place ?? theirs.place ?? 0);
   function updateEnd() {
     const choices = dayTimes(day.value).filter(t=>t>start.value);
     const preferred = end.value || counter?.end || (near?'18:40':'20:00');
     setTimes(end, choices, choices.includes(preferred) ? preferred : choices[Math.min(2,choices.length-1)]);
-    updatePlaces();
+    directions();
   }
   function updateStart() {
     const choices = dayTimes(day.value).slice(0,-1);
@@ -83,14 +76,19 @@ function setupSchedule(near, counter, theirs) {
   day.value = counter?.day==='tomorrow' ? 'tomorrow' : 'today';
   day.onchange=updateStart;
   start.onchange=updateEnd;
-  end.onchange=updatePlaces;
+  end.onchange=directions;
   place.onchange=directions;
   updateStart();
 }
 
 function compare(mine,theirs) {
   const person = neighbors[theirs.peer];
-  const cell = (g,name) => `<div>${wrappedIcon(g.peer!==null)}<small>${name}</small><strong>${g.band} 비밀 선물</strong></div>`;
+  const cell = (g,name) => {
+    const product = catalog.physical(g);
+    return `<div>${product?thumbnail(product):wrappedIcon(g.peer!==null)}<small>${name}</small>
+      <strong>${product?escapeText(product.title):g.band+' 비밀 선물'}</strong>
+      ${product?bandLabel(g):''}</div>`;
+  };
   return `<div class="comparison">${cell(mine,myName())}${icon('swap')}${cell(theirs,person.name)}</div>`;
 }
 function meetingSummary(o) {
@@ -213,8 +211,9 @@ action.accept = async id => {
   save();
   panel.close();
   mode = mine.mode;
-  if (onMap()) history.replaceState(null,'','#exchange');
-  render();
+  mapView?.destroy();
+  mapView = null;
+  screenRoot.className = 'exchange';
   renderExchange(mine,theirs);
   flying = true;
   $('#app').inert = true;
@@ -242,6 +241,7 @@ function receipt(o,side=0,success=false) {
   const name=peerOf(o).name;
   const product=catalog.opened(o,side);
   const received=itemById(side?o.mine:o.theirs);
+  const physical = catalog.physical(received);
   const other=side?myName():name;
   const personalKey=id+'-'+side;
   const real=realDeal(o);
@@ -270,9 +270,9 @@ function receipt(o,side=0,success=false) {
   sheet(heading,`
     <div class="roles" role="group" aria-label="시연 계정">${[myName()+' (나)',name+' (상대)'].map((label,i)=>
       btn('role',avatar(i?peerOf(o).avatar:0)+label,id+'-'+i,'',`aria-pressed="${side===i}"`)).join('')}</div>
-    ${real?`<div class="summary-row">${wrappedIcon(!side)}
-       <div class="row-txt"><strong>${other}님의 ${received.band} 비밀 선물</strong>
-       <small>트리 앞에서 선물을 맞바꾼 뒤 직접 열어 보세요.</small></div></div>`:
+    ${real?`<div class="summary-row">${thumbnail(physical)}
+       <div class="row-txt"><strong>${escapeText(physical.title)}</strong>
+       <small>${other}님의 선물 · ${received.band}</small></div></div>`:
        `<div class="product unwrap-card ${product?'opened':''}">
         ${product?thumbnail(product,true):wrappedIcon(!side)}
         <strong>${product?escapeText(product.title):received.band+' 비밀 선물'}</strong>
@@ -327,26 +327,36 @@ action.problem = id => {
 action.report = id => {
   const o=offerById(id); o.reason=$('#reason').value; o.status='issue'; save(); receipt(o);
 };
-action.inbox = () => {
-  sheet('내 선물함',`
+action.inbox = () => go('inbox');
+function offerRow(o) {
+  const g = itemById(o.theirs);
+  const gift = catalog.physical(g);
+  const info = modes[g.mode]+' · '+stateText(o);
+  return gift ? row(gift,'offer',peerOf(o).name+' · '+info,o.id)
+    : secretRow(g,'offer',g.band+' · '+info,o.id);
+}
+function renderInbox() {
+  screenRoot.className = 'locker';
+  screenRoot.innerHTML = `<div class="sheet">
+    <h1>내 선물함</h1>
     ${btn('profile',avatar(0)+'<span class="row-txt"><strong>'+myName()+ageTag(publicSelf())+'</strong><small>'+(myTags.join(' · ')||'공개 관심사 없음')+'</small></span>프로필 수정'+icon('right'),'','row profile-link')}
     <h3>교환 내역</h3>
-    ${demo.offers.length?`<div class="rows">${demo.offers.map(o=>secretRow(itemById(o.theirs),'offer',itemById(o.theirs).band+' · '+modes[itemById(o.mine).mode]+' · '+stateText(o),o.id)).join('')}</div>`:
+    ${demo.offers.length?`<div class="rows">${demo.offers.map(offerRow).join('')}</div>`:
     '<p class="sub">아직 교환한 선물이 없어요. 제안과 약속을 여기서 확인할 수 있어요.</p>'}
-    <h3>준비한 선물</h3>${modeSwitch()}
-    <div class="rows">${mineList().map(g=>ownRow(g)).join('')}</div>
-    ${btn('register',icon('plus')+'새 선물 담기','','secondary')}
+    <div class="locker-top"><h3>준비한 선물</h3>${btn('register',icon('plus')+'선물 등록','','text-action')}</div>
+    ${modeSwitch()}
+    <div class="rows">${mineList().map(g=>ownRow(g,g.id===selected().mine)).join('') || '<p class="sub">준비한 선물이 없어요.</p>'}</div>
     ${demo.drafts.some(d=>d.mode===mode)?'<h3>임시 저장</h3><div class="rows">'+demo.drafts.filter(d=>d.mode===mode).map(d=>row(d,'register','준비 중 · 이어서 등록하기')).join('')+'</div>':''}
-    ${btn('reset','시연 기록 초기화','','text-action')}`,'locker');
-};
+    ${btn('reset','시연 기록 초기화','','text-action')}</div>`;
+}
 action.reset = () => sheet('처음부터 다시 해볼까요?',`
   <p class="sub">이 브라우저의 프로필, 교환 내역, 직접 담은 선물과 차단 목록이 지워져요.</p>
   ${btn('resetYes','초기화하기')}${btn('close','취소','','secondary')}`);
 action.resetYes = () => {
   demo.offers=[]; demo.custom=[]; demo.blocked=[]; demo.drafts=[]; delete demo.profile;
-  myTags.splice(0,myTags.length,'커피','독서','디저트');
+  myTags.length = 0;
   selection.real={}; selection.digital={};
   search=null;
   mode='real';
-  save(); go('exchange');
+  save(); go('map');
 };

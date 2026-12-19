@@ -72,9 +72,8 @@ window.createMapGestures = function createMapGestures(viewport, world) {
     // cluster of nearby gifts into a narrow phone or short landscape window.
     baseW = Math.max(w, Math.min(h * 1.6, w * 2.17));
     baseH = Math.max(h, Math.min(w / 1.6, h * 1.02));
-    // On a portrait phone, center between the two outermost markers for an
-    // equal touch margin on each side.
-    home.x = (baseW > w * 1.95 ? (485 + 1010) / 2 : 710) / 1440;
+    // Center the tree map on the demo user. Nearby search has wider pin spacing.
+    home.x = (world.querySelector('.pin') && baseW > w * 1.95 ? (485 + 1010) / 2 : 710) / 1440;
     view = null;
     center(focus, zoom);
   }

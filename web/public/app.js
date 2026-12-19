@@ -17,25 +17,36 @@ function readDemo() {
   catch { return {}; }
 }
 const demo = { offers:[], custom:[], drafts:[], sound:true, blocked:[], ...readDemo() };
-if(demo.profile) myTags.splice(0,myTags.length,...demo.profile.tags);
-const myName = () => escapeText(demo.profile?.name || '하늘');
+const newUserId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+const myName = () => escapeText(demo.profile?.name || '');
 function publicSelf() {
-  const profile = {avatar:0,name:myName(),tags:myTags};
-  if(demo.profile?.shareAge === true && ageBands.includes(demo.profile.age)) profile.ageBand = demo.profile.age;
-  return profile;
+  return {...SantaDomain.santaPublicProfile(demo.profile), avatar:0, name:myName()};
 }
 const ageTag = person => person?.ageBand ? `<span class="age-band">${person.ageBand}</span>` : '';
 const save = () => {
   try { localStorage.setItem(storageKey, JSON.stringify(demo)); }
   catch { /* Safari private windows may only retain the current page session. */ }
 };
+if (demo.profile) {
+  // Keep people who created a profile before IDs existed signed in on this browser.
+  const previous = demo.profile.id;
+  demo.profile = SantaDomain.santaProfile(demo.profile, typeof previous === 'string' && previous.trim() ? previous : newUserId());
+  if (demo.profile) {
+    myTags.push(...demo.profile.tags);
+    if (previous !== demo.profile.id) save();
+  }
+}
 let mode = 'real';
 let flying = false;
 let mapView;
 let search;
 let noticeTimer;
 const selection = { real:{}, digital:{} };
-const onMap = () => location.hash === '#map';
+const currentTree = () => {
+  const id = /^#tree-(\d+)$/.exec(location.hash)?.[1];
+  return places[id] ? Number(id) : null;
+};
+const onMap = () => !['#exchange','#inbox'].includes(location.hash) && currentTree() === null;
 const action = {};
 const allItems = () => catalog.list();
 const itemById = id => allItems().find(item => item.id === id);
@@ -59,12 +70,16 @@ const btn = (event, label, value='', cls='primary', extra='') =>
   `<button type="button" class="${cls}" data-do="${event}" data-value="${value}" ${extra}>${label}</button>`;
 const roundBtn = (event, name, label, val='', cls='') => btn(event, icon(name), val, 'round '+cls, `aria-label="${label}" title="${label}"`);
 const sparkles = () => `<span class="sparkles" aria-hidden="true">${icon('spark').repeat(5)}</span>`;
-const row = (g, event, sub, value=g.id, end=icon('right')) => btn(event,
-  `${thumbnail(g)}<span class="row-txt"><strong>${escapeText(g.title)}</strong><small>${sub}</small></span>${end}`, value, 'row');
+const row = (g, event, sub, value=g.id, end=icon('right'), extra='') => btn(event,
+  `${thumbnail(g)}<span class="row-txt"><strong>${escapeText(g.title)}</strong><small>${sub}</small></span>${end}`, value, 'row', extra);
 const wrappedIcon = (other=false) => `<span class="wrapped-icon" aria-hidden="true"><span class="box ${other?'green':'red'}"></span></span>`;
 const secretRow = (g,event,subtitle,value=g.id,end=icon('right')) => btn(event,
   `${wrappedIcon(g.peer!==null)}<span class="row-txt"><strong>${g.peer===null?'내':neighbors[g.peer].name+'님의'} 비밀 선물${ageTag(neighbors[g.peer])}</strong><small>${subtitle}</small></span>${end}`,value,'row');
-const ownRow = (g,active=false) => row(privateItem(g),'pick',modes[g.mode]+' · '+won(privateItem(g).amount),g.id,active?icon('check'):icon('right'));
+function ownRow(g,active=false) {
+  const own = privateItem(g);
+  const label = places[own.place]?.name || modes[g.mode];
+  return row(own,'pick',label+' · '+won(own.amount),g.id,active?icon('check'):icon('right'));
+}
 function notice(message) {
   clearTimeout(noticeTimer);
   const host = panel.open ? panel : glass;
@@ -113,7 +128,6 @@ action.mode = newMode => {
   if(search) endSearch();
   mode = newMode;
   render();
-  if(panel.open && panel.classList.contains("locker")) action.inbox();
 };
 function go(where) {
   panel.close();
@@ -122,19 +136,28 @@ function go(where) {
 }
 function render() {
   if (flying) return;
-  if(search && search.mine !== myItem()?.id) endSearch();
+  if (search && (!onMap() || search.mine !== myItem()?.id)) endSearch();
   mapView?.destroy();
   mapView = null;
+  $('#app').classList.toggle('onboarding', !demo.profile);
+  if (!demo.profile) {
+    document.title = 'SantaSwap · 산타 프로필 만들기';
+    return renderWelcome();
+  }
   updateTools();
-  const where = onMap() ? 'map' : 'exchange';
+  const tree = currentTree();
+  const where = location.hash === '#inbox' ? 'inbox' : location.hash === '#exchange' ? 'exchange' : 'map';
+  if (where !== 'inbox') mode = where === 'exchange' ? 'digital' : 'real';
   document.querySelectorAll('nav a').forEach(link => {
     if (link.hash === '#'+where) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
-  const title = onMap() ? '선물 지도' : '선물 교환';
+  const title = tree !== null ? places[tree].name : where === 'inbox' ? '내 선물함' : modes[mode];
   document.title = 'SantaSwap · '+title;
   screenRoot.className = where;
-  if (onMap()) renderMap();
+  if (where === 'inbox') renderInbox();
+  else if (tree !== null) renderTree(tree);
+  else if (onMap()) renderMap();
   else renderExchange(myItem(),otherItem());
 }
 // Stamps identify a sender. No item data is used to select the artwork.
@@ -175,7 +198,7 @@ function giftColumn(g, mine, partner) {
 function renderExchange(mine, theirs) {
   const sky = `<div class="sky" aria-hidden="true"><div class="snowfall">${Array.from({length:42},(_,i)=>
     `<i style="left:${i*47%101}%;width:${i%5+2}px;animation-duration:${12+i%9}s;animation-delay:-${(i*3.27)%20}s"></i>`).join('')}</div></div>`;
-  screenRoot.innerHTML = sky+`<div class="arena"><h1 class="sr">선물 교환</h1>${modeSwitch()}</div>`;
+  screenRoot.innerHTML = sky+`<div class="arena"><h1 class="sr">선물 교환</h1></div>`;
   const arena = $('.arena');
   if (!mine || !theirs) {
     arena.insertAdjacentHTML('beforeend', `<div class="empty-state">${avatar(0)}
@@ -247,99 +270,86 @@ action.pick = id => {
   mode = g.mode;
   selected().mine = id;
   delete selected().theirs;
-  panel.close();
-  render();
+  const place = privateItem(g).place;
+  go(g.mode === 'digital' ? 'exchange' : places[place] ? 'tree-'+place : 'map');
 };
 action.register = draftId => {
-  const draft=demo.drafts.find(d=>d.id===draftId);
-  sheet('내 선물 담기',`
+  const draft = demo.drafts.find(d=>d.id===draftId);
+  const physical = mode === 'real';
+  const place = draft?.place ?? currentTree();
+  sheet(physical ? '대면 선물 등록' : '비대면 선물 등록',`
     <form id="new-gift" class="form">
-      <p class="sub">${modes[mode]}용 선물을 준비해요.</p>
-      <fieldset class="art-select"><legend>선물 이미지</legend>
-        ${[0,1,2,3,4,5,6,7,8].map(i=>`<label><input class="sr" name="image" type="radio" value="${i}" ${i===0?'checked':''} aria-label="${['커피','머그컵','머플러','캔들','쿠키','카메라','라떼','케이크','티켓'][i]}">${thumbnail({image:i})}</label>`).join('')}
+      ${physical ? `<label>선물 교환 장소<select name="place" required>
+        <option value="">트리를 선택해 주세요</option>
+        ${places.map((tree,i)=>`<option value="${i}" ${place===i?'selected':''}>${tree.name}</option>`).join('')}
+      </select></label>` : ''}
+      <fieldset class="art-select"><legend>선물 종류</legend>
+        ${giftKinds.map((kind,i)=>`<label><input class="sr" name="image" type="radio" value="${i}" ${i===(draft?.image??0)?'checked':''} aria-label="${kind}">${thumbnail({image:i})}<span>${kind}</span></label>`).join('')}
       </fieldset>
       <label>상품명<input name="title" maxlength="20" required placeholder="선물 이름을 적어 주세요"></label>
-      <label>가격 (원)<input name="amount" type="number" min="1" max="9999999" required placeholder="예) 12000"></label>
-      <div class="preview"><small>상대에게 보이는 내 엽서</small>
+      <label>가격 (원)<input name="amount" type="number" inputmode="numeric" min="1" max="9999999" required placeholder="예) 12000"></label>
+      <div class="preview"><small>${physical?'트리에 표시할 선물':'상대에게 보이는 내 엽서'}</small>
         <div id="card-preview" class="postcard sender-note">${senderLine(publicSelf())}
-        <b><span id="preview-price">가격대</span> 비밀 선물</b>
+        <b id="preview-name"></b>
+        <b id="preview-price"></b>
         ${postcardTopics(myTags,[])}</div></div>
-      <label class="checkbox"><input name="ready" type="checkbox" required>${mode==='real'?'예시 영수증으로 구매 인증하기':'시연용 수령 링크 발급하기'}</label>
-      <button type="submit" class="primary">담고 선택하기</button>
+      <p class="hint">${icon('lock')}${physical?'상품명과 종류는 공개하고, 금액은 가격대만 표시해요.':'수락한 뒤 포장을 열면 상품명이 보여요.'}</p>
+      <label class="checkbox"><input name="ready" type="checkbox" required>${physical?'예시 영수증으로 구매 인증하기':'시연용 수령 링크 발급하기'}</label>
+      <button type="submit" class="primary">선물 등록하기</button>
       <button type="submit" value="draft" class="text-action" formnovalidate>임시 저장</button>
     </form>`);
-  $('[name=amount]').oninput = e => {
-    const n=Number(e.target.value);
-    $('#preview-price').textContent = n>0?priceBand(n):'가격대';
-  };
-  if (draft) {
-    const fields=$('#new-gift').elements;
-    fields.title.value=draft.title;
-    fields.amount.value=draft.amount||'';
-    fields.image.value=String(draft.image);
-    fields.amount.dispatchEvent(new Event('input'));
+  const form = $('#new-gift');
+  const fields = form.elements;
+  fields.title.value = draft?.title || '';
+  fields.amount.value = draft?.amount || '';
+  function preview() {
+    const amount = Number(fields.amount.value);
+    const band = amount > 0 && priceBand(amount) || '가격대';
+    $('#preview-name').textContent = physical ? fields.title.value.trim() || '선물 이름' : '';
+    $('#preview-price').textContent = physical ? giftKinds[fields.image.value]+' · '+band : band+' 비밀 선물';
   }
-  $('#new-gift').onsubmit = e => {
+  form.oninput = preview;
+  preview();
+  form.onsubmit = e => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    if(!f.get('title').trim()) { notice('상품명을 적어 주세요.'); return; }
-    const id=draft?.id || 'gift-'+Date.now();
-    const data={id,peer:null,mode,image:Number(f.get('image')),title:f.get('title').trim(),amount:Number(f.get('amount'))};
-    demo.drafts=demo.drafts.filter(d=>d.id!==id);
-    if (e.submitter?.value==='draft') {
-      demo.drafts.push(data);
+    const f = new FormData(form);
+    const id = draft?.id || 'gift-'+Date.now();
+    const data = {mode,image:Number(f.get('image')),title:f.get('title').trim(),amount:Number(f.get('amount')),
+      ...(f.get('place') ? {place:Number(f.get('place'))} : {})};
+    if (!data.title) return notice('상품명을 적어 주세요.');
+    const temp = e.submitter?.value === 'draft';
+    const gift = SantaDomain.santaGift(data);
+    if (!temp && !gift) return notice('선물 종류와 가격, 장소를 다시 확인해 주세요.');
+    demo.drafts = demo.drafts.filter(d=>d.id!==id);
+    if (temp) {
+      demo.drafts.push({id,peer:null,...data});
       save();
       action.inbox();
       return;
     }
-    demo.custom.push(data);
+    demo.custom.push({id,peer:null,...gift});
     save();
     action.pick(id);
-    notice('새 선물을 담았어요.');
+    notice(physical ? '트리에 내 선물을 등록했어요.' : '선물을 등록했어요.');
   };
 };
-action.profile = () => {
-  const choices = [...new Set(neighbors.flatMap(p=>p.tags))];
-  const select = (key,values) => `<select name="${key}"><option value="">선택 안 함</option>${values.map(value=>`<option ${demo.profile?.[key]===value?'selected':''}>${value}</option>`).join('')}</select>`;
-  sheet('내 프로필',`<form class="form" id="profile-form">
-    <label>닉네임<input name="nickname" required maxlength="8" value="${myName()}"></label>
-    <div class="filters">
-      <label>연령대${select('age',ageBands)}</label>
-      <label>성별 <small>${icon('lock')}나만 보기</small>${select('gender',['여성','남성','기타'])}</label>
-    </div>
-    <label class="age-privacy">
-      <span>연령대 공개<small id="age-hint" aria-live="polite"></small></span>
-      <input type="checkbox" name="shareAge" role="switch" aria-label="연령대 공개" aria-describedby="age-hint" ${publicSelf().ageBand?'checked':''}>
-    </label>
-    <fieldset class="categories"><legend>공개 관심사</legend>
-      ${choices.map(t=>`<label><input class="sr" name="topics" type="checkbox" value="${t}" ${myTags.includes(t)?'checked':''}><span>${t}</span></label>`).join('')}
-    </fieldset>
-    <button class="primary" type="submit">프로필 저장하기</button>
-  </form>`);
-  const form=$('#profile-form');
-  const {age,shareAge}=form.elements;
-  function updatePrivacy() {
-    age.required=shareAge.checked;
-    $('#age-hint').textContent=!shareAge.checked?'내 프로필에서만 볼 수 있어요.':
-      age.value?`다른 산타에게 ‘${age.value}’로 표시돼요.`:'공개할 연령대를 선택해 주세요.';
-  }
-  age.onchange=()=>{ if(!age.value) shareAge.checked=false; updatePrivacy(); };
-  shareAge.onchange=updatePrivacy;
-  updatePrivacy();
-  form.onsubmit=e=>{
-    e.preventDefault();
-    const f=new FormData(e.currentTarget);
-    const name=f.get('nickname').trim();
-    if(!name) return notice('닉네임을 입력해 주세요.');
-    const ageBand=ageBands.includes(f.get('age'))?f.get('age'):'';
-    demo.profile={name,age:ageBand,shareAge:!!ageBand && f.has('shareAge'),gender:f.get('gender'),tags:f.getAll('topics')};
-    myTags.splice(0,myTags.length,...demo.profile.tags);
-    for(const choice of Object.values(selection)) delete choice.theirs;
-    save();
-    render();
-    action.inbox();
-  };
-};
+function submitProfile(form) {
+  const f = new FormData(form);
+  const creating = !demo.profile;
+  const profile = SantaDomain.santaProfile({
+    name:f.get('nickname'), age:f.get('age'), shareAge:f.has('shareAge'),
+    gender:f.get('gender'), tags:f.getAll('topics')
+  }, demo.profile?.id || newUserId());
+  if (!profile) return notice('닉네임을 1~8자로 입력해 주세요.');
+  demo.profile = profile;
+  myTags.splice(0,myTags.length,...profile.tags);
+  for (const choice of Object.values(selection)) delete choice.theirs;
+  save();
+  panel.close();
+  if (creating) history.replaceState(null,'','#map');
+  render();
+  if (!creating) notice('프로필을 저장했어요.');
+}
 action.details = id => detailSheet(itemById(id),false);
 function detailSheet(g, nearby) {
   const person = neighbors[g.peer];
@@ -388,5 +398,9 @@ document.addEventListener('keydown', e => {
     if(e.key==='ArrowRight') action.browse(1);
   }
 });
-window.addEventListener('hashchange', () => { if(!flying) {panel.close(); render();} });
+window.addEventListener('hashchange', () => {
+  if (flying) return;
+  panel.close();
+  render();
+});
 window.addEventListener('DOMContentLoaded', render);

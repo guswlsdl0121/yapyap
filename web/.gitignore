@@ -42,3 +42,6 @@ next-env.d.ts
 
 # harness
 !.env.example
+
+# TypeScript bundle for the SantaSwap static page
+/public/santa-domain.js

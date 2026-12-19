@@ -12,11 +12,17 @@
   <link rel="stylesheet" href="panels.css">
   <link rel="stylesheet" href="schedule.css">
   <link rel="stylesheet" href="postcard.css">
+  <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="locations.css">
+  <link rel="stylesheet" href="tree.css">
+  <script src="santa-domain.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="effects.js" defer></script>
   <script src="map-gestures.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="welcome.js" defer></script>
   <script src="exchange.js" defer></script>
+  <script src="tree.js" defer></script>
   <script src="nearby.js" defer></script>
 </head>
 <body>
@@ -56,9 +62,9 @@
           <rect x="48" y="1.8" width="25" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="49.6" y="3.4" width="21.8" height="8.8" rx="2.1"/><path d="M74.7 5.3v5a3 3 0 0 0 0-5" opacity=".55"/>
         </svg>
       </div>
-      <div id="app">
+      <div id="app" class="onboarding">
         <header>
-          <a class="brand" href="#exchange" aria-label="산타스왑 홈">Santa<span>Swap</span></a>
+          <a class="brand" href="#map" aria-label="산타스왑 홈">Santa<span>Swap</span></a>
           <div class="tools">
             <button type="button" class="sound" id="sound" data-do="sound" aria-label="소리 끄기"></button>
             <button type="button" class="me" data-do="profile" aria-label="내 프로필 수정"><i class="avatar"></i></button>
@@ -66,9 +72,9 @@
         </header>
         <main id="screen"></main>
         <nav aria-label="주요 메뉴">
-          <a href="#exchange"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>선물 교환</a>
-          <a href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>선물 지도</a>
-          <button type="button" class="inbox" data-do="inbox"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>내 선물함<i hidden></i></button>
+          <a href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>대면 교환</a>
+          <a href="#exchange"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>비대면 교환</a>
+          <a href="#inbox" class="inbox"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>내 선물함<i hidden></i></a>
         </nav>
         <div class="sr" role="status" id="status"></div>
       </div>

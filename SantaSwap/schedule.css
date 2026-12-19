@@ -1,0 +1,29 @@
+.schedule{display:grid;gap:11px}
+.schedule-title,.exact-time{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.schedule-title b{font-size:16px;font-weight:760}
+.schedule-title small{font-weight:540}
+.schedule-range{
+  display:grid;grid-template-columns:.9fr 1fr 1fr;gap:10px;
+  border-radius:17px;background:var(--paper);padding:12px
+}
+.schedule-range label{min-width:0}
+.schedule-range select{padding:0 8px;font-variant-numeric:tabular-nums}
+.schedule .hint{font-size:14px}
+#directions{display:grid;gap:10px;margin-top:-5px}
+#directions .hint{color:#935022}
+.exact-time select{width:72%;margin:0;border-color:#9fb3cc}
+.exact-time select:invalid{color:#586d88}
+[data-do=accept]:disabled,#proposal button[type=submit]:disabled{
+  background:#e9eff6;color:#667991;opacity:1
+}
+@media(max-width:420px){
+  .schedule-range{gap:7px;padding:10px}
+  .schedule-range select{padding:0 4px;height:42px}
+  .schedule-title small{font-size:12px}
+  .schedule .hint{font-size:13px}
+  .exact-time select{padding:0 6px}
+}
+@media(max-width:355px){
+  .schedule-range{gap:5px;padding:8px 5px}
+  .schedule-range select{padding:0 2px}
+}

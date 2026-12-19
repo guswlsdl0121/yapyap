@@ -1,0 +1,94 @@
+@font-face{font-family:GreatVibes;src:url(assets/fonts/great-vibes.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Gaegu;src:url(assets/fonts/gaegu.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--airmail:repeating-linear-gradient(124deg,#cf3441 0 8px,#fffbed 8px 14px,#17836c 14px 22px,#fffbed 22px 28px)}
+.postcard{background:var(--airmail);padding:4px;isolation:isolate;position:relative;color:#293853;border-radius:9px;display:block;box-shadow:0 2px 3px #6843300c,0 6px 16px #1549821f}
+.postcard:before{content:"";position:absolute;inset:4px;border-radius:5px;background:#fffaf1;z-index:-1}
+.postcard em{font:400 1em/1 GreatVibes,cursive;color:#c6323c}
+.small-card{padding:14px 13px 12px;--stamp:39px;text-align:left}
+.from{display:flex;align-items:center;gap:6px;max-width:calc(100% - 42px);height:28px}
+.from em{font-size:21px;letter-spacing:0;transform:rotate(-6deg);-webkit-text-stroke:.25px}
+.from b{color:#203f43;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 22px/1.1 Gaegu,Pretendard,sans-serif}
+.postcard .age-band{color:#39685e;background:#e2efe6;box-shadow:inset 0 0 0 1px #35736721}
+.from .age-band{margin:0}
+.small-card .from:has(.age-band){gap:4px;max-width:calc(100% - 38px)}
+.small-card .from:has(.age-band) em{font-size:18px}
+.small-card .from:has(.age-band) b{font-size:19px}
+.small-card .age-band{font-size:10.5px;padding:1px 4px}
+.small-card .secret{display:block;font-size:15.5px;font-weight:785;letter-spacing:-.037em;line-height:1.3;margin:13px 0 5px}
+.subjects{display:flex;gap:5px;white-space:nowrap;color:#667584;font-size:12px;font-weight:600}
+.subjects .match{color:#c43338;font-weight:750}
+.small-card .subjects span{overflow:hidden;text-overflow:ellipsis}
+.sender-note{padding:13px 87px 15px 18px;--stamp:45px;box-shadow:none}
+.sender-note .from{max-width:100%}
+.sender-note .subjects{flex-wrap:wrap;margin-top:5px;font-size:13px;gap:4px 7px}
+.sender-note .seal{top:13px;right:16px}
+.post-link{display:flex;align-items:center;justify-content:flex-end;font-size:12px;line-height:1.2;font-weight:680;color:#546167;margin-top:9px;padding:7px 0 0;gap:4px;border-top:1px dashed #dacfbf}
+.post-link .icon{width:12px;height:12px;stroke-width:2.4}
+.postcard .seal{position:absolute;right:12px;top:12px;transform:rotate(6deg)}
+.seal{
+  position:relative;display:inline-block;flex:none;width:var(--stamp,43px);aspect-ratio:.83;
+  filter:drop-shadow(0 1px 1px #432c264d);--stamp-color:#197968;
+}
+.seal-0,.seal-3{--stamp-color:#d23a45}
+.seal-2,.seal-5{--stamp-color:#38618e}
+.seal-face{
+  position:absolute;inset:0;display:grid;place-items:center;background:#fffef8;
+  mask:radial-gradient(2px at top,#0000 92%,black 100%) top/6px 55% repeat-x,
+       radial-gradient(2px at bottom,#0000 92%,black 100%) bottom/6px 55% repeat-x;
+}
+.seal-face:before{content:'';position:absolute;inset:4px;background:radial-gradient(ellipse at bottom,#fffa 0%,transparent 60%),var(--stamp-color);z-index:-1}
+.seal-face .avatar{position:absolute;width:72%;top:13%;border-radius:0;filter:drop-shadow(0 1px 1px #6b34253b)}
+.seal-face>span{position:absolute;bottom:11%;color:white;letter-spacing:.065em;font:850 calc(var(--stamp,43px)*.108)/1 Nunito,sans-serif;background:var(--stamp-color);width:calc(100% - 8px);padding:3% 0;text-align:center}
+.seal:after{content:"";position:absolute;width:140%;height:65%;background:url(assets/postmark.svg) center/contain no-repeat;transform:rotate(-15deg);top:44%;right:48%;opacity:.55}
+.row .seal:after{display:none}
+.small-card .seal:after{width:96%;right:43%;top:36%;opacity:.45}
+.small-card:has(.age-band) .from{isolation:isolate;z-index:1}
+.small-card .age-band{background:#e2efe6}
+#panel.mail{background:transparent;box-shadow:none;width:380px;border-radius:0;scrollbar-width:none}
+#panel.mail .sheet{padding:0 4px 6px;gap:13px}
+.mail .sheet-title{justify-content:flex-end}
+.mail #panel-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.mail .sheet-title .round{color:#fff;background:#233b58a6}
+.mail .letter{--stamp:66px;min-height:376px;padding:28px 22px 112px;box-shadow:0 12px 25px #0c253b30;border-radius:11px}
+@media(prefers-reduced-motion:no-preference){
+  .mail[open] .letter{transform-origin:50% 82%;animation:unfold .44s cubic-bezier(.21,.81,.25,1.1)}
+  @keyframes unfold{from{transform:perspective(730px) rotateX(22deg) rotate(-4deg) translateY(30px)}to{transform:none}}
+}
+.letter:before{background:linear-gradient(#fffdf6b0,#fffdf650 54%,transparent 74%),url(assets/postcard.webp) bottom/100% auto no-repeat,#fff1d7;inset:6px}
+.letter .seal{top:20px;right:21px;transform:rotate(7deg)}
+.letter .seal:after{width:145%;top:54%;opacity:.74}
+.letter .salutation{font:400 33px/1 GreatVibes,cursive;color:#be2834;-webkit-text-stroke:.4px;transform:rotate(-5deg);transform-origin:left center;margin-top:10px;letter-spacing:0}
+.letter-lines{font:700 21px/1.58 Gaegu,Pretendard,sans-serif;letter-spacing:-.05em;margin-top:27px;color:#243f4d;word-break:keep-all}
+.letter-lines p{background:repeating-linear-gradient(transparent 0 calc(1.58em - 1px),#8f78502b calc(1.58em - 1px) 1.58em)}
+.letter-lines .to{padding-right:70px}
+.letter-lines b{color:#bd313b}
+.letter-lines .signature{text-align:right;padding-right:6px;margin-top:3px;font-size:25px;background:none}
+.letter-lines em{font-size:.92em;letter-spacing:0;margin-right:4px;-webkit-text-stroke:.25px}
+.mail .postcard-footer{display:flex;justify-content:center;align-items:center;gap:7px;font-weight:720;font-size:15px;color:white;margin-top:7px}
+.postcard-footer .icon{width:16px}
+.mail .text-action{color:#fff;font-weight:650}
+.mail .primary{border-radius:19px;min-height:54px}
+.mail .text-links{margin:0}
+.mail::backdrop{background:#102640b8}
+body:has(#panel.mail[open]) .glass:before{background:#102640b8}
+@media(min-width:541px){.mail::backdrop{background:transparent}}
+@media(max-width:365px){
+  .small-card{padding:12px 10px 10px;--stamp:34px}
+  .small-card .secret{font-size:14px}
+  .subjects{font-size:11px;gap:3px}
+  .from{gap:3px}
+  .from b{font-size:19px}
+  .from em{font-size:18px}
+  .small-card .from:has(.age-band) em{font-size:15px}
+  .small-card .from:has(.age-band) b{font-size:17px}
+  .small-card .from:has(.age-band){gap:2px;max-width:calc(100% - 30px)}
+  .letter .salutation{font-size:28px}
+  .letter-lines{font-size:19px}
+  .mail .letter{--stamp:57px;min-height:330px;padding:24px 18px 94px}
+}
+@media(max-width:540px) and (max-height:725px){
+  .small-card{padding-top:10px;padding-bottom:8px;--stamp:32px}
+  .small-card .seal{top:9px}
+  .small-card .secret{margin-top:6px}
+  .post-link{padding-top:5px;margin-top:6px}
+}

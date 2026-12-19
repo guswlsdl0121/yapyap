@@ -1,0 +1,201 @@
+'use strict';
+
+// Display slots are independent of the simulated proximity checks. Never plot a person's location.
+const slots = [[485,362],[856,325],[510,665],[1010,475],[813,647],[667,215]];
+function nearbyGroups() {
+  const mine = myItem();
+  const common = [], others = [];
+  let outside;
+  // The map and exchange screen share the same eligible, ordered price band.
+  for (const g of mine?.band ? matchingPeers(mine) : []) {
+    if (search?.passed.includes(g.peer)) continue;
+    if (search && search.meters[g.peer] > 50) {
+      outside ??= g;
+      continue;
+    }
+    if (interests(neighbors[g.peer]).length) common.push(g);
+    else others.push(g);
+  }
+  const showingOthers = others.length > 0 && (!common.length || !!search?.showOthers);
+  const shown = showingOthers ? others : common;
+  return {
+    shown, showingOthers, canSwitch: common.length > 0 && others.length > 0,
+    // If the last shared-interest match left, allow their return even after
+    // the map automatically starts showing the second group.
+    candidate: outside || shown[0]
+  };
+}
+function renderMap() {
+  const mine = myItem();
+  const {shown:found, showingOthers} = nearbyGroups();
+  const band = mine?.band || '';
+  const control = search ?
+    `<div class="map-status"><div class="pulse"></div><div><b>${band} 산타를 찾고 있어요</b>
+      <small>${!found.length?'근처 산타':showingOthers?'다른 산타':'관심사가 겹치는 산타'} ${found.length}명 · 시연 반경 50m</small></div></div>` : modeSwitch();
+  screenRoot.innerHTML = `
+    <h1 class="sr">선물 지도</h1>
+    <div id="viewport"><div id="world">
+      <img src="assets/yeonnam-map.svg" alt="연남동 트리 명소 예시 지도" draggable="false">
+      <span class="me-dot" role="img" aria-label="내 위치 예시"></span>
+      ${found.map(g=>{
+        const [x,y]=slots[g.peer];
+        const label=search ? neighbors[g.peer].name+'님의 비밀 선물' : '근처 비밀 선물 미리보기 '+(g.peer+1);
+        return `<button type="button" class="pin" style="left:${x/14.4}%;top:${y/9}%" data-do="marker" data-value="${g.id}" aria-label="${escapeText(label)}">
+          <span class="pin-inner"><span class="box green" aria-hidden="true"></span></span></button>`;
+      }).join('')}
+    </div></div>
+    <div class="map-top">${control}</div>
+    <div class="map-location">${icon('pin')}연남동 <span>시연 지도</span></div>
+    <div class="zoom">
+      <div>${roundBtn('zoom','plus','지도 확대','1.3','zoom-in')}${roundBtn('zoom','minus','지도 축소',String(1/1.3),'zoom-out')}</div>
+      ${roundBtn('locate','locate','내 위치로 돌아가기')}
+    </div>
+    <div class="map-dock">
+      ${mine ?
+        `<div class="dock-row">
+          ${btn(search?'found':'choose',search?icon('list')+'근처 산타 '+found.length+'명':
+            wrappedIcon()+'<span class="row-txt"><small>'+band+'</small><strong>내 비밀 선물</strong></span>'+icon('down'),'','dock-select')}
+          ${search?btn('stop','탐색 종료','','secondary'):btn('start','근처 산타 찾기')}
+        </div>` : btn('register',icon('plus')+'내 선물 담기')}
+      <p>${search?'선물 아이콘은 상대의 실제 위치와 관계없이 표시돼요.':found.length?'선물 위치는 미리보기예요. 탐색을 켜고 산타를 만나 보세요.':'같은 가격대의 산타가 없어요. 내 선물을 바꿔 보세요.'}</p>
+    </div>`;
+  const viewport = $('#viewport');
+  viewport.addEventListener('mapzoom', ({detail})=>{
+    $('.zoom-in').disabled=detail.max;
+    $('.zoom-out').disabled=detail.min;
+  });
+  mapView=window.createMapGestures(viewport,$('#world'));
+  if (search && found.length) {
+    const next = found.find(g => !search.notified.has(g.peer));
+    if (next) {
+      // One grouped alert per batch of newly discovered people.
+      found.forEach(g=>search.notified.add(g.peer));
+      $('.map-top').insertAdjacentHTML('beforeend',btn('marker',avatar(neighbors[next.peer].avatar)+
+        '<span>근처에 '+band+' 선물을 준비한 산타가 있어요!</span>'+icon('right'),next.id,'discovery'));
+    }
+  }
+}
+action.zoom = factor => mapView.zoomBy(Number(factor));
+action.locate = () => mapView.recenter();
+action.marker = id => {
+  const gift = nearbyGroups().shown.find(g=>g.id===id);
+  if (!gift) return;
+  if (!search) return action.start(id);
+  $('.discovery')?.remove();
+  detailSheet(gift,true);
+};
+action.found = () => {
+  const {shown, showingOthers, canSwitch, candidate} = nearbyGroups();
+  const description = !shown.length ? '근처에 같은 가격대의 산타가 없어요.' :
+    showingOthers ? '같은 가격대에서 관심사가 다른 산타를 모았어요.' : '같은 가격대에서 공통 관심사가 많은 순서로 보여드려요.';
+  sheet('근처 산타 찾기',`<p class="sub">${description}</p>
+    <div class="rows">${shown.map(g=>{
+      const common=interests(neighbors[g.peer]);
+      return secretRow(g,'marker',g.band+(common.length?' · 공통 관심사 '+common.length+'개':''));
+    }).join('')}</div>
+    ${canSwitch?btn('nearGroup',showingOthers?'공통 관심사 산타 보기':'다른 산타 보기',showingOthers?'common':'others'):''}
+    ${candidate?btn('move',search.meters[candidate.peer]>50?'시연 · 한 명이 반경 안으로 이동':'시연 · 한 명이 반경 밖으로 이동',candidate.id,'secondary'):''}
+    ${btn('stop','탐색 종료','','text-action')}`);
+};
+action.nearGroup = group => {
+  if (!search || !nearbyGroups().canSwitch) return;
+  search.showOthers = group === 'others';
+  render();
+  action.found();
+};
+action.start = id => {
+  const mine = myItem();
+  if(!mine) return action.register();
+  sheet('근처 산타 찾기',`
+    <p class="sub">반경 50m 안에서 ${mine.band} 선물을 준비한 산타를 찾아요.</p>
+    ${secretRow(mine,'choose',modes[mode]+' · '+mine.band,mine.id,icon('refresh'))}
+    <form class="form" id="start-search">
+      ${mode==='real'?'<label class="checkbox"><input type="checkbox" id="carrying" checked>지금 실물 선물을 가지고 있어요</label><p class="sub">둘 중 한 명이라도 실물이 없으면 같은 가격대의 디지털 선물로 다시 제안할 수 있어요.</p>':''}
+      <label class="checkbox"><input type="checkbox" required>탐색 중 예시 위치 사용과 내 카드 공개에 동의해요.</label>
+      <p class="hint">${icon('lock')}실제 위치를 수집하거나 외부에 공개하지 않는 시연이에요.</p>
+      <button type="submit" class="primary">${icon('locate')}탐색 시작</button>
+    </form>`);
+  $('#start-search').onsubmit = e => {
+    e.preventDefault();
+    search={mine:mine.id,carrying:!!$('#carrying')?.checked,passed:[],notified:new Set(),meters:[40,23,16,35,44,29]};
+    panel.close();
+    window.SantaFX.chime(demo.sound);
+    render();
+    if(id) action.marker(id);
+  };
+};
+function endSearch() {
+  search=null;
+  demo.offers=demo.offers.filter(o=>!o.near || !pending(o));
+  save();
+}
+action.stop = () => {
+  endSearch(); panel.close(); render(); notice('근처 탐색을 종료했어요.');
+};
+action.move = id => {
+  const {candidate} = nearbyGroups();
+  if (!search || !candidate || candidate.id !== id) return;
+  const peer = candidate.peer;
+  const leaving = search.meters[peer]<=50;
+  search.meters[peer] = leaving?60:40;
+  if(leaving) {
+    demo.offers=demo.offers.filter(o=>!o.near || !pending(o) || itemById(o.theirs).peer!==peer);
+    save();
+  }
+  panel.close(); render();
+  notice(leaving?'한 산타가 탐색 범위를 벗어났어요.':'한 산타가 다시 가까워졌어요.');
+};
+action.pass = id => {
+  search.passed.push(itemById(id).peer);
+  panel.close(); render();
+};
+action.block = id => {
+  sheet('이 산타를 차단할까요?',`<p class="sub">이 산타가 탐색에서 사라지고, 확정 전인 제안은 종료돼요.</p>
+    ${btn('blockYes','차단하기',id)}${btn('marker','돌아가기',id,'secondary')}`);
+};
+action.blockYes = id => {
+  const peer = itemById(id).peer;
+  demo.blocked.push(peer);
+  demo.offers=demo.offers.filter(o=>!pending(o)||itemById(o.theirs).peer!==peer);
+  save(); panel.close(); render(); notice('이 산타를 차단했어요.');
+};
+function staleSelection() {
+  panel.close();
+  render();
+  notice('선물이 바뀌었어요. 같은 가격대의 산타를 다시 선택해 주세요.');
+}
+action.nearOffer = id => {
+  const mine = myItem();
+  const gift = nearbyGroups().shown.find(g=>g.id===id);
+  if (!search || !mine || search.mine!==mine.id || !gift) return staleSelection();
+  delete search.fallback;
+  if(gift.mode==='digital' || (search.carrying && neighbors[gift.peer].carrying))
+    return proposalForm(mine,gift,true);
+  const inBand = g=>g.band===mine.band;
+  const theirs=peerList('digital').find(g=>g.peer===gift.peer && inBand(g));
+  const choices=mineList('digital').filter(inBand);
+  if (!theirs || !choices.length) {
+    return sheet('디지털 선물이 필요해요',`<p class="sub">${!theirs?'상대가 아직 디지털 선물을 준비하지 않았어요.':'같은 가격대의 디지털 선물을 준비한 후 다시 탐색해 주세요.'} 원래 실물은 그대로 남아요.</p>
+      ${!choices.length?btn('digitalRegister','디지털 선물 등록하기'):''}${btn('close','지도로 돌아가기','','secondary')}`);
+  }
+  search.fallback = {original:gift.id, digital:theirs.id};
+  sheet('디지털 선물로 바꿀까요?',`
+    <p class="sub">${search.carrying?neighbors[gift.peer].name+'님이':'내가'} 지금 실물을 가지고 있지 않아요. 대신 보낼 디지털 선물을 골라 주세요.</p>
+    <div class="rows">${choices.map(g=>row(privateItem(g),'switchPair',g.band+' · 디지털 교환',g.id)).join('')}</div>
+    ${btn('close','돌아가기','','secondary')}`);
+};
+action.switchPair = id => {
+  const fallback = search?.fallback;
+  if (!fallback || myItem()?.id !== search.mine) return staleSelection();
+  const original = nearbyGroups().shown.find(g=>g.id===fallback.original);
+  if (!original || original.mode!=='real') return staleSelection();
+  const mine = mineList('digital').find(g=>g.id===id && g.band===original.band);
+  const theirs = peerList('digital').find(g=>g.id===fallback.digital && g.peer===original.peer && g.band===original.band);
+  if (!mine || !theirs) return staleSelection();
+  delete search.fallback;
+  proposalForm(mine,theirs,true,null,true);
+};
+action.digitalRegister = () => { endSearch(); mode='digital'; render(); action.register(); };
+
+// A fresh page has no active location session. Only confirmed nearby trades persist.
+if (demo.offers.some(o=>o.near && pending(o))) endSearch();

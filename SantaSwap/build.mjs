@@ -1,0 +1,22 @@
+// Run with Node.js to produce the self-contained, offline demo.
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const read = name => readFileSync(new URL(name, import.meta.url));
+const text = name => read(name).toString('utf8');
+const mime = { webp:'image/webp', svg:'image/svg+xml', woff2:'font/woff2' };
+const licenses = ['nunito','pretendard','great-vibes','gaegu'].map(font=>text('assets/fonts/'+font+'-license.txt'));
+const scripts = [];
+
+let html = text('index.html')
+  .replace(/ *<link rel="preload".*?>\n/g,'')
+  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>\n'+text(file)+'</style>')
+  .replace(/ *<script src="([^"]+)" defer><\/script>\n/g,(_,file)=>{
+    scripts.push(text(file));
+    return '';
+  });
+html = html.replace('</head>',()=>'<script type="module">\n'+scripts.join('\n;\n')+'\n</script>\n</head>')
+  .replace(/assets\/[\w./-]+\.(webp|svg|woff2)/g,(file,ext)=>
+    'data:'+mime[ext]+';base64,'+read(file).toString('base64'))
+  .replace('</head>',()=>'<!--\n'+licenses.join('\n').replaceAll('--','—')+'\n-->\n</head>');
+
+writeFileSync(new URL('SantaSwap.html',import.meta.url), html);

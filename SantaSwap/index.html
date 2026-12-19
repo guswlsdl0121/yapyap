@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f9fcff">
+  <title>SantaSwap · 선물 교환</title>
+  <link rel="icon" type="image/svg+xml" href="assets/hat.svg">
+  <link rel="preload" href="assets/gifts.webp" as="image">
+  <link rel="preload" href="assets/portrait.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="panels.css">
+  <link rel="stylesheet" href="schedule.css">
+  <link rel="stylesheet" href="postcard.css">
+  <script src="catalog.js" defer></script>
+  <script src="effects.js" defer></script>
+  <script src="map-gestures.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="exchange.js" defer></script>
+  <script src="nearby.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="5" rx="1.5"/><path d="M4 13v7a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20v-7M12 8v13M12 8C11 1 5.2.8 5.2 4.7 5.2 8.5 9 8 12 8Zm0 0c1-7 6.8-7.2 6.8-3.3 0 3.8-3.8 3.3-6.8 3.3Z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 7.5h17l-4.5-4.4M21 16.5H4l4.5 4.4"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 6.5-2.6 7 2.7L22 2.5V19l-6.5 2.6-7-2.7L2 21.5ZM8.5 2.5V19m7-14v16.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.7 6.5h12.6c1 0 1.8.8 1.9 1.8l1 11.1c.1 1.1-.8 2.1-1.9 2.1H4.7c-1.1 0-2-1-1.9-2.1l1-11.1c.1-1 .9-1.8 1.9-1.8Z"/><path d="M8.5 9.5V6a3.5 3.5 0 0 1 7 0v3.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h3.5L12 4.5v15L6.5 15H3Z" fill="currentColor" stroke-width="1.4"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h3.5L12 4.5v15L6.5 15H3Z" fill="currentColor" stroke-width="1.4"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5.2" y="2" width="13.6" height="20" rx="2.8"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5 5 11-11" stroke-width="3.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15.7-4L21 9m0-6v6h-6m6 5a9 9 0 0 1-15.7 4L3 15m0 6v-6h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11 2Q12-2 13 2C14.5 8.8 15.2 9.5 22 11Q26 12 22 13C15.2 14.5 14.5 15.2 13 22Q12 26 11 22C9.5 15.2 8.8 14.5 2 13Q-2 12 2 11C8.8 9.5 9.5 8.8 11 2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2 6 9h3l-5 5h3l-5 5h20l-5-5h3l-5-5h3ZM12 19v3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 5v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  </svg>
+
+  <div class="device">
+    <span class="hardware" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <div class="glass">
+      <div class="status-bar" aria-hidden="true">
+        <b>5:50</b><i class="island"></i>
+        <svg viewBox="0 0 77 16" fill="currentColor" width="77" height="16">
+          <rect x="0" y="9" width="3.5" height="5" rx=".8"/><rect x="5" y="7" width="3.5" height="7" rx=".8"/><rect x="10" y="4" width="3.5" height="10" rx=".8"/><rect x="15" y="1" width="3.5" height="13" rx=".8"/>
+          <path d="M25 5q8-7 16 0m-13 3q5-4.6 10 0m-7 3q2-1.8 4 0" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m30 11 3 3 3-3"/>
+          <rect x="48" y="1.8" width="25" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="49.6" y="3.4" width="21.8" height="8.8" rx="2.1"/><path d="M74.7 5.3v5a3 3 0 0 0 0-5" opacity=".55"/>
+        </svg>
+      </div>
+      <div id="app">
+        <header>
+          <a class="brand" href="#exchange" aria-label="산타스왑 홈">Santa<span>Swap</span></a>
+          <div class="tools">
+            <button type="button" class="sound" id="sound" data-do="sound" aria-label="소리 끄기"></button>
+            <button type="button" class="me" data-do="profile" aria-label="내 프로필 수정"><i class="avatar"></i></button>
+          </div>
+        </header>
+        <main id="screen"></main>
+        <nav aria-label="주요 메뉴">
+          <a href="#exchange"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>선물 교환</a>
+          <a href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>선물 지도</a>
+          <button type="button" class="inbox" data-do="inbox"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>내 선물함<i hidden></i></button>
+        </nav>
+        <div class="sr" role="status" id="status"></div>
+      </div>
+      <div id="notice" role="status"></div>
+    </div>
+  </div>
+  <dialog id="panel" aria-labelledby="panel-title"></dialog>
+</body>
+</html>

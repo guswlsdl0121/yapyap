@@ -9,6 +9,8 @@ import type fallback from "@/src/gps/spots.json";
 
 type Data = { browserKey?: string; mapId: string; spots: typeof fallback; live: boolean; config: Config | null };
 
+const seongsuStation = { lat: 37.54444, lng: 127.05611 };
+
 function fitTo(view: google.maps.Map, points: Point[]) {
   if (!points.length) return;
   const bounds = new google.maps.LatLngBounds();
@@ -82,7 +84,7 @@ export default function MapPage() {
       function focus() {
         const bounds = ring.getBounds();
         if (bounds && coords.accuracy > 300) view?.fitBounds(bounds, 44);
-        else view?.moveCamera({ center: point, zoom: 15 });
+        else view?.moveCamera({ center: point, zoom: 17 });
       }
       marker.addListener("click", focus);
       if (!initial) focus();
@@ -94,7 +96,9 @@ export default function MapPage() {
     }, e => {
       if (view !== map.current) return;
       setLocating(false);
-      setNotice((initial && !interacted.current ? "연남동 기준으로 표시 중이에요. " : "") + (e.code === 1 ? "기기의 위치 서비스를 켜고 브라우저 사이트 설정에서 위치를 허용해 주세요."
+      const fallback = initial ? !interacted.current : e.code === 1;
+      if (fallback) view.moveCamera({ center: seongsuStation, zoom: 14 });
+      setNotice((fallback ? "성수역 주변을 표시하고 있어요. " : "") + (e.code === 1 ? "기기의 위치 서비스를 켜고 브라우저 사이트 설정에서 위치를 허용해 주세요."
         : e.code === 3 ? "위치 확인 시간이 초과됐어요. 다시 시도해 주세요."
         : "위치를 찾지 못했어요. 기기의 위치 서비스와 네트워크를 확인해 주세요."));
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: initial ? 30000 : 0 });
@@ -123,7 +127,7 @@ export default function MapPage() {
       if (disposed || !mount.current) return;
       const view = new GoogleMap(mount.current, {
         mapId: result.mapId,
-        center: compact ? { lat: 37.562, lng: 126.924 } : { lat: 36, lng: 127.7 },
+        center: compact ? seongsuStation : { lat: 36, lng: 127.7 },
         zoom: compact ? 14 : 6,
         mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
         gestureHandling: "greedy", zoomControl: true, cameraControl: false,

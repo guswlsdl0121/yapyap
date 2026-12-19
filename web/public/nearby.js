@@ -101,13 +101,42 @@ function mapToolbar(locationChip, middle = '') {
   </div>`;
 }
 
+// Mirrors the browser's location permission. Tapping while off asks for it.
+let locationGranted = false;
+function showLocationState(granted) {
+  locationGranted = granted;
+  const dot = $('.location-state');
+  if (!dot) return;
+  const label = locationStateLabel();
+  dot.classList.toggle('on', granted);
+  dot.title = label;
+  dot.setAttribute('aria-label', label);
+}
+function locationStateLabel() {
+  return locationGranted ? '위치 사용 켜짐' : '위치 사용 꺼짐 · 눌러서 켜기';
+}
+navigator.permissions?.query({name:'geolocation'}).then(status => {
+  showLocationState(status.state === 'granted');
+  status.onchange = () => showLocationState(status.state === 'granted');
+}).catch(() => {});
+action.locationState = () => {
+  if (locationGranted) return notice('위치 사용이 켜져 있어요.');
+  if (!navigator.geolocation) return notice('이 기기에서 위치를 확인할 수 없어요.');
+  navigator.geolocation.getCurrentPosition(() => {
+    locationGranted = true;
+    render();
+    notice('위치 사용을 켰어요.');
+  }, error => notice(error.code === 1 ? '브라우저 설정에서 위치 권한을 허용해 주세요.' : '현재 위치를 확인하지 못했어요.'),
+  {maximumAge:60000, timeout:10000});
+};
+
 function renderMap() {
   if (search) return renderNearbyDemo();
   if (useIllustratedMap && !window.SantaLive) return renderTreeDemo();
   screenRoot.classList.add('locations', 'google-view');
   screenRoot.innerHTML = `
     <h1 class="sr">전국 트리 지도</h1>
-    ${mapToolbar(`<a class="location-chip" href="/map" aria-label="위치 공유 · 전체 화면">${icon('pin')}위치 공유</a>`, window.SantaLive ? btn('findTrees',icon('locate')+'가까운 트리','','near-trees') : '')}
+    ${mapToolbar(`<a class="location-chip" href="/map" aria-label="위치 공유 · 전체 화면">${icon('pin')}위치 공유</a>${btn('locationState',icon('locate'),'','location-state'+(locationGranted?' on':''),`aria-label="${locationStateLabel()}" title="${locationStateLabel()}"`)}`, window.SantaLive ? btn('findTrees',icon('locate')+'가까운 트리','','near-trees') : '')}
     ${useIllustratedMap ? '<div class="empty-state"><h2>지도를 불러오지 못했어요</h2><p>장소 목록에서 트리를 골라 주세요.</p></div>' :
       '<iframe title="Google 전국 트리 지도" src="/map/embedded" allow="geolocation"></iframe>'}
     <div class="location-dock">

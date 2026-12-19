@@ -27,6 +27,12 @@ main.map.locations::after{
 }
 .map-toolbar .location-chip{padding:0 13px;gap:4px}
 .location-chip .icon{width:16px;height:16px;color:var(--accent)}
+.map-toolbar .location-state{
+  position:absolute;top:48px;right:0;width:32px;height:32px;display:grid;place-items:center;padding:0;
+  border:1px solid #ffffffa8;border-radius:50%;background:#ffffffd9;color:var(--muted-light);pointer-events:auto;
+}
+.location-state .icon{width:17px;height:17px}
+.location-state.on{background:#1f9d55;border-color:#1f9d55;color:white}
 .locations #viewport{mask-image:none}
 #viewport{mask-image:linear-gradient(transparent,#000 82px,#000)}
 .locations #viewport{bottom:-40px}

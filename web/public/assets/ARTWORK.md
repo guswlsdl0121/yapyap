@@ -1,9 +1,5 @@
 아래 이미지는 내장 이미지 생성 도구로 제작한 후 WebP로 저장했습니다. 아래는 각 이미지에 사용한 프롬프트입니다.
 
-## flat-gifts.webp
-
-Use case: game UI asset atlas. Create a transparent 3:2 atlas with a 3-by-2 grid of six original flat, geometric Christmas mystery gift illustrations, each centered in its own cell. Rounded, front-facing packages with bold festive wrapping and clean two-tone shapes. Red with a golden ribbon and star, cream with a red ribbon and holly, green with mint stripes and gold star, coral with a gold bow and white dots, yellow with red scalloped bands, and blue with mint ribbon and white snowflakes. No contents, text, logos, hearts, background or UI. The style references colorful holiday event illustrations. Used on the home cards and in the exchange animation.
-
 ## landscape.webp
 
 Use case: stylized-concept. Create a wide cinematic 16:9 landscape background plate for an exquisite high-end cute Korean winter web game, a Christmas snow scene on a brilliant light powder blue winter morning. NO INTERFACE OR TEXT. Like an expensively crafted miniature 3D winter toy diorama in very soft pastel ice blue and white, softly illuminated. Main composition: OPEN and AIRY, keep the middle 65% of the entire picture entirely empty as clean space for the app. Main top 65% is a large expansive pastel powder-blue sky, soft gradient from light cornflower sky blue at the top to very pale icy blue at the horizon, soft sparse falling snow dots, soft white puffy clouds around edges only. Main bottom 35% is a soft blanket of broad smooth rolling pristine fresh white snow, gentle periwinkle light blue shading with subtle sparkles. In far distance, layers of undulating snowy hills, small pine silhouettes fading into mist. The LANDMARKS are at extreme left and extreme right margins only: at the far LEFT very edge, a grouping of beautiful tall rounded conical frosted blue-green fir trees heavily laden with fluffy white snow, one decorated for Christmas with a glowing golden star and a few red and gold baubles, and a tiny Nordic chalet with a warm light in its window nestling in the snow under the trees. At the far RIGHT very edge a tiny picturesque cluster of two warm pastel wood cottages with red roof under heavy pillowy snow and softly glowing golden windows and plumes of smoke, surrounded by charming snowy fir trees. Behind that distant misty hills and fir trees. The taller left tree top is at 35% from the top, roofs at about 62% from the top. All detailed objects confined to the outer 17% of each side. The foreground snow is pristine. Light pastel look, soft atmospheric perspective, smooth and very slightly fuzzy textures with subtle depth of field like a charming 3D animated movie. Calm, bright, charming, fresh and festive. Do not put any subject in the central field of view. No gifts, no people, no characters, no type or lettering, no watermarks, no buttons, no UI, no sunset, no night, no dark colors, no borders. Edge to edge wide panorama.
@@ -58,3 +54,27 @@ One full-body Santa Claus waving, transparent cutout for a Korean mobile app. Ch
 ## santa-wreath.webp
 
 A single festive 3D Santa portrait badge isolated on a genuinely transparent background, square image. A plump miniature Santa Claus head snugly nestled inside a lush circular green fir wreath. His face fills the ring center almost entirely. Classic scarlet red Santa cap with soft white trim and a white pompom, round rosy peach cheeks, tiny black bead eyes, a small round warm red nose, thick white mustache and a rounded sculpted snow-white beard. Kindly smile, looking straight ahead. The dimensional wreath consists of natural overlapping dark evergreen sprigs with softly rounded needles, dotted with a few tiny red berries and two little red satin bows on the upper right and lower left. Clear face, fully visible eyes. Playful handcrafted designer figurine, polished soft matte vinyl, soft studio lighting, readable as a small Korean app profile badge. Centered front view of the complete wreath, nearly filling a square canvas with a narrow clear margin on all sides. Only the head and surrounding wreath. No body or hands, text, card, letterforms, emblem border, background, hanging hook, props, drop shadow, or loose objects.
+
+## winter-postcard.webp
+
+Original portrait 4:5 winter stationery illustration, luminous baby sky blue and snow white, a tiny red star and pale gold sparkles. Airbrushed fine pastel texture and delicate paper grain, the top 65% left as pale negative space for text. A single feathery snow-white fir tree slightly right of center along the lower portion, a small scarlet star at its tip and a few golden star ornaments, soft snowy ground. No green, text, border or logo. Used as the home background and letter illustration.
+
+## sky-gifts.webp
+
+Edit of the original flat-gifts.webp 3×2 atlas, preserving six packages and their distinct wrapping designs. Recolor to sky blue, snow white, scarlet red ribbons and small golden stars, eliminating green and coral. Keep each original cell position and true transparent background. Used for home cards, map pins, wrapped-gift icons, proposals, records and exchange animations.
+
+## sky-goods.webp
+
+Edit the original goods.webp 3×3 transparent product atlas. Preserve all nine product identities and positions. Recolor candle glass, camera and scarf to sky blue and the latte straw to red. Keep the color of food and natural details intact.
+
+## sky-avatars.webp
+
+Edit the original avatars.webp 3×2 transparent character atlas. Preserve the six character identities, expressions and cell positions. Recolor the bear's knit hat to powder blue and the penguin's earmuffs to Christmas red.
+
+## sky-christmas-tree.webp
+
+Edit the team's Christmas tree cutout. Preserve its triangular silhouette, snow-covered layers and festive ornaments; recolor evergreen needles to white and icy sky blue, the top star to scarlet red, and the trunk to pale gray-blue. Preserve transparent background and small champagne-gold lights.
+
+## flat-gifts.webp
+
+Use case: game UI asset atlas. Create a transparent 3:2 atlas with a 3-by-2 grid of six original flat, geometric Christmas mystery gift illustrations, each centered in its own cell. Rounded, front-facing packages with bold festive wrapping and clean two-tone shapes. Red with a golden ribbon and star, cream with a red ribbon and holly, green with mint stripes and gold star, coral with a gold bow and white dots, yellow with red scalloped bands, and blue with mint ribbon and white snowflakes. No contents, text, logos, hearts, background or UI. The style references colorful holiday event illustrations. Used on the home cards and in the exchange animation.

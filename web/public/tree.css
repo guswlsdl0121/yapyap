@@ -35,7 +35,7 @@ main.locker{overflow-y:auto;background:white}
 }
 .fir{
   position:relative;width:min(88cqw,350px);flex:1 1 auto;min-height:120px;
-  background:url(assets/christmas-tree.webp) center bottom/contain no-repeat;
+  background:url(assets/sky-christmas-tree.webp) center bottom/contain no-repeat;
   filter:drop-shadow(0 10px 8px #2c4f6738);pointer-events:none;
 }
 .fir .sparkles{inset:10% 19% 17%;color:#fff9c8}
@@ -59,10 +59,7 @@ main.locker{overflow-y:auto;background:white}
 .tree-present:nth-child(odd){rotate:6deg}
 .tree-present:nth-child(-n+3){z-index:1}
 .tree-present .tree-wrap{position:absolute;inset:0;margin:auto;width:var(--size);max-width:120%;filter:drop-shadow(0 5px 4px #33274730)}
-.sealed-box .box{
-  background-position:left;filter:var(--tint) drop-shadow(0 5px 4px #33274730);
-}
-.sealed-box.band-0 .box{background-position:right}
+.sealed-box .box{background-position:var(--gift-position);filter:drop-shadow(0 5px 4px #355f9230)}
 .sealed-box{display:block;flex:none;aspect-ratio:1;width:52px}
 .tree-present .avatar{
   position:absolute;width:calc(var(--size)*.30);top:47%;left:50%;translate:-50% 0;
@@ -73,12 +70,12 @@ main.locker{overflow-y:auto;background:white}
   padding:3px 6px;transform:rotate(-6deg);
 }
 .tree-present:hover,.tree-present:focus-visible{translate:0 -5px;z-index:2}
-.band-0{--tint:saturate(1.2);--tone:#18aa86;--pale:#e4f8ef}
-.band-1{--tint:saturate(1);--tone:#ec3744;--pale:#ffebe8}
-.band-2{--tint:hue-rotate(218deg);--tone:#387ce6;--pale:#e4f1ff}
-.band-3{--tint:hue-rotate(275deg);--tone:#9c53cf;--pale:#f2e7ff}
+.band-0{--gift-position:0% 100%;--tone:#87bff0;--pale:#e7f3ff}
+.band-1{--gift-position:0% 0%;--tone:#d92f40;--pale:#fff0f1}
+.band-2{--gift-position:100% 0%;--tone:#2779c8;--pale:#e4f1ff}
+.band-3{--gift-position:50% 0%;--tone:#deecfa;--pale:#f0f7fe}
 .price-label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:680;color:#344e6b;font-size:13px}
-.price-label:before{content:'';width:9px;height:9px;background:var(--tone);border-radius:50%}
+.price-label:before{content:'';width:9px;height:9px;background:var(--tone);border:1px solid #789bc44d;border-radius:50%}
 .tree-legend{padding:0 8px;text-align:center}
 .tree-help{text-align:center;color:var(--sub);font-weight:560;margin:0}
 .tree-legend>div{gap:clamp(8px,3cqw,15px);margin:12px auto 0}

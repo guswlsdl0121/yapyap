@@ -39,7 +39,7 @@ main.map{
 .map .zoom [data-do=locate]{color:var(--accent)}
 .location-list .row:before{
   content:'';width:46px;flex:none;aspect-ratio:1;
-  background:url(assets/christmas-tree.webp) center bottom/contain no-repeat;
+  background:url(assets/sky-christmas-tree.webp) center bottom/contain no-repeat;
   filter:drop-shadow(0 6px 4px #12375d42);
 }
 .location-list .row{gap:9px}
@@ -81,7 +81,7 @@ main.map{
 }
 .tree-pin:before{
   content:'';width:clamp(72px,21cqw,94px);aspect-ratio:1;
-  background:url(assets/christmas-tree.webp) center bottom/contain no-repeat;
+  background:url(assets/sky-christmas-tree.webp) center bottom/contain no-repeat;
   filter:drop-shadow(0 6px 4px #12375d42);
 }
 .tree-caption{

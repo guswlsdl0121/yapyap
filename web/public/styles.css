@@ -1,14 +1,14 @@
 @font-face{font-family:Pretendard;src:url(assets/fonts/PretendardVariable.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:Nunito;src:url(assets/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 :root{
-  --ink:#18283d;--primary:#182130;--accent:#1264e6;--sub:#506580;--paper:#eff5fc;
-  --sky:#86c4ff;--frost:#ffffffde;--blue-shadow:0 5px 16px #244d8610,0 1px 2px #23497d08;
+  --ink:#18283d;--primary:#181e29;--accent:#d92f40;--sub:#506580;--paper:#eff5fc;
+  --sky:#5eabff;--frost:#ffffffde;--blue-shadow:0 5px 16px #244d8610,0 1px 2px #23497d08;
   --ice:radial-gradient(ellipse at 2% 0%,#c4bcffb5,transparent 44%),
     radial-gradient(ellipse at 85% 88%,#91f3ff9c,transparent 57%),
     linear-gradient(143deg,#f4f7ff,#c1e7ff 57%,#e7f6ff);
   --snow:url(assets/flurries.svg) center top / 360px 300px repeat;
   --woods:url(assets/winter-pines.svg) center 42% / auto 25% repeat-x;
-  --winter:linear-gradient(var(--sky),#badeff 30%,#ebf6ff 65%,white 96%);
+  --winter:linear-gradient(var(--sky),#95caff 30%,#d6ecff 62%,#f2f7ff 86%,white 98%);
   font:16px Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   color:var(--ink);letter-spacing:-.025em;background:#f6fbff;
   -webkit-font-smoothing:antialiased;
@@ -63,7 +63,7 @@ main{flex:1 0 506px;min-height:0;position:relative;isolation:isolate;overflow:hi
 .routes{width:12cqw;position:absolute;top:calc(58px + var(--box) * .52);left:50%;transform:translate(-50%,-50%);color:white;filter:drop-shadow(0 2px 3px #5183b234)}
 .gift-info{display:block;position:relative;width:100%;text-align:left;letter-spacing:-.025em}
 .platform{position:relative;width:var(--box);height:var(--box);margin-bottom:8px}
-.avatar{display:inline-block;width:38px;aspect-ratio:1;background-image:url(assets/avatars.webp);background-size:300% 200%;flex-shrink:0;border-radius:50%}
+.avatar{display:inline-block;width:38px;aspect-ratio:1;background-image:url(assets/sky-avatars.webp);background-size:300% 200%;flex-shrink:0;border-radius:50%}
 .stepper{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:730;font-size:14px;color:#3b5676}
 .round{height:39px;width:39px;flex-shrink:0;border-radius:50%;background:white;color:var(--ink)}
 .stepper .round{box-shadow:0 2px 12px #476b9924;background:#fff}
@@ -115,9 +115,9 @@ main{flex:1 0 506px;min-height:0;position:relative;isolation:isolate;overflow:hi
 .parcel,.box{display:block;width:100%;height:100%;user-select:none;touch-action:pan-y}
 .parcel{position:relative}
 .parcel .box{animation:float 4s ease-in-out infinite}
-.box{background-image:url(assets/gifts.webp);background-size:200% 100%;background-repeat:no-repeat;transition:transform .36s cubic-bezier(.25,.7,.32,1.6);pointer-events:none;filter:drop-shadow(0 8px 7px #31497314)}
-.red{background-position:left;transform:translateX(5%) rotate(-6deg)}
-.green{background-position:right;transform:translateX(-5%) rotate(6deg)}
+.box{background-image:url(assets/sky-gifts.webp);background-size:300% 200%;background-position:var(--gift-position,0% 0%);background-repeat:no-repeat;transition:transform .36s cubic-bezier(.25,.7,.32,1.6);pointer-events:none;filter:drop-shadow(0 8px 7px #31497314)}
+.red{background-position:0% 0%;transform:translateX(5%) rotate(-6deg)}
+.green{background-position:100% 0%;transform:translateX(-5%) rotate(6deg)}
 .right .parcel .box,.right .platform:before{animation-delay:-1.65s}
 @keyframes float{0%,100%{translate:0 1.4%}50%{translate:0 -2.3%}}
 .sparkles{position:absolute;inset:0;color:white;pointer-events:none}
@@ -134,7 +134,7 @@ main{flex:1 0 506px;min-height:0;position:relative;isolation:isolate;overflow:hi
 .thumbnail.tone2,.thumbnail.tone8{background:#f4edff}
 .thumbnail.tone3,.thumbnail.tone5{background:#eaf6ed}
 .thumbnail.tone7{background:#fff1e7}
-.thumbnail i{width:86%;height:86%;background-image:url(assets/goods.webp);background-size:300% 300%}
+.thumbnail i{width:86%;height:86%;background-image:url(assets/sky-goods.webp);background-size:300% 300%}
 .thumbnail.tone9{background:#fff0f1}
 .thumbnail svg{width:84%;height:84%;filter:drop-shadow(0 3px 3px #31497322)}
 .row-txt{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}

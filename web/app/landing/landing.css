@@ -6,7 +6,7 @@
 @theme inline {
   --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-brand: Nunito, Pretendard, sans-serif;
-  --color-ink: #182130;
+  --color-ink: #181e29;
   --color-sub: #51647c;
   --color-santa: #1264e6;
   --color-pine: #174582;
@@ -24,10 +24,10 @@ body {
 }
 
 /* 데모의 스프라이트 이미지를 그대로 쓴다 */
-.gift { aspect-ratio: 1; background: url(/assets/gifts.webp) 0 0 / 200% 100% no-repeat; }
+.gift { aspect-ratio: 1; background: url(/assets/sky-gifts.webp) 0 0 / 300% 200% no-repeat; }
 .gift-green { background-position: 100% 0; }
-.face { aspect-ratio: 1; border-radius: 9999px; background: #fff url(/assets/avatars.webp) 0 0 / 300% 200% no-repeat; }
-.goods { aspect-ratio: 1; background: url(/assets/goods.webp) 0 0 / 300% 300% no-repeat; }
+.face { aspect-ratio: 1; border-radius: 9999px; background: #fff url(/assets/sky-avatars.webp) 0 0 / 300% 200% no-repeat; }
+.goods { aspect-ratio: 1; background: url(/assets/sky-goods.webp) 0 0 / 300% 300% no-repeat; }
 
 .hero {
   background:

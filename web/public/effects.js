@@ -128,7 +128,7 @@
   // Positions are sampled from the flight path, never from the rendered frame rate.
   function particles(route) {
     const { point, size, target } = route;
-    const colors = ['#f84957', '#ffc62f', '#27bc9e', '#a582ff', '#ff88ad', '#fff'];
+    const colors = ['#e63c4c', '#ffd269', '#79b8f3', '#c5e8ff', '#ec6b78', '#fff'];
     const stars = Array.from({ length: 80 }, (_, i) => {
       const born = LIFT + (i / 80) * (LAND - LIFT);
       const origin = point(born);

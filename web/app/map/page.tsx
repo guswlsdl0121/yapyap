@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import { MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 import { valid, watchLocation, type Point } from "@/src/gps/location";
@@ -45,6 +45,61 @@ export default function MapPage() {
   const [mapError, setMapError] = useState("");
   const [embedded, setEmbedded] = useState(false);
 
+  const interacted = useRef(false);
+  function markInteraction() { interacted.current = true; }
+
+  // A one-time fix stays on this map. Only the separate sharing control publishes.
+  const locate = useCallback((initial = false) => {
+    const view = map.current;
+    if (!view) return;
+    if (!navigator.geolocation) {
+      setNotice("위치 서비스를 지원하는 브라우저에서 HTTPS로 접속해 주세요.");
+      return;
+    }
+    setLocating(true);
+    setNotice("");
+    if (privatePin.current) privatePin.current.map = null;
+    accuracyRing.current?.setMap(null);
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (view !== map.current) return;
+      setLocating(false);
+      const point = { lat: coords.latitude, lng: coords.longitude };
+      if (!valid(point) || !Number.isFinite(coords.accuracy)) {
+        setNotice("위치 정보가 정확하지 않아요. 다시 시도해 주세요.");
+        return;
+      }
+      const ring = new google.maps.Circle({
+        map: view, center: point, radius: coords.accuracy, clickable: false,
+        strokeColor: "#1767ed", strokeOpacity: 0.35, strokeWeight: 1,
+        fillColor: "#1767ed", fillOpacity: 0.1,
+      });
+      accuracyRing.current = ring;
+      const marker = new google.maps.marker.AdvancedMarkerElement({
+        map: view, position: point, title: "조회한 내 위치", zIndex: 20000,
+      });
+      marker.append(pin("", "my-fix"));
+      privatePin.current = marker;
+      function focus() {
+        const bounds = ring.getBounds();
+        if (bounds && coords.accuracy > 300) view?.fitBounds(bounds, 44);
+        else view?.moveCamera({ center: point, zoom: 15 });
+      }
+      marker.addListener("click", focus);
+      if (!initial) focus();
+      else if (!interacted.current) {
+        const zoom = coords.accuracy > 1500 ? 12 : coords.accuracy > 400 ? 13 : 15;
+        view.moveCamera({ center: point, zoom });
+      }
+      setNotice("내 위치 · 정확도 약 " + Math.ceil(coords.accuracy) + "m");
+    }, e => {
+      if (view !== map.current) return;
+      setLocating(false);
+      setNotice((initial && !interacted.current ? "연남동 기준으로 표시 중이에요. " : "") + (e.code === 1 ? "기기의 위치 서비스를 켜고 브라우저 사이트 설정에서 위치를 허용해 주세요."
+        : e.code === 3 ? "위치 확인 시간이 초과됐어요. 다시 시도해 주세요."
+        : "위치를 찾지 못했어요. 기기의 위치 서비스와 네트워크를 확인해 주세요."));
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: initial ? 30000 : 0 });
+  }, []);
+
   useEffect(() => {
     const compact = window.location.hash === "#embedded";
     let disposed = false;
@@ -67,12 +122,15 @@ export default function MapPage() {
       ]);
       if (disposed || !mount.current) return;
       const view = new GoogleMap(mount.current, {
-        mapId: result.mapId, center: { lat: 36, lng: 127.7 }, zoom: 6,
+        mapId: result.mapId,
+        center: compact ? { lat: 37.562, lng: 126.924 } : { lat: 36, lng: 127.7 },
+        zoom: compact ? 14 : 6,
         mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
         gestureHandling: "greedy", zoomControl: true, cameraControl: false,
       });
       map.current = view;
-      fitTo(view, result.spots);
+      if (compact) locate(true);
+      else fitTo(view, result.spots);
       popup = new InfoWindow({ maxWidth: 260 });
       const venues = new Map<string, Data["spots"]>();
       for (const spot of result.spots) {
@@ -132,7 +190,7 @@ export default function MapPage() {
       session.current?.close();
       map.current = null;
     };
-  }, []);
+  }, [locate]);
 
   useEffect(() => {
     if (!sharing) return;
@@ -188,61 +246,15 @@ export default function MapPage() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  // A one-time fix stays on this map. Only the separate sharing control publishes.
-  function locate() {
-    const view = map.current;
-    if (!view || locating) return;
-    if (!navigator.geolocation) {
-      setNotice("위치 서비스를 지원하는 브라우저에서 HTTPS로 접속해 주세요.");
-      return;
-    }
-    setLocating(true);
-    setNotice("");
-    if (privatePin.current) privatePin.current.map = null;
-    accuracyRing.current?.setMap(null);
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-      if (view !== map.current) return;
-      setLocating(false);
-      const point = { lat: coords.latitude, lng: coords.longitude };
-      if (!valid(point) || !Number.isFinite(coords.accuracy)) {
-        setNotice("위치 정보가 정확하지 않아요. 다시 시도해 주세요.");
-        return;
-      }
-      const ring = new google.maps.Circle({
-        map: view, center: point, radius: coords.accuracy, clickable: false,
-        strokeColor: "#1767ed", strokeOpacity: 0.35, strokeWeight: 1,
-        fillColor: "#1767ed", fillOpacity: 0.1,
-      });
-      accuracyRing.current = ring;
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        map: view, position: point, title: "조회한 내 위치", zIndex: 20000,
-      });
-      marker.append(pin("", "my-fix"));
-      privatePin.current = marker;
-      function focus() {
-        const bounds = ring.getBounds();
-        if (bounds && coords.accuracy > 300) view?.fitBounds(bounds, 44);
-        else view?.moveCamera({ center: point, zoom: 15 });
-      }
-      marker.addListener("click", focus);
-      focus();
-      setNotice("내 위치 · 정확도 약 " + Math.ceil(coords.accuracy) + "m");
-    }, e => {
-      if (view !== map.current) return;
-      setLocating(false);
-      setNotice(e.code === 1 ? "기기의 위치 서비스를 켜고 브라우저 사이트 설정에서 위치를 허용해 주세요."
-        : e.code === 3 ? "위치 확인 시간이 초과됐어요. 다시 시도해 주세요."
-        : "위치를 찾지 못했어요. 기기의 위치 서비스와 네트워크를 확인해 주세요.");
-    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
-  }
-
   return <main className={embedded ? "compact" : ""}>
     {mapError && <div className="failure" role="alert">{mapError}</div>}
     <header><a href="/#map">‹ 선물 지도</a><h1>전국 트리 지도</h1><b>산타크로스</b></header>
     <div className="map-wrap">
-      <section aria-label="전국 명소와 위치 공유 참여자" ref={mount}/>
+      <section aria-label="전국 명소와 위치 공유 참여자" ref={mount}
+        onPointerDownCapture={markInteraction} onWheelCapture={markInteraction}
+        onKeyDownCapture={markInteraction}/>
       <button className="locate" type="button" title="내 위치 보기" aria-label="내 위치 보기"
-        aria-busy={locating} disabled={!ready || locating} onClick={locate}>
+        aria-busy={locating} disabled={!ready || locating} onClick={() => locate()}>
         <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
           <path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>

@@ -97,6 +97,43 @@ function Feature({ title, body, index, tone }: { title: string; body: string; in
   );
 }
 
+// 서비스로 들어가는 두 길: 큰 버튼과 QR. 히어로와 마지막 섹션에 같은 묶음을 둔다
+function GoPair({ hero = false }: { hero?: boolean }) {
+  return (
+    <div className="flex w-full flex-col items-center gap-4 sm:flex-row sm:items-stretch">
+      <div className="flex w-full flex-1 flex-col justify-center gap-2">
+        <a
+          href="/"
+          className="flex items-center justify-center gap-2 rounded-2xl bg-santa px-6 py-5 text-[22px] font-extrabold text-white shadow-[0_14px_30px_#1264e659] ring-4 ring-white transition hover:bg-pine lg:py-6 lg:text-[26px]"
+        >
+          서비스 바로가기
+          <span aria-hidden>→</span>
+        </a>
+        {hero && (
+          <a href="#values" className="rounded-2xl px-5 py-2 text-center text-[15px] font-bold text-sub underline-offset-4 hover:underline">
+            무엇이 달라지나요
+          </a>
+        )}
+      </div>
+      <figure className={`flex shrink-0 flex-col items-center rounded-3xl bg-white px-3 pt-3 pb-4 ring-1 ring-[#d6e6fb] ${shadow}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- QR 모듈이 흐려지지 않게 원본 PNG를 정수 배율로 그대로 쓴다 */}
+        <img
+          src="/landing/qr-service.png"
+          alt="산타크로스 서비스 바로가기 QR 코드"
+          width={1312}
+          height={1312}
+          loading={hero ? "eager" : "lazy"}
+          className="qr block h-[164px] w-[164px] lg:h-[205px] lg:w-[205px]"
+        />
+        <figcaption className="mt-1 text-center">
+          <strong className="block text-lg font-extrabold text-ink">QR로 바로가기</strong>
+          <span className="mt-0.5 block max-w-[190px] text-[13px] leading-snug text-sub">휴대폰 카메라로 찍으면 서비스가 열려요</span>
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
 const mystery = (
   <div className="ice relative mx-auto grid aspect-square w-full max-w-md place-items-center rounded-[40px]">
     <i className="gift bob block w-3/5" />
@@ -149,7 +186,7 @@ export default function Landing() {
         <a href="/landing" className="font-brand text-2xl font-black text-pine">
           Santa<span className="text-ink">Cross</span>
         </a>
-        <a href="/" className="flex items-center gap-1.5 rounded-full bg-ink px-5 py-3 text-base font-bold text-white shadow-[0_8px_22px_#18213040] transition hover:bg-santa sm:px-7 sm:py-3.5 sm:text-lg">
+        <a href="/" className="flex items-center gap-1.5 rounded-full bg-ink px-5 py-3 text-[17px] font-extrabold text-white shadow-[0_10px_26px_#18213059] ring-4 ring-white/70 transition hover:bg-santa sm:px-8 sm:py-4 sm:text-xl">
           서비스 바로가기
           <span aria-hidden>→</span>
         </a>
@@ -208,13 +245,8 @@ export default function Landing() {
               ))}
             </ol>
           </section>
-          <div className="actions row-start-4 flex w-full max-w-md flex-col gap-2 sm:flex-row lg:col-start-1 lg:gap-3">
-            <a href="/" className="flex-1 rounded-2xl bg-ink px-5 py-4 text-center text-[17px] font-bold text-white transition hover:bg-pine">
-              지금 산타 되어 보기
-            </a>
-            <a href="#values" className="flex-1 rounded-2xl bg-white/80 px-5 py-3 text-center text-[17px] font-bold text-ink shadow-sm transition hover:bg-white sm:py-4">
-              무엇이 달라지나요
-            </a>
+          <div className="actions row-start-4 w-full max-w-md lg:col-start-1 lg:max-w-xl">
+            <GoPair hero />
           </div>
         </div>
       </section>
@@ -354,9 +386,9 @@ export default function Landing() {
             <br />
             혼자 가도 약속이 있어요
           </h2>
-          <a href="/" className="mt-8 inline-block rounded-2xl bg-ink px-8 py-4 text-lg font-bold text-white transition hover:bg-pine">
-            데모에서 산타 되어 보기
-          </a>
+          <div className="mx-auto mt-8 max-w-xl text-left">
+            <GoPair />
+          </div>
           <p className="mx-auto mt-8 max-w-md text-sm leading-relaxed text-[#5b708e]">
             시연용 데모예요. 예시 산타와 선물이 함께 보이고, 교환 약속과 수령은 한 브라우저에서 두 역할을 바꿔 가며 시연해요. 실제 배송과 위치 매칭은 연결되어 있지 않아요.
           </p>

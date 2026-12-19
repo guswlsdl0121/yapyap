@@ -41,6 +41,8 @@ body {
     url(/assets/winter-pines.svg) center / auto 33% repeat-x,
     linear-gradient(white, #d6ebff 54%, #fff);
 }
+/* QR 모듈이 번지지 않게 확대·축소 때 보간하지 않는다 */
+.qr { image-rendering: pixelated; }
 .ice {
   background:
     radial-gradient(ellipse at bottom right, #82e5ff9c, transparent 70%),

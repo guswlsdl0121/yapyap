@@ -35,9 +35,10 @@ async function exchange(req: NextRequest, place: string | null, data?: z.infer<t
     const gifts = await res.json();
     if (!Array.isArray(gifts)) return fail(503);
     const response = NextResponse.json({ gifts }, { headers });
-    if (!session) response.cookies.set(cookie, token, {
+    // 예전 경로(/api/tree-gifts) 쿠키를 가진 방문자도 추천 API가 읽도록 매번 /api로 다시 심는다.
+    response.cookies.set(cookie, token, {
       httpOnly: true, secure: req.nextUrl.protocol === "https:", sameSite: "lax",
-      path: "/api/tree-gifts", maxAge: 60 * 60 * 24 * 180,
+      path: "/api", maxAge: 60 * 60 * 24 * 180,
     });
     return response;
   } catch {

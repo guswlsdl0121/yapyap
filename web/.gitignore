@@ -46,3 +46,9 @@ next-env.d.ts
 # TypeScript bundle for the SantaSwap static page
 /public/santa-domain.js
 /public/snow-scene.js
+
+# Playwright E2E output
+/e2e/artifacts/
+/test-results/
+/playwright-report/
+/blob-report/

@@ -6,6 +6,7 @@ export type TreeGift = {
   day: string; start: string; end: string;
   band: number;
   mine: boolean;
+  model?: string;
 };
 export type Recommendation = TreeGift & { score: number; shared: string[]; similar: string[] };
 

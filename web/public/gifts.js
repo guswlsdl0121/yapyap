@@ -99,7 +99,7 @@ action.prepared = id => {
     </div>
     ${placed?`<p class="hint">${icon('pin')}${escapeText(placed.name)} · ${visitLabel(g)}</p>`:
       g.mode==='real'?`<p class="hint">${icon('tree')}대면 교환에서 트리를 고르고 ‘트리에 선물 놓기’를 눌러 주세요.</p>`:''}
-    <p class="hint">${icon('lock')}${g.mode==='real'&&!placed?'트리에 놓기 전까지 나만 볼 수 있어요.':`다른 산타에게는 가격대와 공개 프로필${placed?' 및 방문 시간':''}만 보여요.`}</p>
+    <p class="hint">${icon('lock')}${g.mode==='real'&&!placed?'트리에 놓기 전까지 나만 볼 수 있어요.':`다른 산타에게는 가격대와 공개 프로필${placed?', 방문 시간과 포장':''}만 보여요.`}</p>
     ${btn('exploreGift',g.mode==='digital'?'비대면 교환 둘러보기':placed?'놓아둔 트리 보기':'대면 교환 지도 보기',id)}`);
 };
 action.exploreGift = id => {

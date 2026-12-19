@@ -1,11 +1,12 @@
 // 추천 라우트 두 곳이 같이 쓰는 도우미: 전체 트리 조회(tree_open_gifts), 명소 파라미터, 순위와 응답 모양.
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
+import { treeWraps } from "@/src/config/santa";
 import { recommendGifts, type TreeGift } from "@/src/domain/recommend";
 import type { Related } from "@/src/domain/similarity";
 
-// tree.ts의 GiftSchema와 같은 모양. 남의 선물에 없는 title·amount는 버린다.
-const GiftSchema = z.object({
+// 두 추천 조회 경로 모두 포장은 유지하고 상품명, 금액, 요청 ID, 배치 좌표는 제외한다.
+export const GiftSchema = z.object({
   id: z.string().min(1),
   spot: z.string().min(1),
   name: z.string(),
@@ -15,6 +16,7 @@ const GiftSchema = z.object({
   end: z.string().regex(/^\d{2}:\d{2}$/),
   band: z.number().int().min(0),
   mine: z.boolean(),
+  model: z.enum(treeWraps.map(([code]) => code)).optional(),
 });
 
 /** 모든 명소의 열린 선물. 함수가 아직 없거나 실패하면 null을 돌려 명소별 조회로 넘긴다 */

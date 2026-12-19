@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { fallingHeight, settleGifts } from "./santa";
+import { fallingHeight, settleGifts, treeWrapModel } from "./santa";
+
+describe("트리의 공개 포장", () => {
+  it.each(["01", "02", "03", "04", "07", "08", "09", "10"])("선물 ID와 관계없이 선택한 %s번을 쓴다", code => {
+    expect(treeWrapModel(code, "local")).toBe(code);
+    expect(treeWrapModel(code, "remote")).toBe(code);
+  });
+  it("포장이 없거나 지원하지 않는 번호면 같은 ID에 같은 기본 포장을 쓴다", () => {
+    const ids = ["gift-1", "gift-2", "gift-3"];
+    const models = ids.map(id => treeWrapModel(null, id));
+    expect(new Set(models).size).toBe(3);
+    expect(ids.reverse().map(id => treeWrapModel("05", id))).toEqual(models.reverse());
+  });
+  it("ID까지 비어 있거나 잘못되면 첫 번째 포장으로 표시한다", () => {
+    expect(treeWrapModel(9, "")).toBe("01");
+    expect(treeWrapModel("<img>", null)).toBe("01");
+  });
+});
 
 describe("대면 트리의 선물 배치", () => {
   it("먼저 지정한 위치를 비워 두고 앞쪽부터 자동 배치한다", () => {

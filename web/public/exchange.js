@@ -76,7 +76,7 @@ function chooseVisit(id,place) {
         <label>시작<select id="start" required></select></label>
         <label>종료<select id="end" required></select></label>
       </div>
-      <p class="hint">${icon('clock')}${live?'한국 시간 기준이에요. 배치를 확정하면 닉네임, 관심사, 가격대와 방문 시간이 공개돼요.':'다른 산타에게 방문 시간대가 보여요. 교환 신청이 오면 다른 시간도 제안할 수 있어요.'}</p>
+      <p class="hint">${icon('clock')}${live?'한국 시간 기준이에요. 트리에 놓으면 닉네임, 관심사, 가격대, 방문 시간과 포장이 공개돼요.':'다른 산타에게 방문 시간대가 보여요. 교환 신청이 오면 다른 시간도 제안할 수 있어요.'}</p>
       <button type="submit" class="primary">포장과 위치 고르기</button>
       ${btn('chooseTreeGift','다른 선물 고르기','','text-action')}
     </form>`,'visit-picker');

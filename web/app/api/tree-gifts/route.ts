@@ -1,8 +1,19 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { treeWraps } from "@/src/config/santa";
 
 const spot = z.string().trim().min(1).max(80);
+const placement = z.object({
+  x: z.number(),
+  z: z.number(),
+  model: z.enum(treeWraps.map(([code]) => code)),
+  order: z.int().nonnegative(),
+}).refine(({ x, z }) => {
+  // Match gift_placements' tolerance for points on either edge of the ring.
+  const radiusSquared = x * x + z * z;
+  return radiusSquared >= 0.29159999 && radiusSquared <= 2.82240001;
+});
 const gift = z.object({
   requestId: z.uuid(),
   name: z.string().trim().min(1).max(8),
@@ -12,12 +23,16 @@ const gift = z.object({
   day: z.iso.date(),
   start: z.iso.time({ precision: -1 }),
   end: z.iso.time({ precision: -1 }),
+  placement: placement.optional(),
 }).refine(v => v.start < v.end);
+const create = z.object({ spot, gift });
+const move = z.strictObject({ spot, id: z.uuid(), placement });
+type GiftWrite = z.infer<typeof gift> | Omit<z.infer<typeof move>, "spot">;
 const cookie = "tree_guest";
 const headers = { "Cache-Control": "private, no-store" };
 const fail = (status: number) => NextResponse.json({ error: status }, { status, headers });
 
-async function exchange(req: NextRequest, place: string | null, data?: z.infer<typeof gift>) {
+async function exchange(req: NextRequest, place: string | null, data?: GiftWrite) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return fail(503);
@@ -51,10 +66,22 @@ export async function GET(req: NextRequest) {
   return parsed.success ? exchange(req, parsed.data) : fail(400);
 }
 
+function acceptsWrite(req: NextRequest) {
+  const origin = URL.parse(req.headers.get("origin") ?? "");
+  return origin?.protocol === req.nextUrl.protocol && origin.host === req.headers.get("host") &&
+    req.headers.get("content-type")?.split(";")[0] === "application/json";
+}
+
 export async function POST(req: NextRequest) {
-  const origin = req.headers.get("origin");
-  if (!origin || URL.parse(origin)?.host !== req.headers.get("host") ||
-      req.headers.get("content-type")?.split(";")[0] !== "application/json") return fail(403);
-  const parsed = z.object({ spot, gift }).safeParse(await req.json().catch(() => null));
+  if (!acceptsWrite(req)) return fail(403);
+  const parsed = create.safeParse(await req.json().catch(() => null));
   return parsed.success ? exchange(req, parsed.data.spot, parsed.data.gift) : fail(400);
+}
+
+export async function PATCH(req: NextRequest) {
+  if (!acceptsWrite(req)) return fail(403);
+  const parsed = move.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return fail(400);
+  const { spot, id, placement } = parsed.data;
+  return exchange(req, spot, { id, placement });
 }

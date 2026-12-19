@@ -24,6 +24,12 @@ describe("openGifts", () => {
     expect(String(url)).toBe("https://db.example.com/rest/v1/rpc/tree_open_gifts");
     expect(JSON.parse(init.body)).toEqual({ p_token: token, p_limit: 200 });
   });
+  it("전체 추천에서도 저장한 포장을 노출하되 상품 정보는 노출하지 않는다", async () => {
+    const row = gift({ model: "10" });
+    const gifts = await openGifts(token, reply([{ ...row, title: "비밀", amount: 15000, requestId: "private" }]));
+    expect(gifts).toEqual([row]);
+    expect(rankGifts(new URLSearchParams(), { tags: [], gifts: [] }, {}, gifts!).recommendations[0].model).toBe("10");
+  });
   it("토큰이 없으면 일회용 토큰으로 부른다", async () => {
     const f = reply([]);
     expect(await openGifts(null, f)).toEqual([]);

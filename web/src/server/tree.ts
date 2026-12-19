@@ -1,7 +1,7 @@
 // 서버 추천 API가 같이 쓰는 도우미: 익명 세션, 트리 선물 조회, 관심사 연관어 캐시.
 import { randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { z } from "zod";
+import { GiftSchema } from "./openGifts";
 import { generateJson } from "@/src/ai/generate";
 import { NO_LINKS, RelatedSchema, relatedPrompt } from "@/src/ai/interests";
 import { AI_MODEL, LIMITS } from "@/src/config/event";
@@ -16,19 +16,6 @@ export function sessionToken(req: NextRequest): string | null {
   const value = req.cookies.get(SESSION_COOKIE)?.value;
   return value && /^[a-f0-9]{64}$/.test(value) ? value : null;
 }
-
-// title과 amount는 내 선물에만 오지만 추천에는 쓰지 않으므로 버린다.
-const GiftSchema = z.object({
-  id: z.string().min(1),
-  spot: z.string().min(1),
-  name: z.string(),
-  tags: z.array(z.string()),
-  day: z.iso.date(),
-  start: z.string().regex(/^\d{2}:\d{2}$/),
-  end: z.string().regex(/^\d{2}:\d{2}$/),
-  band: z.number().int().min(0),
-  mine: z.boolean(),
-});
 
 export type Lookup = { ok: true; gifts: TreeGift[] } | { ok: false; status: 400 | 503 };
 

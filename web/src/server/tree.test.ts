@@ -37,6 +37,10 @@ describe("sessionToken", () => {
 });
 
 describe("treeGifts", () => {
+  it("명소 조회에서 포장을 유지하고 배치 좌표와 요청 ID를 제외한다", async () => {
+    const items = [gift({ model: "09", x: 1, z: 0, order: 2, requestId: "private" }), gift({ model: "05" })];
+    expect(await treeGifts(TOKEN, "제주 탐라광장", json(items))).toEqual({ ok: true, gifts: [gift({ model: "09" })] });
+  });
   it("RPC 응답을 TreeGift로 바꾸고 제목과 금액은 버린다", async () => {
     const f = json([gift({ mine: true, title: "목도리", amount: 15000 })]);
     const r = await treeGifts(TOKEN, null, f);

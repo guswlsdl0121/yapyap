@@ -3,7 +3,8 @@ import spots from "../gps/spots.json";
 import regional from "../gps/regional.json";
 import { interestMatch, interestWeights, interestWord, type Related } from "./similarity";
 import { band, bands } from "./gift";
-export { settleGifts, fallingHeight } from "./drop";
+export { settleGifts, fallingHeight, treeWrapModel } from "./drop";
+export { treeWraps } from "../config/santa";
 
 export { ageBands, genders, giftKinds, nationalTree, topics, demoClock, suggestedTopics, maxInterests, band, bands };
 export { textSimilarity, interestSimilarity, interestWeights, interestMatch, interestWord, relatedInterests } from "./similarity";

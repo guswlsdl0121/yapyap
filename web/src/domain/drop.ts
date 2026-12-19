@@ -1,3 +1,5 @@
+import { treeWraps } from "../config/santa";
+
 type Gift = { id: string; x?: number; z?: number; model?: string };
 type PlacedGift = { id: string; x: number; y: number; z: number };
 
@@ -7,6 +9,16 @@ const heights = new Map([
   ["01", 0.569], ["02", 0.599], ["03", 0.528], ["04", 0.730],
   ["07", 0.484], ["08", 0.466], ["09", 0.485], ["10", 0.685],
 ]);
+
+// 기존 선물의 기본 포장은 방문자별로 다른 목록 순서에 의존하지 않는다.
+export function treeWrapModel(model: unknown, id: unknown) {
+  const selected = treeWraps.find(([code]) => code === model);
+  if (selected) return selected[0];
+  if (typeof id !== "string" || !id.trim()) return treeWraps[0][0];
+  let index = 0;
+  for (const char of id) index = (index + char.charCodeAt(0)) % treeWraps.length;
+  return treeWraps[index][0];
+}
 
 const seats = [
   [-0.55, 0.8], [0.55, 0.8], [0, 1.2], [-1.08, 0.55], [1.08, 0.55],

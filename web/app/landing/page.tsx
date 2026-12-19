@@ -1,6 +1,6 @@
 // SantaCross 소개 페이지. 사용자가 얻는 세 가지 가치(설렘, 외출, 인연)를 가장 먼저, 가장 크게 보여 준다.
 // 그 가치가 하루 저녁에 어떻게 이어지는지를 이야기로 보여 준 뒤, 두 키워드(CHRISTMAS, 솔로)가 기능이 된 자리를 둔다.
-// 여기 적는 기능은 데모(/)에 실제로 있는 것만 쓴다.
+// 여기 적는 기능은 데모(/)에 실제로 있는 것만 쓴다. 맨 아래 BUSINESS MODEL만 계획이고 화면에 계획이라고 적는다.
 
 const face = (n: number) => ({ backgroundPosition: `${(n % 3) * 50}% ${Math.floor(n / 3) * 100}%` });
 const goods = (n: number) => ({ backgroundPosition: `${(n % 3) * 50}% ${Math.floor(n / 3) * 50}%` });
@@ -41,6 +41,36 @@ const AI_POINTS = [
   { title: "AI는 낱말만, 순위는 코드가", body: "Gemini는 연관 낱말만 제안해요. 유사도 점수와 추천 순서는 테스트로 검증한 규칙이 계산해요." },
   { title: "AI가 멈춰도 추천은 계속", body: "호출이 실패하거나 응답 형태가 틀리면 연관 낱말 없이 규칙만으로 추천해요." },
   { title: "키는 서버에만", body: "API 키는 서버에만 두고 브라우저로 보내지 않아요." },
+];
+
+// 사업 모델. 데모에 있는 기능이 아니라 계획이다. 가격은 검증할 가설이라 화면에도 그렇게 적는다
+const BM_VALUES = [
+  { feature: "전국 크리스마스트리 지도", user: "방문할 장소 발견", biz: "오프라인 매장 방문 유도" },
+  { feature: "3D 트리와 선물 배치", user: "게임처럼 즐기는 경험", biz: "브랜드 체험 공간" },
+  { feature: "관심사 기반 매칭", user: "자연스러운 만남", biz: "행사 참여 동기" },
+  { feature: "같은 가격대 선물 교환", user: "교환에 대한 부담 완화", biz: "입점 상품 구매 기회" },
+  { feature: "방문 시간 조율", user: "구체적인 외출 약속", biz: "시간대별 방문 유도" },
+  { feature: "오너먼트와 수령 확인", user: "크리스마스만의 특별한 경험", biz: "이벤트 참여 성과 측정" },
+];
+
+const BM_TREE = [
+  "지도에 브랜드 공식 크리스마스트리를 노출해요",
+  "브랜드 전용 3D 트리와 선물 포장을 제공해요",
+  "그 매장에서 선물 교환 약속이 이뤄져요",
+  "교환을 마치면 시즌 메뉴 할인 쿠폰을 건네요",
+];
+
+const BM_PLANS = [
+  { name: "Basic", price: "30만 원", body: "장소 등록, 공식 트리, 교환 이벤트" },
+  { name: "Standard", price: "100만 원", body: "브랜드 전용 트리, 쿠폰, 참여 통계" },
+  { name: "Premium", price: "300만 원~", body: "다지점 캠페인, 브랜드 디자인, 성과 보고서" },
+];
+
+const BM_GIFTS = [
+  { interest: "커피", gift: "크리스마스 드립백 세트" },
+  { interest: "독서", gift: "북마크와 독서용품" },
+  { interest: "디저트", gift: "크리스마스 쿠키 세트" },
+  { interest: "빈손으로 온 날", gift: "마켓 입점 상품" },
 ];
 
 const STEPS = [
@@ -408,6 +438,88 @@ export default function Landing() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-6xl px-6">
+          <Eyebrow className="text-santa">BUSINESS MODEL</Eyebrow>
+          <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
+            만남은 솔로에게,
+            <br />
+            방문과 소비는 지역 상권에게
+          </h2>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-sub">
+            산타크로스는 혼자 보내는 크리스마스를 특별한 만남으로 잇고, 그 만남을 지역 상권의 방문과 소비로 이어요. 크리스마스 마켓과 오프라인 행사 운영사, 브랜드가 비용을 내고 사용자는 무료로 쓰는 B2B2C 체험형 이벤트 플랫폼을 계획하고 있어요.
+          </p>
+
+          <div className={`mt-12 overflow-hidden rounded-3xl bg-[#f1f7ff] ${shadow}`}>
+            <div className="hidden grid-cols-3 gap-4 bg-ink px-6 py-4 text-[15px] font-bold text-white sm:grid">
+              <span>지금 구현된 기능</span>
+              <span>사용자가 얻는 것</span>
+              <span>기업이 얻는 것</span>
+            </div>
+            <ul>
+              {BM_VALUES.map(({ feature, user, biz }) => (
+                <li key={feature} className="grid gap-1 border-t border-white px-6 py-4 text-[15px] sm:grid-cols-3 sm:gap-4">
+                  <strong className="font-bold">{feature}</strong>
+                  <span className="text-sub">{user}</span>
+                  <span className="font-bold text-santa">{biz}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <article className={`flex flex-col rounded-3xl bg-linear-to-b from-[#eaf4ff] to-[#d3edff] p-7 ${shadow}`}>
+              <p className="font-brand text-sm font-extrabold text-santa">수익 모델 1 · 핵심</p>
+              <h3 className="mt-1 text-2xl font-extrabold">🎄 브랜드 제휴 트리</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-sub">
+                백화점, 복합 쇼핑몰, 카페, 크리스마스 마켓 운영사가 자기 공간에 공식 트리를 열어요. 기업은 방문과 참여를 부르는 이벤트를 사고, 사용자는 무료로 써요.
+              </p>
+              <ul className="mt-5 flex flex-col gap-2">
+                {BM_TREE.map((line) => (
+                  <li key={line} className="flex gap-3 text-[15px] font-medium">
+                    <span className="text-santa">✓</span>
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+                {BM_PLANS.map(({ name, price, body }) => (
+                  <li key={name} className="rounded-2xl bg-white p-4">
+                    <p className="font-brand text-sm font-extrabold text-pine">{name}</p>
+                    <p className="mt-1 text-xl font-extrabold">{price}</p>
+                    <p className="mt-2 text-[13px] leading-snug text-sub">{body}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[13px] text-sub">가격은 검증하려는 가설이에요. 실제 계약 단가가 아니에요.</p>
+            </article>
+
+            <article className={`flex flex-col rounded-3xl bg-linear-to-b from-[#eaf4ff] to-[#d3edff] p-7 ${shadow}`}>
+              <p className="font-brand text-sm font-extrabold text-pine">수익 모델 2 · 확장</p>
+              <h3 className="mt-1 text-2xl font-extrabold">🎁 브랜드와 함께하는 선물 추천</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-sub">
+                “교환하고 싶은데 무슨 선물을 사야 하지?” 선물을 고민하는 순간에 브랜드와 협업한 상품을 관심사에 맞춰 추천해요. 사용자가 구매하면 판매자에게서 제휴 수수료를 받아요.
+              </p>
+              <ul className="mt-5 flex flex-col gap-3">
+                {BM_GIFTS.map(({ interest, gift }) => (
+                  <li key={interest} className="flex flex-wrap items-center gap-2 text-[15px] font-bold">
+                    <span className="rounded-full bg-white px-4 py-2">{interest}</span>
+                    <span aria-hidden className="text-santa">→</span>
+                    <span className="rounded-full bg-santa px-4 py-2 text-white">{gift}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-[15px] leading-relaxed text-sub">
+                크리스마스 마켓 안의 상품을 이으면 행사 운영사와 입점 상인 모두에게 제휴할 이유가 생겨요.
+              </p>
+            </article>
+          </div>
+          <p className="mt-8 text-sm leading-relaxed text-[#5b708e]">
+            사업 모델은 계획이에요. 제휴 트리, 쿠폰, 참여 통계, 상품 추천은 아직 데모에 없어요.
+          </p>
+        </div>
       </section>
 
       <section className="hero relative py-24 text-center lg:py-32">

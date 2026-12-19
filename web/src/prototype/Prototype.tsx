@@ -95,7 +95,7 @@ export function Prototype() {
       <header>
         <button className="brand" onClick={() => window.scrollTo(0, 0)}>
           <Icon name="gift" size={32} />
-          산타스왑
+          산타크로스
         </button>
         <nav>
           <button
@@ -109,7 +109,7 @@ export function Prototype() {
             선물 둘러보기
           </button>
           <button onClick={() => open("inbox")}>교환함</button>
-          <button onClick={() => open("bag")}>내 선물함</button>
+          <button onClick={() => open("bag")}>내 선물</button>
         </nav>
         <div className="actions">
           <button aria-label="찜한 선물" onClick={() => open("saved")}>
@@ -144,12 +144,12 @@ export function Prototype() {
           liked={liked}
           toggle={toggle}
         />
-        <footer>산타스왑 · 화면 시연용입니다. 새로고침하면 초기화돼요.</footer>
+        <footer>산타크로스 · 화면 시연용입니다. 새로고침하면 초기화돼요.</footer>
       </main>
       <dialog
         ref={dialog}
         onClose={() => setScreen(null)}
-        aria-label="산타스왑"
+        aria-label="산타크로스"
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}

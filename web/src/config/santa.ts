@@ -10,3 +10,4 @@ export const places = [
   { name:"경의선숲길 트리", address:"마포구 숲길로 12", spot:"트리 옆 하얀 눈사람 조형물 앞", closing:21 },
   { name:"책거리 트리", address:"마포구 책거리길 8", spot:"트리 맞은편 초록색 벤치 옆", closing:20 },
 ];
+export const demoClock = "17:50";

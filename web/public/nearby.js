@@ -64,7 +64,7 @@ function renderMap() {
       <p>선물 아이콘은 상대의 실제 위치와 관계없이 표시돼요.</p>
     </div>` : `<div class="location-dock">
       <div><strong>트리를 눌러 보세요</strong><p>솔로 산타들의 선물이 기다려요</p></div>
-      ${btn('register',icon('plus')+'선물 등록')}
+      ${btn('placeList',icon('list')+'장소 목록')}
     </div>`}`;
   const viewport = $('#viewport');
   viewport.addEventListener('mapzoom', ({detail})=>{
@@ -83,12 +83,18 @@ function renderMap() {
   }
 }
 action.openTree = index => go('tree-'+index);
+action.placeList = () => sheet('교환 장소 고르기',`
+  <p class="sub">만나고 싶은 트리를 골라 선물을 둘러보세요.</p>
+  <div class="rows location-list">${places.map((place,index)=>btn('openTree',`
+    <span class="row-txt"><strong>${place.name}</strong>
+      <small>${place.address} · 선물 ${treeGifts(index).length}개</small>
+    </span>${icon('right')}`,index,'row')).join('')}</div>`);
 action.mapHelp = () => sheet('트리에서 만나요',`
   <p class="sub">크리스마스를 혼자 보내는 솔로끼리 서로의 산타가 되어 보세요.</p>
   <ol class="location-guide">
-    <li>${icon('tree')}<span><b>만날 트리 고르기</b>숫자는 트리마다 놓인 선물 수예요. 트리를 누르면 어떤 산타가 어떤 선물을 준비했는지 볼 수 있어요.</span></li>
-    <li>${icon('gift')}<span><b>선물 등록하기</b>대면 교환에서는 공개 프로필과 상품명·종류·가격대가 보여요. 정확한 금액은 나만 볼 수 있어요.</span></li>
-    <li>${icon('swap')}<span><b>교환 신청하기</b>같은 가격대의 선물을 고르고 만날 시간을 제안해요. 약속은 내 선물함에서 확인하세요.</span></li>
+    <li>${icon('gift')}<span><b>선물 준비하기</b>‘내 선물’에서 대면 교환용 선물을 등록해요. 선물은 받을 때까지 비밀이에요.</span></li>
+    <li>${icon('tree')}<span><b>트리에 선물 놓기</b>방문 시간을 정하고 선물을 놓아요. 목록과 선물 카드에서 상대의 방문 시간과 공통 관심사를 확인하세요.</span></li>
+    <li>${icon('swap')}<span><b>교환 신청하기</b>같은 가격대의 대면 선물이라면 트리에 놓지 않아도 교환을 신청할 수 있어요.</span></li>
   </ol>
   <p class="hint">${icon('locate')}파란 점은 시연용 위치예요. 실제 위치를 수집하지 않아요.</p>
   ${btn('close','지도로 돌아가기')}
@@ -126,7 +132,9 @@ action.nearGroup = group => {
 };
 action.start = id => {
   const mine = myItem();
-  if(!mine) return action.register();
+  if(!mine) return sheet('대면 선물이 필요해요',`
+    <p class="sub">‘내 선물’에서 대면 교환용 선물을 준비해 주세요.</p>
+    ${btn('inbox','내 선물로 이동')}`);
   sheet('근처 산타 찾기',`
     <p class="sub">반경 50m 안에서 ${mine.band} 선물을 준비한 산타를 찾아요.</p>
     ${secretRow(mine,'choose',modes[mode]+' · '+mine.band,mine.id,icon('refresh'))}
@@ -197,7 +205,7 @@ action.nearOffer = id => {
   const choices=mineList('digital').filter(inBand);
   if (!theirs || !choices.length) {
     return sheet('디지털 선물이 필요해요',`<p class="sub">${!theirs?'상대가 아직 디지털 선물을 준비하지 않았어요.':'같은 가격대의 디지털 선물을 준비한 후 다시 탐색해 주세요.'} 원래 실물은 그대로 남아요.</p>
-      ${!choices.length?btn('digitalRegister','디지털 선물 등록하기'):''}${btn('close','지도로 돌아가기','','secondary')}`);
+      ${!choices.length?btn('inbox','내 선물로 이동'):''}${btn('close','지도로 돌아가기','','secondary')}`);
   }
   search.fallback = {original:gift.id, digital:theirs.id};
   sheet('디지털 선물로 바꿀까요?',`
@@ -216,12 +224,5 @@ action.switchPair = id => {
   delete search.fallback;
   proposalForm(mine,theirs,true,null,true);
 };
-action.digitalRegister = () => {
-  endSearch();
-  history.replaceState(null,'','#exchange');
-  render();
-  action.register();
-};
-
 // A fresh page has no active location session. Only confirmed nearby trades persist.
 if (demo.offers.some(o=>o.near && pending(o))) endSearch();

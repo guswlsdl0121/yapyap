@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f9fcff">
-  <title>SantaSwap · 선물 교환</title>
+  <title>산타크로스 · SantaCross</title>
   <link rel="icon" type="image/svg+xml" href="assets/hat.svg">
   <link rel="preload" href="assets/gifts.webp" as="image">
   <link rel="preload" href="assets/portrait.webp" as="image">
@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="welcome.css">
   <link rel="stylesheet" href="locations.css">
   <link rel="stylesheet" href="tree.css">
+  <link rel="stylesheet" href="digital.css">
+  <link rel="stylesheet" href="gifts.css">
   <script src="santa-domain.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="effects.js" defer></script>
@@ -23,6 +25,8 @@
   <script src="welcome.js" defer></script>
   <script src="exchange.js" defer></script>
   <script src="tree.js" defer></script>
+  <script src="digital.js" defer></script>
+  <script src="gifts.js" defer></script>
   <script src="nearby.js" defer></script>
 </head>
 <body>
@@ -64,7 +68,7 @@
       </div>
       <div id="app" class="onboarding">
         <header>
-          <a class="brand" href="#map" aria-label="산타스왑 홈">Santa<span>Swap</span></a>
+          <a class="brand" href="#map" aria-label="산타크로스 홈">Santa<span>Cross</span></a>
           <div class="tools">
             <button type="button" class="sound" id="sound" data-do="sound" aria-label="소리 끄기"></button>
             <button type="button" class="me" data-do="profile" aria-label="내 프로필 수정"><i class="avatar"></i></button>
@@ -74,7 +78,7 @@
         <nav aria-label="주요 메뉴">
           <a href="#map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>대면 교환</a>
           <a href="#exchange"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>비대면 교환</a>
-          <a href="#inbox" class="inbox"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>내 선물함<i hidden></i></a>
+          <a href="#inbox" class="inbox"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg>내 선물<i hidden></i></a>
         </nav>
         <div class="sr" role="status" id="status"></div>
       </div>

@@ -28,7 +28,7 @@ export function GiftForm({
           보여요.
         </div>
         <button className="primary" onClick={() => save(gift, false)}>
-          내 선물함에 등록
+          내 선물에 등록
         </button>
         <button onClick={() => show(false)}>수정하기</button>
       </>

@@ -1,0 +1,117 @@
+.digital-browser,.digital-swipe,.digital-present {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.digital-browser {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+}
+.digital-empty {margin: auto}
+.digital-top,.digital-stage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.digital-top {padding: clamp(10px,2.6cqh,22px) 5cqw 0}
+.digital-top h1 {font-size: clamp(20px,5.8cqw,25px); font-weight: 820; letter-spacing: -.045em}
+.digital-top small {font: 800 14px Nunito,sans-serif; color: #32567a; margin-left: 4px}
+.digital-list-btn,.digital-stage .round {
+  background: #fffffff7;
+  box-shadow: var(--blue-shadow);
+  height: 42px;
+}
+.digital-list-btn {border-radius: 30px; padding: 0 14px; font-size: 14px; gap: 5px}
+.digital-list-btn .icon {width: 17px}
+.digital-swipe {
+  width: 90%;
+  flex: 1;
+  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.digital-stage {flex: 1; min-height: 0; container-type: size}
+.digital-stage .round {width: 42px}
+.digital-stage .round .icon {width: 19px; stroke-width: 2.7}
+.digital-present {
+  --box: min(59cqw,100cqh - 80px,224px);
+  gap: clamp(12px,6cqh,20px);
+  animation: parcel-in .3s cubic-bezier(.2,.85,.32,1.14);
+}
+@keyframes parcel-in {from {opacity: .35; scale: .88}}
+.digital-present .owner {color: #213f57; font-size: 15px; gap: 6px}
+.digital-present .owner:before {content: ''; background: var(--tone); border-radius: 50%; width: 9px; height: 9px}
+.digital-present .box {
+  transform: translateX(5%) rotate(-5deg);
+  filter: var(--tint) drop-shadow(0 9px 8px #31497324);
+  animation: float 4s ease-in-out infinite;
+}
+.digital-present.band-0 .box {background-position: right; transform: translateX(-5%) rotate(5deg)}
+.digital-postcard {
+  --stamp: clamp(46px,8.7cqh,63px);
+  flex: none;
+  width: 100%;
+  padding: clamp(13px,2.7cqh,21px) 5.6cqw clamp(32px,7.6cqh,62px);
+  box-shadow: 0 8px 18px #2e60962b,0 1px 3px #43271524;
+}
+.digital-postcard:before {background-size: auto,100% 80%,auto}
+.digital-postcard:after {
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  content: '';
+  background: linear-gradient(transparent 60%,#fffaf0e8 78%,transparent 88%);
+}
+.digital-postcard .salutation {margin: 6px 0 3px; font-size: clamp(25px,4.8cqh,33px); transform: rotate(-2deg)}
+.digital-postcard .seal {right: 5cqw; top: 2.3cqh}
+.digital-postcard .seal:after {width: 102%; opacity: .5}
+.digital-postcard p {
+  margin: clamp(6px,1.4cqh,12px) 0;
+  font: 700 clamp(17px,3.05cqh,22px)/1.24 Gaegu,Pretendard,sans-serif;
+  color: #29485b;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.digital-interests {display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px}
+.digital-interests b {
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #dcf1eb;
+  color: #135b4a;
+}
+.digital-interests b.shared {color: white; background: #bd2839}
+.digital-interests .subjects {font-size: 14px; gap: 6px; color: #4b6073}
+.digital-interests .match {color: #b11c32; text-decoration: underline; text-underline-offset: 3px}
+.digital-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: clamp(8px,2cqh,16px) 0;
+  font-size: 14px;
+  font-weight: 620;
+  color: #3e5772;
+}
+.digital-hint .icon {width: 15px}
+.digital-browser .exchange-btn {width: 90%; flex: none; margin-bottom: clamp(10px,2.8cqh,22px)}
+.digital-list .subjects {flex-wrap: wrap; gap: 3px 7px; font-size: 13px}
+.digital-list .row {gap: 10px}
+.digital-list .avatar {width: 44px}
+@container (max-width:359px) {
+  .digital-postcard .subjects,.digital-interests b {font-size: 12px}
+  .digital-interests b {padding-inline: 6px}
+}
+@container (max-height:230px) {
+  .digital-present {--box: min(56cqw,100cqh - 60px)}
+  .digital-present .owner {font-size: 13px; height: 27px}
+}
+@container (max-height:570px) {
+  .digital-postcard .from {height: 22px}
+  .digital-postcard .from b {font-size: 19px}
+  .digital-postcard .salutation {margin-bottom: 2px}
+  .digital-hint {font-size: 13px}
+  .digital-browser .exchange-btn {height: 46px; border-radius: 15px}
+  .digital-list-btn {height: 38px; padding: 0 12px}
+}

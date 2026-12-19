@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./landing.css";
 
 export const metadata: Metadata = {
-  title: "SantaSwap | 혼자라서, 트리 앞에 갈 이유가 생겼어요",
-  description: "크리스마스를 혼자 보내는 솔로가 트리 명소에서 만나 선물을 맞바꾸는 서비스, SantaSwap 소개",
+  title: "산타크로스(SantaCross) | 크리스마스에 서로의 산타가 돼요",
+  description: "크리스마스를 혼자 보내는 솔로끼리 취향이 통하는 산타를 찾아 트리 앞에서 또는 비대면으로 비밀 선물을 주고받는 산타크로스 데모예요.",
   icons: { icon: "/assets/hat.svg" },
 };
 export const viewport: Viewport = { themeColor: "#dff0ff" };

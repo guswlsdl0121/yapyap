@@ -28,11 +28,15 @@
   position:absolute;flex-direction:column;gap:0;translate:-50% -73%;
   border-radius:18px;transform-origin:50% 73%;line-height:1;
 }
-.tree-pin:before{
+.tree-pin:before,.location-list .row:before{
   content:'';width:clamp(72px,21cqw,94px);aspect-ratio:1;
   background:url(assets/christmas-tree.webp) center bottom/contain no-repeat;
   filter:drop-shadow(0 2px 0 white) drop-shadow(0 5px 4px #2c594942);
 }
+.location-list .row:before{width:46px;flex:none}
+.location-list .row{gap:9px}
+.location-list strong{white-space:normal;word-break:keep-all}
+.location-list small{font-size:13px}
 .tree-caption{
   display:flex;align-items:center;gap:7px;margin-top:-2px;background:white;
   border-radius:17px;padding:5px 7px 5px 11px;color:#194938;

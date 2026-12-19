@@ -21,7 +21,7 @@ function profileForm(editing) {
       <span>연령대 공개<small id="age-hint" aria-live="polite"></small></span>
       <input type="checkbox" name="shareAge" role="switch" aria-label="연령대 공개" aria-describedby="age-hint" ${publicSelf().ageBand?'checked':''}>
     </label>
-    <fieldset class="categories"><legend>공개 관심사 <small>여러 개 선택 가능</small></legend>
+    <fieldset class="categories"><legend>공개 관심사 <small>여러 개 선택 가능</small><small class="topic-hint">공통 관심사가 많은 산타부터 보여 드려요.</small></legend>
       ${topics.map(tag=>`<label><input class="sr" name="topics" type="checkbox" value="${tag}" ${profile?.tags.includes(tag)?'checked':''}><span>${tag}</span></label>`).join('')}
     </fieldset>
     <button class="primary" type="submit">${editing?'프로필 저장하기':'사용자 생성하기'}</button>
@@ -55,14 +55,14 @@ action.profile = () => {
 
 function renderWelcome() {
   screenRoot.className = 'welcome';
-  const scene = `<span class="brand">Santa<span>Swap</span></span>
+  const scene = `<span class="brand">Santa<span>Cross</span></span>
     <span class="santa-scene" aria-hidden="true">
       ${sparkles()}${avatar(0)}<span class="box green"></span><span class="box red"></span>
     </span>`;
   screenRoot.innerHTML = `<div class="welcome-hero">${scene}</div>${profileForm(false)}`;
   bindProfileForm();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  screenRoot.insertAdjacentHTML('afterbegin',`<button type="button" class="santa-splash" aria-label="산타스왑 시작 화면 건너뛰기">
+  screenRoot.insertAdjacentHTML('afterbegin',`<button type="button" class="santa-splash" aria-label="산타크로스 시작 화면 건너뛰기">
     ${scene}<span>우리, 서로의 산타가 될까요?</span>
   </button>`);
   const splash = $('.santa-splash');

@@ -1,7 +1,7 @@
-import { ageBands, genders, giftKinds, places, topics } from "../config/santa";
+import { ageBands, genders, giftKinds, places, topics, demoClock } from "../config/santa";
 import { band, bands } from "./gift";
 
-export { ageBands, genders, giftKinds, places, topics, band, bands };
+export { ageBands, genders, giftKinds, places, topics, demoClock, band, bands };
 
 function record(input: unknown): input is Record<string, unknown> {
   return input !== null && typeof input === "object";
@@ -34,31 +34,87 @@ function knownPlace(place: unknown): place is number {
 
 export function santaGift(input: unknown) {
   if (!record(input) || typeof input.title !== "string") return null;
-  const {mode, amount, image, place} = input;
+  const {mode, amount, image} = input;
   const title = input.title.trim();
   if (!title || title.length > 20 || typeof amount !== "number" ||
       !Number.isInteger(amount) || amount < 1 || amount > 9_999_999 ||
       typeof image !== "number" || !Number.isInteger(image) || !giftKinds[image]) return null;
-  if (mode === "digital") return {mode, title, amount, image} as const;
-  if (mode !== "real" || !knownPlace(place)) return null;
-  return {mode, title, amount, image, place} as const;
+  if (mode !== "digital" && mode !== "real") return null;
+  return {mode, title, amount, image} as const;
 }
 
 export function treeGiftCard(input: unknown, place: number) {
   const gift = santaGift(input);
-  if (!gift || gift.mode !== "real" || gift.place !== place || !record(input)) return null;
+  if (!gift || gift.mode !== "real" || !knownPlace(place) || !record(input) || input.place !== place) return null;
   const {id, peer} = input;
   if (typeof id !== "string" || !id ||
       (peer !== null && (typeof peer !== "number" || !Number.isInteger(peer) || peer < 0))) return null;
-  return {
-    id, peer, place, mode: gift.mode, title: gift.title, image: gift.image,
-    kind: giftKinds[gift.image], band: band(gift.amount),
-  };
+  return {id, peer, place, mode: gift.mode, band: band(gift.amount)};
 }
 
-type OwnGift = {mode: string; peer: number | null; band: string};
+type GiftSummary = {mode: string; peer: number | null; band: string; place?: number};
 
-export function canApplyAtTree(mine: OwnGift | null, card: ReturnType<typeof treeGiftCard>) {
-  return mine?.mode === "real" && mine.peer === null && card?.mode === "real" &&
-    card.peer !== null && knownPlace(card.place) && bands.includes(mine.band) && mine.band === card.band;
+export function canPlaceGift(mine: GiftSummary | null, place: number) {
+  return mine?.mode === "real" && mine.peer === null && mine.place === undefined &&
+    bands.includes(mine.band) && knownPlace(place);
+}
+
+export function canSendGift(mine: GiftSummary | null, other: GiftSummary | null) {
+  return !!mine && !!other && mine.peer === null &&
+    typeof other.peer === "number" && Number.isInteger(other.peer) && other.peer >= 0 &&
+    (mine.mode === "real" || mine.mode === "digital") && mine.mode === other.mode &&
+    bands.includes(mine.band) && mine.band === other.band;
+}
+
+export function canApplyAtTree(mine: GiftSummary | null, card: ReturnType<typeof treeGiftCard>) {
+  return card?.mode === "real" && knownPlace(card.place) && canSendGift(mine, card);
+}
+
+// The two sides confirm independently. An old "opened" flag never counts as receipt.
+export function receivedGift(offer: unknown, side: number, product: unknown) {
+  if (!record(offer) || !record(product) || (side !== 0 && side !== 1) ||
+      (offer.status !== "agreed" && offer.status !== "done" && offer.status !== "issue") ||
+      !Array.isArray(offer.received) || offer.received[side] !== true) return null;
+  const id = side === 0 ? offer.theirs : offer.mine;
+  if (typeof id !== "string" || !id || product.id !== id) return null;
+  const gift = santaGift(product);
+  if (!gift) return null;
+  return {title:gift.title, image:gift.image, kind:giftKinds[gift.image]};
+}
+
+export function visitTimes(day: string, place: number) {
+  if (!knownPlace(place) || (day !== "today" && day !== "tomorrow")) return [];
+  return Array.from({length:(places[place].closing - 10)*6}, (_,i) =>
+    `${10 + Math.floor(i/6)}:${i%6}0`
+  ).filter(time => day === "tomorrow" || time > demoClock);
+}
+
+export function validVisit(input: unknown) {
+  if (!record(input) || !knownPlace(input.place) || typeof input.day !== "string" ||
+      typeof input.start !== "string" || typeof input.end !== "string") return false;
+  const times = visitTimes(input.day, input.place);
+  return input.start < input.end && times.includes(input.start) && times.includes(input.end);
+}
+
+export function bySharedInterests<T extends {peer: number | null}>(
+  gifts: readonly T[], people: readonly unknown[], interests: readonly string[],
+): T[] {
+  const mine = new Set(interests);
+  function score(g: T) {
+    const person = g.peer === null ? null : people[g.peer];
+    if (!record(person) || !Array.isArray(person.tags)) return 0;
+    return [...new Set(person.tags)].filter(tag => mine.has(tag)).length;
+  }
+  return [...gifts].sort((a,b) => score(b) - score(a));
+}
+
+// Saved dates are absolute. A proposal described as "tomorrow" must not roll forward on reload.
+export function proposalTimes(input: unknown, today: string, tomorrow: string) {
+  if (!record(input) || !knownPlace(input.place)) return [];
+  const {date,start,end,place} = input;
+  const clock = /^(1[0-9]|2[0-3]):[0-5]0$/;
+  if (typeof start !== "string" || typeof end !== "string" ||
+      !clock.test(start) || !clock.test(end) || start >= end) return [];
+  const day = date === today ? "today" : date === tomorrow ? "tomorrow" : "";
+  return visitTimes(day,place).filter(time => time >= start && time <= end);
 }

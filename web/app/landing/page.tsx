@@ -1,4 +1,4 @@
-// SantaSwap 소개 페이지. 사용자가 얻는 세 가지 가치(설렘, 외출, 인연)를 먼저 보여 주고,
+// SantaCross 소개 페이지. 사용자가 얻는 세 가지 가치(설렘, 외출, 인연)를 먼저 보여 주고,
 // 두 키워드(CHRISTMAS, 솔로)가 기능이 된 자리를 그 뒤에 둔다.
 // 여기 적는 기능은 데모(/)에 실제로 있는 것만 쓴다.
 
@@ -12,24 +12,24 @@ const PROMISES = [
 ];
 
 const CHRISTMAS = [
-  { title: "약속 장소는 크리스마스트리", body: "카페나 지하철역이 아니라 트리 명소와 시간대를 골라 제안해요." },
-  { title: "오너먼트로 서로를 찾아요", body: "약속 카드의 ‘빨간 장갑 27’ 같은 표시를 대조해 만나요. 이름과 전화번호는 묻지 않아요." },
-  { title: "프로필 대신 크리스마스 엽서", body: "상대의 소개는 관심사와 인사가 적힌 엽서 한 장이에요." },
-  { title: "포장된 비밀 선물", body: "상대에게는 가격대만 보여요. 내용은 포장을 풀 때 알게 돼요." },
+  { title: "약속 장소는 크리스마스트리", body: "지도에서 트리를 골라 선물을 놓고, 언제 방문할 수 있는지 알려요." },
+  { title: "오너먼트로 서로를 찾아요", body: "약속 카드에 적힌 ‘빨간 장갑 27’ 같은 표시가 서로 같은지 확인해요." },
+  { title: "멀리서도 건네는 크리스마스 엽서", body: "비대면 교환에서는 엽서에 적힌 관심사와 인사를 읽고 상대를 골라요." },
+  { title: "포장된 비밀 선물", body: "가격대는 미리 볼 수 있어요. 선물의 이름과 종류는 내가 수령을 확인하면 알 수 있어요." },
 ];
 
 const SOLO = [
   { title: "혼자 와서, 한 사람과", body: "일행도 모임도 필요 없어요. 솔로 한 명이 다른 솔로 한 명과 1:1로 만나요." },
-  { title: "같은 가격대의 솔로끼리", body: "부담이 같은 선물끼리만 이어져서 처음 만나도 어색한 계산이 없어요." },
-  { title: "근처에 혼자 나온 산타 찾기", body: "선물 지도에서 지금 같은 동네에 나와 있는 산타를 찾아요." },
-  { title: "공개는 내가 정한 만큼만", body: "성별은 나만 보고, 연령대는 켰을 때만 보여요. 차단과 신고도 할 수 있어요." },
+  { title: "같은 가격대의 선물끼리", body: "두 선물의 교환 방식과 가격대가 같으면 교환을 신청할 수 있어요." },
+  { title: "취향이 통하는 산타 찾기", body: "공통 관심사가 많은 산타부터 보여요. 둘 다 좋아하는 관심사는 눈에 띄게 표시해요." },
+  { title: "공개는 내가 정한 만큼만", body: "닉네임만으로 시작해요. 성별은 나만 보고, 연령대는 공개를 켰을 때만 보여요." },
 ];
 
 const STEPS = [
-  { title: "선물 하나를 준비해요", body: "이름과 가격만 적으면 끝. 상대에게는 가격대만 보여요.", art: <i className="goods block w-20" style={goods(0)} /> },
-  { title: "엽서를 읽고 제안해요", body: "공통 관심사가 많은 산타부터 보여요.", art: <i className="face block w-16 shadow-md" style={face(1)} /> },
-  { title: "트리와 시간을 맞춰요", body: "시간대와 트리 명소를 보내면 상대가 만날 시각을 골라요.", art: <span className="text-5xl">🎄</span> },
-  { title: "트리 앞에서 맞바꿔요", body: "같은 오너먼트를 확인하고 선물을 건네요.", art: <i className="gift gift-green block w-20" /> },
+  { title: "선물을 등록해요", body: "‘내 선물’에서 대면 또는 비대면 교환을 골라 선물을 등록해요.", art: <i className="goods block w-20" style={goods(0)} /> },
+  { title: "산타를 찾아요", body: "대면은 트리에 놓인 선물을, 비대면은 산타의 엽서를 둘러봐요.", art: <i className="face block w-16 shadow-md" style={face(1)} /> },
+  { title: "교환을 신청해요", body: "상대에게 교환을 신청할 때 같은 가격대의 내 선물을 골라요. 직접 만난다면 트리와 시간도 조율해요.", art: <span className="text-5xl">🎄</span> },
+  { title: "선물을 열어 봐요", body: "트리 앞에서 선물을 맞바꾸거나 비대면으로 받아요. 각자 수령을 확인하면 받은 선물이 보여요.", art: <i className="gift gift-green block w-20" /> },
 ];
 
 const shadow = "shadow-[0_9px_30px_#466eb01b]";
@@ -135,7 +135,7 @@ export default function Landing() {
     <main className="overflow-x-clip">
       <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <a href="/landing" className="font-brand text-2xl font-black text-santa">
-          Santa<span className="text-ink">Swap</span>
+          Santa<span className="text-ink">Cross</span>
         </a>
         <a href="/" className="rounded-full bg-white/80 px-4 py-2 text-sm font-bold text-ink shadow-sm backdrop-blur transition hover:bg-white">
           데모 열기
@@ -161,7 +161,7 @@ export default function Landing() {
               집 대신 트리 앞으로
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3d5473]">
-              선물 하나를 들고 크리스마스트리 명소로 나가요. 같은 가격대 선물을 준비한 또 다른 솔로와 만나, 뭐가 들었는지 모르는 상자를 맞바꿔요.
+              같은 가격대의 선물을 준비한 솔로와 크리스마스트리 앞에서 만나요. 멀리 있는 산타와는 엽서를 읽고 비대면으로도 선물을 주고받을 수 있어요.
             </p>
             <ul className="mt-7 flex flex-col gap-2.5">
               {PROMISES.map(({ emoji, label }) => (
@@ -208,7 +208,7 @@ export default function Landing() {
             크리스마스의 세 가지
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-sub">
-            SantaSwap은 선물을 주고받는 데서 멈추지 않아요. 혼자인 날에 설렘과 나갈 이유, 그리고 누군가를 만날 기회를 만들어요.
+            산타크로스(SantaCross)에서 누군가의 산타가 되어 보세요. 혼자 보내던 크리스마스에 설렘과 나갈 이유, 새로운 인연이 생겨요.
           </p>
         </div>
 
@@ -217,9 +217,9 @@ export default function Landing() {
             no="01"
             tag="설렘"
             tone="text-santa"
-            title={<>풀어 보기 전까지는<br />아무도 몰라요</>}
-            body="상대에게 보이는 건 가격대와 엽서 한 장뿐이에요. 상자 안에 뭐가 들었는지는 트리 앞에서 포장을 푸는 순간에야 알게 돼요. 내 선물도 상대에게는 비밀이에요."
-            points={["보이는 건 ‘1만 원대 비밀 선물’이라는 한 줄", "같은 가격대끼리만 이어져서 손해 볼 걱정 없이", "포장을 푸는 순간이 교환의 마지막 장면"]}
+            title={<>받아 보기 전까지는<br />비밀이에요</>}
+            body="트리 앞에서 만나든 비대면으로 교환하든, 서로가 준비한 선물은 약속이 잡힌 뒤에도 비밀이에요. 어떤 선물일지 상상하며 기다려 보세요."
+            points={["정확한 금액은 숨기고 ‘1만 원대’처럼 가격대만 표시해요", "‘수령 확인하고 열기’를 누르면 내가 받은 선물이 보여요", "두 사람 모두 수령을 확인하면 교환이 끝나요"]}
             visual={mystery}
           />
           <Value
@@ -228,8 +228,8 @@ export default function Landing() {
             tag="외출"
             tone="text-pine"
             title={<>혼자서도, 트리 명소에<br />갈 이유가 생겨요</>}
-            body="크리스마스트리 명소는 같이 갈 사람이 있어야 가는 곳 같았죠. SantaSwap에서는 트리가 곧 약속 장소예요. 기다리는 사람이 있으니, 혼자 나서는 걸음이 어색하지 않아요."
-            points={["약속 장소는 카페가 아니라 크리스마스트리", "트리마다 만날 지점과 관람 시간이 정해져 있어요", "근처에 혼자 나온 산타를 지도에서 바로 찾을 수도 있어요"]}
+            body="크리스마스트리 명소는 같이 갈 사람이 있어야 가는 곳 같았죠. 산타크로스에서는 트리가 곧 약속 장소예요. 기다리는 사람이 있으니, 혼자 나서는 걸음이 어색하지 않아요."
+            points={["지도에서 트리에 선물을 놓을 때 방문 시간대를 골라요", "내 선물을 트리에 놓지 않고도 교환을 신청할 수 있어요", "시간이 맞지 않으면 다른 시간대를 제안해 보세요"]}
             visual={outing}
           />
           <Value
@@ -237,8 +237,8 @@ export default function Landing() {
             tag="인연"
             tone="text-[#d97706]"
             title={<>선물만 바꾸고<br />끝이 아닐지도 몰라요</>}
-            body="만나기 전에 엽서로 서로의 관심사를 먼저 읽어요. 취향이 통하는 사람과 트리 앞에서 직접 마주 서고, 같은 오너먼트를 확인하며 첫인사를 나눠요. 그다음 이야기는 두 사람의 몫이에요."
-            points={["공통 관심사가 많은 산타부터 보여 줘요", "택배가 아니라 얼굴을 보고 건네는 선물", "이름도 전화번호도 묻지 않고 시작하는 만남"]}
+            body="‘저도 커피랑 책을 좋아해요.’ 트리 앞에서 같은 오너먼트를 확인하고 나면, 서로 좋아하는 것들로 첫인사를 건네 보세요."
+            points={["대면 목록과 비대면 교환에서 공통 관심사가 많은 산타부터 보여요", "겹치는 관심사는 색으로 강조해요", "취향이 다른 산타와도 선물을 나눌 수 있어요"]}
             visual={bond}
           />
         </div>
@@ -248,12 +248,12 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow className="text-santa">TWO KEYWORDS</Eyebrow>
           <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
-            두 키워드는 장식이 아니라
+            크리스마스에 솔로끼리
             <br />
-            기능이에요
+            서로의 산타가 돼요
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-sub">
-            크리스마스를 빼면 만날 장소와 서로를 찾는 방법이 사라지고, 솔로를 빼면 만날 사람이 사라져요.
+            크리스마스트리와 엽서가 혼자 연말을 보내는 두 사람을 이어 줘요.
           </p>
           <div className="mt-12 grid gap-10 lg:grid-cols-2">
             <div>
@@ -271,7 +271,7 @@ export default function Landing() {
                 <i className="face block w-10 shadow-sm" style={face(0)} />
                 <h3 className="font-brand text-2xl font-black text-pine">SOLO · 솔로</h3>
               </div>
-              <p className="mt-2 text-[15px] text-sub">누가, 누구와 만나는지를 솔로가 정해요</p>
+              <p className="mt-2 text-[15px] text-sub">혼자 온 두 사람이 서로의 산타가 돼요</p>
               <ul className="mt-5 flex flex-col gap-3">
                 {SOLO.map((f, i) => <Feature key={f.title} {...f} index={i} tone="pine" />)}
               </ul>
@@ -282,7 +282,7 @@ export default function Landing() {
 
       <section className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
         <Eyebrow className="text-pine">HOW IT WORKS</Eyebrow>
-        <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">네 걸음이면 트리 앞이에요</h2>
+        <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">선물 등록부터 수령까지 네 걸음</h2>
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ title, body, art }, i) => (
             <li key={title} className={`flex flex-col rounded-3xl bg-white p-6 ${shadow}`}>

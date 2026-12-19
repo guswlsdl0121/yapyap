@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree,
+  santaProfile, santaPublicProfile, santaGift, treeGiftCard, canApplyAtTree, canPlaceGift, canSendGift, receivedGift, visitTimes, validVisit, bySharedInterests, proposalTimes,
 } from "./santa";
 
 const profile = { name: " 별 ", age: "20대", shareAge: true, gender: "여성", tags: ["커피"] };
@@ -37,16 +37,19 @@ describe("브라우저 산타 프로필", () => {
 
 const gift = { mode:"real", image:1, title:"눈꽃 머그", amount:12300, place:0 };
 describe("선물 등록", () => {
-  it("대면 트리를 유지하고 비대면에서는 제거한다", () => {
-    expect(santaGift({...gift,title:" 눈꽃 머그 "})).toEqual(gift);
+  it("선물 등록과 위치 배치는 별개다", () => {
+    expect(santaGift({...gift,title:" 눈꽃 머그 "})).toEqual({
+      title:gift.title, image:1, mode:"real", amount:12300,
+    });
+    expect(santaGift({...gift,place:undefined})).toBeTruthy();
     expect(santaGift({...gift,mode:"digital"})).not.toHaveProperty("place");
   });
-  it("금액, 종류, 장소, 이름의 양 끝을 허용한다", () => {
+  it("금액, 종류, 이름의 양 끝을 허용한다", () => {
     for (const amount of [1,9_999_999])
       expect(santaGift({...gift,image:8,place:2,title:"가".repeat(20),amount})).toBeTruthy();
   });
-  it("부정확한 장소·종류·금액·상품명은 등록하지 않는다", () => {
-    for (const data of [{place:-1},{place:3},{place:undefined},{amount:0},{amount:1.5},
+  it("부정확한 종류·금액·상품명은 등록하지 않는다", () => {
+    for (const data of [{amount:0},{amount:1.5},
       {amount:10_000_000},{image:9},{title:" "},{title:"가".repeat(21)},{mode:"unknown"}])
       expect(santaGift({...gift,...data})).toBeNull();
     expect(santaGift(null)).toBeNull();
@@ -57,7 +60,7 @@ const product = {...gift, id:"peer", peer:0};
 describe("대면 트리 카드", () => {
   it("공개 가능한 정보만 반환한다", () => {
     expect(treeGiftCard(product,0)).toEqual({id:"peer",peer:0,mode:"real",
-      title:gift.title,image:1,kind:"머그컵",band:"1만 원대",place:0});
+      band:"1만 원대",place:0});
   });
   it("다른 트리, 미등록, 비대면 선물을 제외한다", () => {
     expect(treeGiftCard(product,1)).toBeNull();
@@ -84,5 +87,134 @@ describe("대면 트리 카드", () => {
     expect(canApplyAtTree(mine,{...other,place:-1})).toBe(false);
     expect(canApplyAtTree(null,other)).toBe(false);
     expect(canApplyAtTree(mine,null)).toBe(false);
+  });
+});
+
+describe("내 선물에서 준비하고 트리에서 놓기", () => {
+  const mine = {mode:"real", peer:null, band:"1만 원대"};
+  it("준비해 둔 대면 선물을 선택한 트리에 놓는다", () => {
+    expect(canPlaceGift(mine, 1)).toBe(true);
+  });
+  it("첫 트리와 마지막 트리까지 허용하고 잘못된 장소를 거절한다", () => {
+    expect(canPlaceGift(mine, 0)).toBe(true);
+    expect(canPlaceGift(mine, 2)).toBe(true);
+    expect(canPlaceGift(mine, -1)).toBe(false);
+    expect(canPlaceGift(mine, 3)).toBe(false);
+  });
+  it("중복 배치와 다른 사람의 선물, 비대면 선물은 거절한다", () => {
+    expect(canPlaceGift({...mine, place:0}, 1)).toBe(false);
+    expect(canPlaceGift({...mine, place:0}, 0)).toBe(false);
+    expect(canPlaceGift({...mine, peer:0}, 0)).toBe(false);
+    expect(canPlaceGift({...mine, mode:"digital"}, 0)).toBe(false);
+    expect(canPlaceGift(null, 0)).toBe(false);
+  });
+});
+
+describe("신청할 선물 고르기", () => {
+  const mine = {peer:null, mode:"digital", band:"1만 원대"};
+  const peer = {...mine, peer:0};
+  it("상대를 선택한 뒤 같은 가격대의 선물로 신청한다", () => {
+    expect(canSendGift(mine,peer)).toBe(true);
+  });
+  it("가격대 경계와 교환 방식이 달라지면 신청할 수 없다", () => {
+    expect(canSendGift({...mine,band:"1만 원 미만"},peer)).toBe(false);
+    expect(canSendGift({...mine,mode:"real"},peer)).toBe(false);
+  });
+  it("잘못된 선물이나 자기 선물을 고를 수 없다", () => {
+    expect(canSendGift(mine,mine)).toBe(false);
+    expect(canSendGift(null,peer)).toBe(false);
+    expect(canSendGift(peer,mine)).toBe(false);
+    expect(canSendGift(mine,null)).toBe(false);
+  });
+});
+
+describe("수령한 본인에게만 상품 공개", () => {
+  const offer = {status:"agreed", mine:"me", theirs:"peer", received:[true,false]};
+  const sent = {...product, id:"me", peer:null, title:"나의 선물"};
+  it("내가 수령한 즉시 대면·비대면 모두 상품을 보여 준다", () => {
+    for (const mode of ["real","digital"]) {
+      expect(receivedGift(offer,0,{...product,mode})).toEqual({
+        title:product.title, image:1, kind:"머그컵",
+      });
+      expect(receivedGift(offer,1,{...sent,mode})).toBeNull();
+    }
+  });
+  it("상대만 수령했거나 둘 다 수령한 경우 각 역할에 맞는 상품을 보여 준다", () => {
+    const first = {...offer,received:[false,true]};
+    expect(receivedGift(first,0,product)).toBeNull();
+    expect(receivedGift(first,1,sent)?.title).toBe(sent.title);
+    const done = {...offer,status:"done",received:[true,true]};
+    expect(receivedGift(done,0,product)?.title).toBe(product.title);
+    expect(receivedGift(done,1,sent)?.title).toBe(sent.title);
+  });
+  it("수락, 과거 개봉 기록, 배송만으로 공개하지 않는다", () => {
+    const old = {...offer, received:[false,false], opened:[true,true], delivery:[true,true]};
+    expect(receivedGift(old,0,product)).toBeNull();
+    expect(receivedGift({...offer,status:"pending"},0,product)).toBeNull();
+  });
+  it("역할 또는 상품이 다르거나 데이터가 깨지면 비공개다", () => {
+    expect(receivedGift(offer,2,product)).toBeNull();
+    expect(receivedGift(offer,0,sent)).toBeNull();
+    expect(receivedGift(offer,0,null)).toBeNull();
+    expect(receivedGift(null,0,product)).toBeNull();
+    expect(receivedGift({...offer,received:["true",false]},0,product)).toBeNull();
+  });
+});
+
+describe("트리에 놓을 때 방문 시간을 정한다", () => {
+  it("오늘은 시연 시각 이후부터 마감 전에만 10분 간격으로 고른다", () => {
+    expect(visitTimes("today",0).slice(0,2)).toEqual(["18:00","18:10"]);
+    expect(visitTimes("today",0).at(-1)).toBe("21:50");
+  });
+  it("내일 첫 시각과 각 트리의 마지막 시각을 포함한다", () => {
+    expect(visitTimes("tomorrow",1)[0]).toBe("10:00");
+    expect(visitTimes("tomorrow",1).at(-1)).toBe("20:50");
+    expect(visitTimes("today",2).at(-1)).toBe("19:50");
+  });
+  it("잘못된 날과 위치는 후보가 없다", () => {
+    expect(visitTimes("yesterday",1)).toEqual([]);
+    expect(visitTimes("today",3)).toEqual([]);
+  });
+  const slot = {day:"today",place:2,start:"18:00",end:"19:00"};
+  it("마감 전에 방문할 수 있다", () => expect(validVisit(slot)).toBe(true));
+  it("최소 10분과 같은 시각을 구분한다", () => {
+    expect(validVisit({...slot,end:"18:10"})).toBe(true);
+    expect(validVisit({...slot,end:"18:00"})).toBe(false);
+  });
+  it("역순, 마감 정각, 잘못된 시각을 거절한다", () => {
+    for (const end of ["20:00","17:50","18:05","오후"])
+      expect(validVisit({...slot,end})).toBe(false);
+    expect(validVisit(null)).toBe(false);
+  });
+});
+
+describe("공통 관심사가 많은 상대부터", () => {
+  const items = [{peer:0},{peer:1},{peer:2},{peer:3}];
+  const people = [{tags:["향기"]},{tags:["커피"]},{tags:["커피","독서"]},{tags:["독서"]}];
+  it("내림차순으로 표시하며 동점과 공통점 없는 상대를 보존한다", () => {
+    expect(bySharedInterests(items,people,["독서","커피"]).map(g=>g.peer)).toEqual([2,1,3,0]);
+    expect(items[0].peer).toBe(0);
+  });
+  it("관심사가 비었으면 순서를 유지한다", () => {
+    expect(bySharedInterests(items,people,[])).toEqual(items);
+  });
+  it("잘못된 프로필을 만나도 다른 상대가 남는다", () => {
+    expect(bySharedInterests(items,[null,people[1]],["커피"]).map(g=>g.peer)).toEqual([1,0,2,3]);
+  });
+});
+
+describe("실제 제안 날짜와 트리 운영시간으로 수락 시각 제한", () => {
+  const time = {date:"12월 20일",place:2,start:"19:30",end:"20:20"};
+  it("제안 범위와 트리 운영 시간에 모두 포함된 시각만 남긴다", () => {
+    expect(proposalTimes(time,"12월 19일","12월 20일")).toEqual(["19:30","19:40","19:50"]);
+  });
+  it("어제 제안한 내일이 오늘로 바뀌면 이미 지난 시각은 제외한다", () => {
+    expect(proposalTimes({...time,start:"17:00",end:"18:00"},"12월 20일","12월 21일")).toEqual(["18:00"]);
+  });
+  it("날이 지난 제안, 역순, 잘못된 시각을 거절한다", () => {
+    expect(proposalTimes(time,"12월 21일","12월 22일")).toEqual([]);
+    expect(proposalTimes({...time,end:"18:20"},"12월 19일","12월 20일")).toEqual([]);
+    expect(proposalTimes({...time,start:"19:42"},"12월 19일","12월 20일")).toEqual([]);
+    expect(proposalTimes(null,"12월 19일","12월 20일")).toEqual([]);
   });
 });

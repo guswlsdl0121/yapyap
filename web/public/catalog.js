@@ -1,7 +1,7 @@
 'use strict';
 
 // Public profiles omit the age band entirely when its owner keeps it private.
-const {ageBands, places, giftKinds, bands:priceBands, band:priceBand} = SantaDomain;
+const {places, giftKinds, bands:priceBands, band:priceBand} = SantaDomain;
 const neighbors = [
   { name:'별', ageBand:'20대', avatar:1, tags:['커피','독서','홈카페'], carrying:true },
   { name:'소복이', avatar:2, tags:['디저트','베이킹','커피'], carrying:false },
@@ -22,7 +22,7 @@ const catalog = (() => {
   const cards = [];
   function add(mode,peer,index,image,title,amount,place) {
     const id = mode+'-'+(peer===null?'me':'peer')+index;
-    const card=Object.freeze({id,mode,peer,band:priceBand(amount)});
+    const card=Object.freeze({id,mode,peer,band:priceBand(amount),place});
     cards.push(card);
     contents.set(id,{...card,image,title,amount,place});
   }
@@ -53,27 +53,24 @@ const catalog = (() => {
     }
   }
   const details = id => contents.get(id) || demo.custom.find(g=>g.id===id);
+  // New placements include the sample gifts. Older registrations carry their own place.
+  const located = gift => ({...gift,place:demo.placements[gift.id]?.place ?? gift.place});
   return {
     list() {
-      const registered = demo.custom.map(({id,mode,amount})=>({id,mode,peer:null,band:priceBand(amount)}));
-      return registered.reverse().concat(cards);
+      const registered = demo.custom.map(({id,mode,amount,place})=>({id,mode,peer:null,band:priceBand(amount),place}));
+      return registered.reverse().concat(cards).map(located);
     },
     tree(place) {
       return [...demo.custom].reverse().concat([...contents.values()])
-        .map(g=>SantaDomain.treeGiftCard(g,place)).filter(Boolean);
-    },
-    physical(g) {
-      const gift = details(g.id);
-      if (gift?.mode === 'real') return {title:gift.title, image:gift.image};
+        .map(g=>SantaDomain.treeGiftCard(located(g),place)).filter(Boolean);
     },
     mine(g) {
       const own = details(g.id);
-      if (own?.peer===null) return own;
+      if (own?.peer===null) return located(own);
     },
-    opened(offer,side) {
-      if (!demo.offers.includes(offer) || ![0,1].includes(side) || !offer.opened?.[side]) return;
-      const product = details(side===0 ? offer.theirs : offer.mine);
-      if (product?.mode==='digital') return {title:product.title,image:product.image};
+    received(offer,side) {
+      if (!demo.offers.includes(offer)) return null;
+      return SantaDomain.receivedGift(offer,side,details(side===0 ? offer.theirs : offer.mine));
     }
   };
 })();

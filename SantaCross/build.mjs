@@ -21,4 +21,4 @@ html = html.replace('</head>',()=>'<script type="module">\n'+scripts.join('\n;\n
     'data:'+mime[ext]+';base64,'+(ext === 'svg' ? Buffer.from(text(file)) : read(file)).toString('base64'))
   .replace('</head>',()=>'<!--\n'+licenses.join('\n').replaceAll('--','—')+'\n-->\n</head>');
 
-writeFileSync(new URL('SantaSwap.html',import.meta.url), html);
+writeFileSync(new URL('SantaCross.html',import.meta.url), html);

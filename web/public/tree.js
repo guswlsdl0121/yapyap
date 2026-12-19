@@ -1,24 +1,37 @@
 'use strict';
 
-const treeGifts = place => catalog.tree(place).filter(available);
+function treeGifts(place) {
+  const gifts = catalog.tree(place).filter(available);
+  return gifts.filter(g=>g.peer===null).concat(rankedPeers(gifts.filter(g=>g.peer!==null)));
+}
 const currentCard = id => treeGifts(currentTree()).find(g=>g.id===id);
 const cardOwner = g => g.peer === null ? publicSelf() : neighbors[g.peer];
 const colorKey = g => 'band-'+priceBands.indexOf(g.band);
 const bandLabel = g => `<span class="price-label ${colorKey(g)}">${g.band}</span>`;
+const sealedBox = g => `<span class="sealed-box ${colorKey(g)}" aria-hidden="true"><span class="box"></span></span>`;
+const treeVisit = (g, full=false) => `<span class="tree-visit">${icon('clock')}${full?'방문 예정 · ':''}${escapeText(visitLabel(g))}</span>`;
+function treeInterest(common) {
+  const label = myTags.length ? `공통 관심사 ${common.length}개` : '내 관심사 미설정';
+  return `<span class="tree-interest${common.length?' shared':''}">${label}</span>`;
+}
 
 function treePresent(g) {
   const person = cardOwner(g);
-  const label = `${person.name}님의 ${escapeText(g.title)} · ${g.band}${g.peer===null?' · 내 선물':''}`;
+  const label = `${g.peer===null?'내 선물':person.name+'님의 비밀 선물'} · ${g.band} · 방문 시간 ${escapeText(visitLabel(g))}`;
   return btn('giftCard',`<span class="box"></span>${avatar(person.avatar)}${g.peer===null?'<small>내 선물</small>':''}`,
     g.id,'tree-present '+colorKey(g),`aria-label="${label}" title="${label}"`);
 }
 
 function giftListRow(g) {
   const owner = cardOwner(g);
-  return btn('giftCard',`${thumbnail(g)}
-    <span class="row-txt"><strong>${escapeText(g.title)}</strong>
-    <small>${owner.name}${g.peer===null?' (나)':''} · ${g.kind}</small></span>
-    ${bandLabel(g)}${icon('right')}`,g.id,'row');
+  const own = g.peer === null ? privateItem(g) : null;
+  const common = own ? [] : interests(owner);
+  return btn('giftCard',`${sealedBox(g)}
+    <span class="row-txt">
+      <span class="tree-line"><strong>${own ? '내 선물' : owner.name+'님의 비밀 선물'}</strong>${bandLabel(g)}</span>
+      <span class="tree-line">${treeVisit(g)}${own ? '' : treeInterest(common)}</span>
+      ${own ? `<small>${escapeText(own.title)}</small>` : postcardTopics(owner.tags,common)}
+    </span>${icon('right')}`,g.id,'row');
 }
 
 function renderTree(place, view='tree') {
@@ -34,11 +47,11 @@ function renderTree(place, view='tree') {
         ${btn('treeView',icon('tree')+'트리 보기','tree','',`aria-pressed="${!list}"`)}
         ${btn('treeView',icon('list')+'목록 보기','list','',`aria-pressed="${list}"`)}
       </div>
-      ${roundBtn('register','plus','이 트리에 선물 등록')}
+      ${roundBtn('placeList','pin','다른 트리 보기')}
     </div>
     <div class="tree-heading">
       <h1>${info.name}</h1>
-      <p>${info.address} <span>·</span> 선물 <b>${gifts.length}개</b></p>
+      <p>${info.address} <span>·</span> 선물 <b>${gifts.length}개</b>${list && myTags.length ? ' <span>·</span> 공통 관심사순' : ''}</p>
     </div>
     ${list?`<div class="tree-list rows">${gifts.map(giftListRow).join('')}</div>`:
       `<div class="tree-scene">
@@ -49,10 +62,10 @@ function renderTree(place, view='tree') {
       </div>`}
     ${!gifts.length ? '<p class="tree-help">아직 선물이 없어요. 첫 선물을 놓아 보세요.</p>' :
       !list ? `<div class="tree-legend">
-        <p class="tree-help">선물을 눌러 준비한 산타를 만나 보세요</p>
+        <p class="tree-help">선물을 눌러 산타의 방문 시간과 관심사를 보세요</p>
         <div>${priceBands.map(band=>bandLabel({band})).join('')}</div>
       </div>`:''}
-    ${btn('register',icon('plus')+'이 트리에 선물 등록','','tree-register')}`;
+    ${btn('chooseTreeGift',icon('gift')+'트리에 선물 놓기','','tree-place')}`;
 }
 
 action.treeView = view => {
@@ -60,24 +73,44 @@ action.treeView = view => {
   $('.tree-bar [aria-pressed=true]').focus({preventScroll:true});
 };
 
+action.chooseTreeGift = () => {
+  const place = currentTree();
+  const choices = mineList('real').filter(g=>SantaDomain.canPlaceGift(g,place));
+  const placed = treeGifts(place).filter(g=>g.peer===null);
+  sheet('트리에 선물 놓기',`
+    ${placed.length ? `<h3>이 트리에 놓은 내 선물</h3>
+      <div class="rows">${placed.map(g=>row(privateItem(g),'giftCard',treeVisit(g))).join('')}</div>` : ''}
+    ${choices.length ? `<p class="sub"><b>${places[place].name}</b>에 놓을 선물을 고른 뒤 방문 시간을 정해 주세요.</p>
+      <div class="rows">${choices.map(g=>row(privateItem(g),'putGift',g.band)).join('')}</div>
+      <p class="hint">${icon('lock')}가격대, 공개 프로필과 방문 시간이 보여요.</p>` :
+      '<p class="sub">이 트리에 놓을 선물이 없어요. ‘내 선물’에서 대면 교환용 선물을 준비해 주세요.</p>'}
+    ${btn('inbox','내 선물로 이동','',choices.length?'secondary':'primary')}`);
+};
+action.putGift = id => chooseVisit(id,currentTree());
+
 action.giftCard = id => {
   const g = currentCard(id);
   if (!g) return staleSelection();
   const person = cardOwner(g);
-  const mine = g.peer === null;
+  const own = g.peer === null ? privateItem(g) : null;
+  const common = own ? [] : interests(person);
   const pendingOffer = demo.offers.find(o=>pending(o) && o.theirs===id);
   sheet('선물 카드',`
     <div class="gift-hero ${colorKey(g)}">
-      ${thumbnail(g,true)}
-      <h3>${escapeText(g.title)}</h3>
-      <p>${g.kind} <span>·</span> ${bandLabel(g)}</p>
+      ${own ? thumbnail(own,true) : sealedBox(g)}
+      <h3>${own ? escapeText(own.title) : person.name+'님의 비밀 선물'}</h3>
+      <p>${own ? giftKinds[own.image]+' · ' : ''}${bandLabel(g)}</p>
     </div>
     <div class="postcard sender-note">
       ${senderLine(person)}
-      ${postcardTopics(person.tags,mine?[]:interests(person))}
+      ${own ? '' : myTags.length ? treeInterest(common) : btn('profile','관심사 추가하기'+icon('right'),'','tree-interest')}
+      ${postcardTopics(person.tags,common)}
     </div>
-    <p class="hint">${icon('pin')}${places[g.place].name}</p>
-    ${mine ? '<p class="hint">내가 등록한 선물이에요. 다른 산타의 선물을 골라 주세요.</p>'+btn('close','다른 선물 보기','','secondary') :
+    <div class="tree-meeting">
+      <p class="hint">${icon('pin')}${places[g.place].name}</p>
+      ${treeVisit(g,true)}
+    </div>
+    ${own ? '<p class="hint">내가 놓은 선물이에요. 다른 산타의 선물을 골라 주세요.</p>'+btn('close','다른 선물 보기','','secondary') :
       pendingOffer ? btn('offer',icon('clock')+'보낸 신청 보기',pendingOffer.id) :
       btn('applyGift',icon('swap')+'선물 교환 신청',id)}`, 'gift-card');
 };
@@ -89,10 +122,11 @@ action.applyGift = id => {
   const active = selected().mine;
   choices.sort((a,b)=>Number(b.id===active)-Number(a.id===active));
   sheet('교환할 내 선물',`
-    <p class="sub">${cardOwner(card).name}님의 ${escapeText(card.title)}과 교환할 <b>${card.band}</b> 선물을 선택해 주세요.</p>
+    <p class="sub">${cardOwner(card).name}님과 교환할 <b>${card.band}</b> 선물을 선택해 주세요.</p>
+    ${treeVisit(card)}
     ${choices.length?`<div class="rows">${choices.map(m=>
-      row(privateItem(m),'pairGift',m.band,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">같은 가격대의 선물을 먼저 등록해 주세요.</p>'}
-    ${btn('register',icon('plus')+'새 선물 등록','','secondary')}`);
+      row(privateItem(m),'pairGift',m.band,m.id,icon('right'),`data-card="${id}"`)).join('')}</div>`:'<p class="hint">‘내 선물’에서 같은 가격대의 선물을 준비해 주세요.</p>'}
+    ${btn('inbox','내 선물로 이동','','secondary')}`);
 };
 
 action.pairGift = (id,button) => {

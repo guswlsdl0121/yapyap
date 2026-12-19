@@ -300,30 +300,6 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="bg-ink py-20 text-white lg:py-28">
-        <div className="mx-auto max-w-6xl px-6">
-          <Eyebrow className="text-[#a6d9ff]">ONE EVENING</Eyebrow>
-          <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
-            혼자 보내던 저녁이
-            <br />
-            이렇게 달라져요
-          </h2>
-          <p className="mt-5 text-lg text-white/65">세 가지가 하루 저녁에 이어지는 모습을 예시로 그려 봤어요.</p>
-          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {EVENING.map(({ time, value, title, body }) => (
-              <li key={title} className="flex flex-col rounded-3xl bg-white/8 p-6 ring-1 ring-white/10">
-                <div className="flex items-center justify-between">
-                  <span className="font-brand text-lg font-black text-[#a6d9ff]">{time}</span>
-                  <span className="rounded-full bg-white/12 px-3 py-1 text-sm font-bold">{value}</span>
-                </div>
-                <h3 className="mt-5 text-xl font-bold">{title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       <section className="bg-linear-to-b from-[#eaf4ff] to-[#d3edff] py-20 lg:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow className="text-santa">TWO KEYWORDS</Eyebrow>
@@ -357,6 +333,30 @@ export default function Landing() {
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="bg-ink py-20 text-white lg:py-28">
+        <div className="mx-auto max-w-6xl px-6">
+          <Eyebrow className="text-[#a6d9ff]">ONE EVENING</Eyebrow>
+          <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[40px]">
+            혼자 보내던 저녁이
+            <br />
+            이렇게 달라져요
+          </h2>
+          <p className="mt-5 text-lg text-white/65">세 가지가 하루 저녁에 이어지는 모습을 예시로 그려 봤어요.</p>
+          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {EVENING.map(({ time, value, title, body }) => (
+              <li key={title} className="flex flex-col rounded-3xl bg-white/8 p-6 ring-1 ring-white/10">
+                <div className="flex items-center justify-between">
+                  <span className="font-brand text-lg font-black text-[#a6d9ff]">{time}</span>
+                  <span className="rounded-full bg-white/12 px-3 py-1 text-sm font-bold">{value}</span>
+                </div>
+                <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

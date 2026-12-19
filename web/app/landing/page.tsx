@@ -5,10 +5,11 @@
 const face = (n: number) => ({ backgroundPosition: `${(n % 3) * 50}% ${Math.floor(n / 3) * 100}%` });
 const goods = (n: number) => ({ backgroundPosition: `${(n % 3) * 50}% ${Math.floor(n / 3) * 50}%` });
 
-const PROMISES = [
-  { emoji: "🎁", label: "뭐가 들었는지 모르는 선물" },
-  { emoji: "🎄", label: "혼자서도 갈 수 있는 트리 명소" },
-  { emoji: "🤝", label: "거기서 만나는 한 사람" },
+// 아래 WHAT YOU GET의 01 설렘, 02 외출, 03 인연과 같은 순서·이름이다
+const VALUES = [
+  { id: "value-thrill", no: "01", name: "설렘", emoji: "🎁", label: "뭐가 들었는지 모르는 선물" },
+  { id: "value-outing", no: "02", name: "외출", emoji: "🎄", label: "혼자서도 갈 수 있는 트리 명소" },
+  { id: "value-bond", no: "03", name: "인연", emoji: "🤝", label: "거기서 만나는 한 사람" },
 ];
 
 // 예시로 그린 저녁. 시각과 장소는 데모의 예시 데이터와 맞춘다
@@ -48,7 +49,8 @@ function Eyebrow({ children, className = "" }: { children: React.ReactNode; clas
   return <p className={`font-brand text-sm font-extrabold tracking-[0.18em] ${className}`}>{children}</p>;
 }
 
-function Value({ no, tag, tone, title, body, points, visual, flip = false }: {
+function Value({ id, no, tag, tone, title, body, points, visual, flip = false }: {
+  id: string;
   no: string;
   tag: string;
   tone: string;
@@ -59,7 +61,7 @@ function Value({ no, tag, tone, title, body, points, visual, flip = false }: {
   flip?: boolean;
 }) {
   return (
-    <article className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <article id={id} className="grid scroll-mt-10 items-center gap-10 lg:grid-cols-2 lg:gap-16">
       <div className={flip ? "lg:order-2" : ""}>
         <p className={`flex items-center gap-3 font-brand font-black ${tone}`}>
           <span className="text-5xl leading-none">{no}</span>
@@ -147,8 +149,9 @@ export default function Landing() {
         <a href="/landing" className="font-brand text-2xl font-black text-pine">
           Santa<span className="text-ink">Cross</span>
         </a>
-        <a href="/" className="rounded-full bg-white/80 px-4 py-2 text-sm font-bold text-ink shadow-sm backdrop-blur transition hover:bg-white">
-          데모 열기
+        <a href="/" className="flex items-center gap-1.5 rounded-full bg-ink px-5 py-3 text-base font-bold text-white shadow-[0_8px_22px_#18213040] transition hover:bg-santa sm:px-7 sm:py-3.5 sm:text-lg">
+          서비스 바로가기
+          <span aria-hidden>→</span>
         </a>
       </header>
 
@@ -188,14 +191,23 @@ export default function Landing() {
             혼자라서 집에만 있던 크리스마스였다면, 올해는 선물 하나 들고 나가 보세요. 트리 앞에는 같은 마음으로 나온 또 다른 솔로가, 뭐가 들었는지 모를
             선물을 들고 기다리고 있어요.
           </p>
-          <ul className="flex flex-col items-center gap-2 lg:items-start">
-            {PROMISES.map(({ emoji, label }) => (
-              <li key={label} className="flex w-fit items-center gap-2 rounded-full bg-white/75 py-2 pr-5 pl-3 font-semibold backdrop-blur">
-                <span aria-hidden className="text-lg">{emoji}</span>
-                {label}
-              </li>
-            ))}
-          </ul>
+          <section aria-labelledby="core-values" className="w-full max-w-md">
+            <h2 id="core-values" className="text-[15px] font-extrabold text-pine lg:text-base">
+              산타크로스가 중요하게 생각하는 핵심 가치 3가지
+            </h2>
+            <ol className="mt-3 grid grid-cols-3 gap-2 lg:gap-3">
+              {VALUES.map(({ id, no, name, emoji, label }) => (
+                <li key={id}>
+                  <a href={`#${id}`} className={`flex h-full flex-col items-center rounded-2xl bg-white/85 px-2 pt-3 pb-3.5 text-center backdrop-blur transition hover:bg-white ${shadow}`}>
+                    <span aria-hidden className="text-2xl leading-none">{emoji}</span>
+                    <span className="mt-2 font-brand text-xs font-extrabold text-santa">{no}</span>
+                    <strong className="text-xl font-extrabold leading-tight">{name}</strong>
+                    <span className="mt-1 text-[13px] leading-snug text-sub">{label}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
           <div className="actions row-start-4 flex w-full max-w-md flex-col gap-2 sm:flex-row lg:col-start-1 lg:gap-3">
             <a href="/" className="flex-1 rounded-2xl bg-ink px-5 py-4 text-center text-[17px] font-bold text-white transition hover:bg-pine">
               지금 산타 되어 보기
@@ -209,7 +221,7 @@ export default function Landing() {
 
       <section id="values" className="mx-auto max-w-6xl scroll-mt-10 px-6 py-20 lg:py-28">
         <div className="mx-auto max-w-2xl text-center">
-          <Eyebrow className="text-pine">WHAT YOU GET</Eyebrow>
+          <Eyebrow className="text-pine">3 CORE VALUES · 핵심 가치</Eyebrow>
           <h2 className="mt-3 text-3xl font-extrabold leading-snug sm:text-[44px]">
             선물 하나로 생기는
             <br />
@@ -223,6 +235,7 @@ export default function Landing() {
 
         <div className="mt-16 flex flex-col gap-24 lg:mt-24 lg:gap-32">
           <Value
+            id={VALUES[0].id}
             no="01"
             tag="설렘"
             tone="text-santa"
@@ -233,6 +246,7 @@ export default function Landing() {
           />
           <Value
             flip
+            id={VALUES[1].id}
             no="02"
             tag="외출"
             tone="text-pine"
@@ -242,6 +256,7 @@ export default function Landing() {
             visual={outing}
           />
           <Value
+            id={VALUES[2].id}
             no="03"
             tag="인연"
             tone="text-santa"

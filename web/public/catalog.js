@@ -56,13 +56,15 @@ const catalog = (() => {
   const details = id => contents.get(id) || demo.custom.find(g=>g.id===id);
   // New placements include the sample gifts. Older registrations carry their own place.
   const located = gift => ({...gift,place:demo.placements[gift.id]?.place ?? gift.place});
+  // A visitor starts with no gifts of their own. Own samples stay only where an earlier exchange still refers to them.
+  const shown = g => g.peer!==null || demo.offers.some(o=>o.mine===g.id);
   return {
     list() {
       const registered = demo.custom.map(({id,mode,amount,place})=>({id,mode,peer:null,band:priceBand(amount),place}));
-      return registered.reverse().concat(cards).map(located);
+      return registered.reverse().concat(cards.filter(shown)).map(located);
     },
     tree(place) {
-      return [...demo.custom].reverse().concat([...contents.values()])
+      return [...demo.custom].reverse().concat([...contents.values()].filter(shown))
         .map(g=>SantaDomain.treeGiftCard(located(g),place)).filter(Boolean);
     },
     mine(g) {

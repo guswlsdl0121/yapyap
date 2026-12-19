@@ -18,8 +18,6 @@ const interests = person => person.tags.filter(tag => myTags.includes(tag));
 const interestWeight = SantaDomain.interestWeights(neighbors.map(person=>person.tags));
 // demo.related holds the words the server's AI linked to my interests (아이폰 → 애플). Empty when no key is set.
 const matchWith = person => SantaDomain.interestMatch(myTags,person.tags,interestWeight,demo.related);
-const aiLinks = () => myTags.filter(tag=>demo.related?.[tag]?.length)
-  .map(tag=>tag+' → '+demo.related[tag].slice(0,3).join(', ')).join(' · ');
 function interestLabel(person) {
   if (!myTags.length) return '내 관심사 미설정';
   const {shared, similar} = matchWith(person);

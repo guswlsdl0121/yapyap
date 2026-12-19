@@ -51,9 +51,13 @@ describe("선물 등록", () => {
     for (const amount of [1,9_999_999])
       expect(santaGift({...gift,image:8,place:2,title:"가".repeat(20),amount})).toBeTruthy();
   });
+  it("아홉 종류에 없는 선물은 마지막 종류 기타(9)로 등록한다", () => {
+    expect(santaGift({...gift,image:9})).toEqual({title:gift.title, image:9, mode:"real", amount:12300});
+    expect(santaGift({...gift,image:9,mode:"digital"})?.image).toBe(9);
+  });
   it("부정확한 종류·금액·상품명은 등록하지 않는다", () => {
     for (const data of [{amount:0},{amount:1.5},
-      {amount:10_000_000},{image:9},{title:" "},{title:"가".repeat(21)},{mode:"unknown"}])
+      {amount:10_000_000},{image:10},{image:-1},{image:8.5},{image:"9"},{title:" "},{title:"가".repeat(21)},{mode:"unknown"}])
       expect(santaGift({...gift,...data})).toBeNull();
     expect(santaGift(null)).toBeNull();
   });
@@ -252,6 +256,10 @@ describe("수령한 본인에게만 상품 공개", () => {
       });
       expect(receivedGift(offer,1,{...sent,mode})).toBeNull();
     }
+  });
+  it("기타 종류로 등록한 선물은 종류 이름을 기타로 보여 준다", () => {
+    expect(receivedGift(offer,0,{...product,image:9})).toEqual({title:product.title, image:9, kind:"기타"});
+    expect(receivedGift(offer,0,{...product,image:10})).toBeNull();
   });
   it("상대만 수령했거나 둘 다 수령한 경우 각 역할에 맞는 상품을 보여 준다", () => {
     const first = {...offer,received:[false,true]};

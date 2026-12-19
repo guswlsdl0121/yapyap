@@ -135,6 +135,8 @@ main{flex:1 0 506px;min-height:0;position:relative;isolation:isolate;overflow:hi
 .thumbnail.tone3,.thumbnail.tone5{background:#eaf6ed}
 .thumbnail.tone7{background:#fff1e7}
 .thumbnail i{width:86%;height:86%;background-image:url(assets/goods.webp);background-size:300% 300%}
+.thumbnail.tone9{background:#fff0f1}
+.thumbnail svg{width:84%;height:84%;filter:drop-shadow(0 3px 3px #31497322)}
 .row-txt{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
 .row-txt strong{font-size:clamp(18px,1.44vw,22px);font-weight:790;line-height:1.25;letter-spacing:-.04em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .row-txt small{font-size:clamp(15px,1.22vw,18px);font-weight:590;color:#60758e;letter-spacing:-.01em}

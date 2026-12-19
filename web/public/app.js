@@ -70,7 +70,10 @@ const myItem = () => mineList().find(g => g.id === selected().mine) || mineList(
 const matchingPeers = (mine=myItem()) => mine ? peerList(mine.mode).filter(g=>g.band===mine.band) : [];
 const escapeText = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const thumbnail = (item, large=false) => `<span aria-hidden="true" class="thumbnail tone${item.image} ${large?'large':''}"><i style="background-position:${item.image%3*50}% ${Math.floor(item.image/3)*50}%"></i></span>`;
+// goods.webp는 3x3 아홉 칸이다. 칸이 없는 기타(9)는 index.html의 상자 그림을 쓴다.
+const thumbnail = (item, large=false) => `<span aria-hidden="true" class="thumbnail tone${item.image} ${large?'large':''}">${item.image < 9
+  ? `<i style="background-position:${item.image%3*50}% ${Math.floor(item.image/3)*50}%"></i>`
+  : '<svg viewBox="0 0 100 100"><use href="#kind-other"/></svg>'}</span>`;
 const avatar = n => `<i aria-hidden="true" class="avatar" style="background-position:${n%3*50}% ${Math.floor(n/3)*100}%"></i>`;
 const btn = (event, label, value='', cls='primary', extra='') =>
   `<button type="button" class="${cls}" data-do="${event}" data-value="${value}" ${extra}>${label}</button>`;

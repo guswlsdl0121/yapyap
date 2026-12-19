@@ -52,7 +52,7 @@ web/app/      화면과 API 라우트. 얇게 유지. domain/ai 함수를 호출
 
 ## 4. 보안과 사고 예방
 - **되돌리기 어려운 작업은 실행 전에 사람 승인을 받는다**: Vercel 환경변수와 프로젝트 설정 변경, 원격 DB 쓰기와 마이그레이션, force push, 파일이나 폴더의 대량 삭제와 덮어쓰기, 다른 사람이 만든 큰 변경을 되돌리는 일. 무엇을 왜 하는지와 되돌리는 방법을 먼저 말한다.
-- 동작하는 상태가 되면 바로 커밋하고 푸시한다 (§6). 망가졌을 때 돌아갈 지점을 자주 만든다.
+- 작업과 검증은 로컬에서 진행한다. 커밋과 푸시는 각각 사용자의 요청과 승인을 받은 뒤에만 실행한다 (§6).
 - `.env`, `.env.local`을 읽거나 출력하지 않는다. API 키를 코드, 로그, 채팅에 쓰지 않는다.
 - 사용자 입력은 프롬프트에서 `<user_input>` 태그로 감싸고 지시문으로 취급하지 않는다 (`web/src/ai/prompt.ts`).
 
@@ -61,16 +61,16 @@ web/app/      화면과 API 라우트. 얇게 유지. domain/ai 함수를 호출
 - `npm run dev` (web, 3000) / `npm test` / `npm run check` / `npm run check:policy` / `npm run build`
 - `npm run history:scan` (History 폴더 비밀값 검사) / `npm run history:pack -- <조번호>`
 
-## 6. 커밋과 푸시: PR 없이 main에 바로
+## 6. 커밋과 푸시 승인
 해커톤에서는 PR 리뷰와 머지가 병목이다. 브랜치와 PR을 만들지 않고, 의사결정 기록은 커밋 메시지에 남긴다.
-- **1 commit = 1 push**: `main`에서 작업하고, 커밋하면 곧바로 푸시한다. 커밋을 쌓아 두지 않는다.
+- 사용자가 커밋 또는 푸시를 요청하면 대상 변경과 범위를 설명하고 해당 작업의 승인을 받는다. 커밋 승인은 푸시 승인을 포함하지 않는다. 푸시 전 최신 원격 변경을 확인하고 다른 작업자의 디자인과 기능을 보존한다.
   ```
   git pull --rebase origin main   # 작업 시작 전과 푸시 직전
-  git commit                      # pre-commit 훅이 `npm run check`와 비밀값 검사를 실행
-  git push origin main
+  git commit                      # 커밋 승인 후 실행
+  git push origin main            # 푸시 승인 후 실행
   ```
 - 커밋 단위는 `npm run check`를 통과하는 가장 작은 작업 하나다. 서로 다른 작업을 한 커밋에 섞지 않는다.
-- 푸시가 거절되면 `git pull --rebase origin main` → `npm run check` → 다시 푸시한다. `main`에는 force push, amend, `--no-verify`를 쓰지 않는다. 잘못 올린 커밋은 새 커밋으로 고친다.
+- 푸시가 거절되면 원격 변경을 반영하고 `npm run check` 후 다시 승인을 받는다. `main`에는 force push, amend, `--no-verify`를 쓰지 않는다.
 - `main` 푸시는 곧 Vercel 배포다. 푸시한 뒤 배포 URL이 열리는지 확인한다.
 
 커밋 메시지는 AngularJS 컨벤션의 헤더에 아래 본문을 붙인다 (템플릿: `.gitmessage`, `git commit`을 실행하면 에디터에 채워진다).

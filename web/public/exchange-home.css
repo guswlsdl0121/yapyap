@@ -1,72 +1,44 @@
-/* The exchange home uses a quiet canvas and keeps the Christmas gift artwork. */
+/* A festive swipe deck for the exchange home. */
 #screen.exchange {
-  --home-blue: #3182f6;
-  --home-ink: #191f28;
-  --home-muted: #6b7684;
-  background: #f2f4f6;
+  --home-ink: #22232a;
+  --home-muted: #737782;
+  --home-accent: #e63e56;
+  background: linear-gradient(180deg, #fff 2%, #fff7f8 38%, #ffe1e8 100%);
   color: var(--home-ink);
   min-height: min-content;
 }
 
-#app:has(> .exchange) header {
-  padding-left: 24px;
-  padding-right: 20px;
-}
-
 #app:has(> .exchange) nav {
-  border-top-color: #e9ecef;
-}
-
-#app:has(> .exchange) nav :is(a, button) {
-  color: #6b7684;
+  border-top-color: #f2edef;
 }
 
 #app:has(> .exchange) nav [aria-current],
 #app:has(> .exchange) nav :is(a, button):hover {
-  color: #3182f6;
+  color: var(--red);
 }
 
 .exchange .arena {
-  --box: min(33cqw, 140px);
-  justify-content: space-between;
   align-items: stretch;
-  gap: 16px;
-  padding: 23px 20px 20px;
-}
-
-.exchange-heading {
-  display: grid;
-  gap: 6px;
-}
-
-.exchange-heading h1 {
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: -.055em;
-  line-height: 1.25;
-}
-
-.exchange-heading p {
-  color: var(--home-muted);
-  font-size: 15px;
-  font-weight: 550;
-  line-height: 1.4;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px 18px;
 }
 
 .exchange .mode-switch {
   width: 100%;
-  background: #e4e8ed;
-  border-radius: 15px;
+  background: #f1f2f4;
+  border-radius: 14px;
   padding: 4px;
   box-shadow: none;
 }
 
 .exchange .mode-switch button {
   flex: 1;
-  min-height: 42px;
+  min-height: 35px;
   padding: 0 8px;
-  border-radius: 11px;
-  color: #6b7684;
+  border-radius: 10px;
+  color: #757a84;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -74,110 +46,213 @@
   color: var(--home-ink);
   background: #fff;
   font-weight: 750;
-  box-shadow: 0 2px 4px #191f280a;
+  box-shadow: 0 2px 4px #191f280b;
 }
 
-.exchange .mode-switch button[aria-pressed=true] .icon {
-  color: var(--home-blue);
+.exchange .mode-switch [aria-pressed=true] .icon {
+  color: var(--home-accent);
 }
 
-.exchange .stage {
+.exchange-heading {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  padding-top: 4px;
+}
+
+.exchange-heading h1 {
+  font-size: clamp(23px, 6.9cqw, 28px);
+  font-weight: 820;
+  letter-spacing: -.055em;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+
+.exchange-heading p {
+  color: var(--home-muted);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.my-gift {
+  align-self: center;
+  gap: 13px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff9;
+  border: 1px solid #f0dfe3;
+  color: #76717a;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.my-gift b {
+  padding-left: 4px;
+  color: #33343e;
+  font-weight: 750;
+}
+
+.my-gift > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #666370;
+}
+
+.my-gift .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.exchange .gift-deck {
+  display: flex;
   width: 100%;
   flex: 1 0 auto;
-  max-height: 390px;
   align-items: stretch;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  min-height: 300px;
+  max-height: 410px;
+  gap: 0;
+  padding: 0 4px 10px;
+  isolation: isolate;
 }
 
-.exchange .column {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 12px 12px;
-  border-radius: 22px;
+.gift-deck::before,
+.gift-deck::after {
+  content: '';
+  position: absolute;
+  border-radius: 25px;
   background: #fff;
-}
-
-.exchange .owner {
-  width: 100%;
-  height: auto;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  justify-content: flex-start;
-  color: #4e5968;
-  font-size: 14px;
-  line-height: 1.4;
-  font-weight: 700;
-}
-
-.exchange .owner::after {
-  display: none;
-}
-
-.exchange .platform {
-  max-width: 100%;
-  margin: 3px 0;
-}
-
-.exchange .platform::before {
-  background: radial-gradient(closest-side, #29333d3b, #29333d00);
-  filter: blur(3px);
-}
-
-.exchange .sparkles {
-  color: #f5b74c;
-  opacity: .7;
-}
-
-.exchange .routes {
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  top: 36%;
-  border: 3px solid #f2f4f6;
-  border-radius: 50%;
-  background: #fff;
-  color: #8b95a1;
-  filter: none;
+  border: 1px solid #f6d7de;
+  z-index: -1;
   pointer-events: none;
 }
 
-.exchange .routes .icon {
-  width: 18px;
-  height: 18px;
+.gift-deck::before {
+  inset: 14px 17px 0;
+  opacity: .65;
+  transform: rotate(-1deg);
 }
 
-.exchange .gift-info:hover {
-  transform: none;
+.gift-deck::after {
+  inset: 7px 9px 4px;
+  opacity: .85;
+  transform: rotate(1deg);
+}
+
+.exchange .gift-card {
+  --drag-x: 0px;
+  --drag-angle: 0deg;
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 16px 17px 12px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 6px 24px #b94d6520, 0 1px 4px #b94d6508;
+  color: var(--home-ink);
+  text-align: left;
+  touch-action: pan-y;
+  user-select: none;
+  transform: translateX(var(--drag-x)) rotate(var(--drag-angle));
+  transition: transform .24s ease, box-shadow .2s;
+  cursor: grab;
+}
+
+.exchange .gift-card:active:not(:disabled) {
+  transform: translateX(var(--drag-x)) rotate(var(--drag-angle));
+}
+
+.exchange .gift-card.dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+.gift-match {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #fff0f2;
+  color: #d83c56;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.gift-match .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.flat-gift {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url(assets/flat-gifts.webp) var(--gift-x, 0%) var(--gift-y, 0%) / 300% 200% no-repeat;
+  pointer-events: none;
+}
+
+.gift-illustration {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(49cqw, 210px);
+  aspect-ratio: 1;
+  align-self: center;
+  pointer-events: none;
+}
+
+.gift-illustration::before,
+.gift-illustration::after {
+  content: '✦';
+  position: absolute;
+  color: #e7b85f;
+  font-size: 17px;
+  opacity: .85;
+}
+
+.gift-illustration::before {
+  left: -5%;
+  top: 35%;
+}
+
+.gift-illustration::after {
+  right: -4%;
+  bottom: 26%;
+  font-size: 12px;
+  color: #ed8599;
 }
 
 .gift-summary {
   display: grid;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
-  padding-top: 4px;
+  text-align: center;
 }
 
 .gift-sender {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  min-width: 0;
-  color: #4e5968;
-  font-size: 13px;
+  color: #626570;
+  font-size: 14px;
   line-height: 1.3;
 }
 
 .gift-sender .avatar {
-  width: 23px;
-  background-color: #f2f4f6;
+  width: 25px;
+  background-color: #f6f3f2;
 }
 
 .gift-sender b {
@@ -189,61 +264,65 @@
 }
 
 .gift-sender .age-band {
-  flex-shrink: 0;
   margin: 0;
   padding: 2px 5px;
-  background: #f2f4f6;
-  color: #6b7684;
-  font-size: 10px;
+  background: #f5f3f5;
+  color: #706b76;
+  font-size: 11px;
 }
 
 .gift-summary .secret {
-  display: block;
   color: var(--home-ink);
-  font-size: clamp(14px, 4cqw, 17px);
+  font-size: 21px;
   line-height: 1.35;
   font-weight: 800;
-  word-break: keep-all;
 }
 
 .gift-summary .subjects {
-  gap: 4px;
+  justify-content: center;
   flex-wrap: wrap;
-  align-content: flex-start;
-  min-height: 31px;
-  color: #6b7684;
-  font-size: 12px;
+  gap: 5px;
+  color: #777682;
+  font-size: 13px;
   white-space: normal;
-  line-height: 1.3;
+  line-height: 1.35;
+}
+
+.gift-summary .subjects span {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: #f4f4f6;
+  font-weight: 650;
 }
 
 .gift-summary .subjects .match {
-  color: #2272dc;
+  color: #d83c56;
+  background: #fff0f2;
+  font-weight: 730;
 }
 
 .gift-summary .post-link {
-  justify-content: space-between;
-  margin: 2px 0 0;
-  padding: 11px 0 1px;
-  border-top: 1px solid #f2f4f6;
-  color: #4e5968;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 9px 0 1px;
+  border-top: 1px solid #f2eeee;
+  color: #565967;
   font-size: 13px;
 }
 
 .exchange .stepper {
-  min-height: 58px;
-  gap: 5px;
-  padding: 7px 9px;
-  border-radius: 17px;
-  background: #fff;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px;
 }
 
 .exchange .stepper .round {
   width: 36px;
   height: 36px;
-  background: #f2f4f6;
+  background: #fff;
   box-shadow: none;
-  color: #4e5968;
+  color: #34343e;
 }
 
 .exchange .stepper .round:disabled {
@@ -253,38 +332,37 @@
 .exchange .matches {
   flex: 1;
   min-width: 0;
-  color: #333d4b;
-  font-size: 14px;
-}
-
-.exchange .matches .icon {
-  color: var(--home-blue);
-}
-
-.exchange .matches span {
-  color: var(--home-muted);
+  color: #75717b;
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.exchange .matches .page-count {
+  margin: 0;
+  color: #34343e;
+  font-size: 13px;
+  font-weight: 750;
 }
 
 .exchange .exchange-btn,
 .exchange .empty-state .primary {
   width: 100%;
-  height: 57px;
+  height: 54px;
   flex-shrink: 0;
-  border-radius: 16px;
-  background: var(--home-blue);
-  box-shadow: none;
+  border-radius: 15px;
+  background: #292a32;
   color: #fff;
-  font-size: 18px;
+  box-shadow: none;
+  font-size: 17px;
   font-weight: 750;
 }
 
 .exchange .exchange-btn:hover,
 .exchange .exchange-btn:active:not(:disabled) {
-  transform: none;
-  background: #2272eb;
+  background: #3d3e49;
   box-shadow: none;
+  transform: none;
 }
 
 .exchange .empty-state {
@@ -293,54 +371,73 @@
   padding: 18px 4px;
 }
 
-@media (max-width: 540px) and (max-height: 780px) {
-  .exchange .arena {
-    --box: min(31cqw, 17dvh, 126px);
-    gap: 10px;
-    padding: 15px 16px 12px;
-  }
+.exchange .swap-stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  padding: 16px;
+}
 
-  .exchange-heading h1 { font-size: 24px; }
-  .exchange-heading p { font-size: 14px; }
-  .exchange .mode-switch button { min-height: 36px; }
-  .exchange .column { gap: 6px; padding: 11px 10px 10px; }
-  .gift-summary { gap: 5px; }
-  .gift-summary .subjects { min-height: 26px; }
-  .gift-summary .post-link { padding-top: 7px; }
-  .exchange .stepper { min-height: 48px; padding: 5px 7px; }
-  .exchange .exchange-btn { height: 51px; }
+.swap-gift {
+  width: min(41cqw, 172px);
+  aspect-ratio: 1;
+}
+
+@media (min-width: 541px), (max-width: 540px) and (max-height: 780px) {
+  .exchange .arena { gap: 8px; padding: 8px 16px 12px; }
+  .exchange .mode-switch button { min-height: 31px; }
+  .exchange-heading { gap: 3px; padding-top: 1px; }
+  .exchange-heading h1 { font-size: 23px; }
+  .exchange-heading p { font-size: 13px; }
+  .my-gift { padding: 6px 11px; }
+  .exchange .gift-deck { min-height: 250px; }
+  .exchange .gift-card { gap: 6px; padding: 12px 15px 9px; }
+  .gift-match { font-size: 12px; padding: 5px 9px; }
+  .gift-illustration { width: min(47cqw, 24dvh, 190px); }
+  .gift-summary .secret { font-size: 19px; }
+  .gift-summary .subjects { font-size: 12px; }
+  .gift-summary .post-link { margin-top: 3px; padding-top: 6px; }
+  .exchange .stepper { min-height: 36px; }
+  .exchange .stepper .round { width: 34px; height: 34px; }
+  .exchange .exchange-btn { height: 49px; }
 }
 
 @media (max-width: 365px) {
   .exchange .arena { padding-inline: 12px; }
-  .exchange .stage { gap: 9px; }
-  .exchange .column { padding-inline: 10px; }
+  .exchange .gift-card { padding-inline: 12px; }
   .gift-summary .subjects { font-size: 11px; }
-  .exchange .matches { font-size: 13px; }
+}
+
+@media (max-width: 540px) and (max-height: 700px) {
+  .exchange .arena { gap: 5px; padding-block: 6px; }
+  .exchange-heading h1 { font-size: 21px; }
+  .exchange-heading p { font-size: 12px; line-height: 1.25; }
+  .exchange .mode-switch button { min-height: 27px; }
+  .my-gift { padding-block: 4px; }
+  .exchange .gift-deck { min-height: 0; padding-bottom: 5px; }
+  .exchange .gift-card { gap: 4px; padding-block: 8px; }
+  .gift-match { padding-block: 4px; }
+  .gift-illustration { width: min(39cqw, 21dvh); }
+  .gift-sender .avatar { width: 20px; }
+  .gift-sender { font-size: 12px; }
+  .gift-summary { gap: 3px; }
+  .gift-summary .secret { font-size: 17px; }
+  .gift-summary .subjects span { padding: 2px 5px; }
+  .gift-summary .post-link { font-size: 12px; padding-top: 4px; }
+  .exchange .stepper { min-height: 32px; }
+  .exchange .stepper .round { width: 31px; height: 31px; }
+  .exchange .exchange-btn { height: 42px; }
 }
 
 @media (max-width: 540px) and (max-height: 625px) {
-  .exchange .arena {
-    --box: min(26cqw, 15dvh, 100px);
-    gap: 6px;
-    padding-block: 10px;
-  }
-
-  .exchange-heading { gap: 3px; }
-  .exchange-heading h1 { font-size: 22px; }
-  .exchange-heading p { font-size: 13px; }
-  .exchange .mode-switch button { min-height: 30px; }
-  .exchange .column { gap: 4px; padding-block: 9px; }
-  .exchange .owner { font-size: 13px; }
-  .gift-summary { gap: 4px; }
-  .gift-summary .subjects { min-height: 16px; }
-  .exchange .stepper { min-height: 42px; padding-block: 3px; }
-  .exchange .exchange-btn { height: 45px; }
+  .gift-illustration { width: min(29cqw, 15dvh); }
 }
 
 @media (min-width: 541px) {
   body:has(#screen.exchange) {
-    background: #e8ecf0;
+    background: radial-gradient(ellipse at 50% 65%, #fff1f3, #e5e8ed 70%);
   }
 
   body:has(#screen.exchange)::before,

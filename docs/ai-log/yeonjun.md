@@ -26,3 +26,9 @@
 - AI가 한 일: "로컬 AI 모델"을 Ollama로 잘못 이해해 호출 코드를 Ollama용으로 바꾸고 설치까지 했다가 전부 되돌리고 제거. `write-copy` 스킬 작성, AGENTS.md §1과 CLAUDE.md에 연결
 - 사람이 판단/거절한 것과 이유: Gemini API 키 발급과 Ollama 같은 로컬 LLM을 모두 거절. 각자 컴퓨터에 깔린 코딩 에이전트가 저장소의 스킬 하나로 문장을 쓰게 하기로 결정
 - 검증: 되돌린 뒤 루트 `npm run check` 통과(vitest 35개). 스킬을 실제 문장 작업에 써 보지는 않음
+
+## 11:04 기획·정책·결정 문서 구조
+- 목표: 기획과 최근까지의 결정을 저장소에 남기고, 정책을 바꿀 때 문서도 같이 바뀌게 하기
+- AI가 한 일: `docs/README.md`, `POLICY.md`, `DECISIONS.md` 작성, SPEC의 핵심 규칙 표를 POLICY로 이동, `scripts/check-policy-docs.mjs`를 `npm run check`에 연결, AGENTS.md §10과 `/plan`, `/tdd`, `write-copy` 수정
+- 사람이 판단/거절한 것과 이유: 기획과 결정 맥락을 저장소 `docs`에 두고, 비즈니스 정책을 고칠 때 docs에도 같이 남기는 방식으로 설계하기로 결정
+- 검증: `npm run check` 통과(vitest 35개). 규칙 함수를 추가하거나 POLICY의 함수 이름을 틀리게 하면 `check:policy`가 exit 1로 실패하는 것 확인

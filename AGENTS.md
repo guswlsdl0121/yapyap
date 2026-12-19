@@ -53,7 +53,7 @@ web/app/      화면과 API 라우트. 얇게 유지. domain/ai 함수를 호출
 
 ## 5. 명령어
 모든 명령은 저장소 루트에서 실행한다. 처음 한 번 `npm run setup` (web 의존성 설치 + pre-commit 훅·커밋 템플릿 연결).
-- `npm run dev` (web, 3000) / `npm test` / `npm run check` / `npm run build`
+- `npm run dev` (web, 3000) / `npm test` / `npm run check` / `npm run check:policy` / `npm run build`
 - `npm run history:scan` (History 폴더 비밀값 검사) / `npm run history:pack -- <조번호>`
 
 ## 6. 커밋과 푸시: PR 없이 main에 바로
@@ -171,3 +171,11 @@ node --test infra/health.test.cjs
 2. 게시판 DB 변경 이력은 `infra/personal/supabase/migrations/`에 있다. 프로젝트 ID와 적용 승인을 확인한다.
 3. Vercel GitHub 앱에 저장소 접근을 허용한다. 앱 루트와 운영 브랜치를 지정하고 Preview와 Production에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`를 설정한다.
 4. Actions를 활성화하고 검증 URL, 테스트 명령, 응답 형식과 커밋 확인 방식을 앱에 맞춘다. 게시판은 `.github/workflows/demo.yml`의 `X-Demo-Revision`을 사용한다. 첫 푸시 후 `gh run list`와 실제 DB 응답을 확인한다. PR을 쓰는 저장소라면 미리보기도 확인한다.
+
+## 10. 문서: 기획·정책·결정은 `docs/`에 현재 상태로
+작업을 시작하기 전에 `docs/SPEC.md`(기획), `docs/POLICY.md`(비즈니스 정책), `docs/DECISIONS.md`(결정과 이유)를 읽는다. 세 문서는 지금 유효한 내용만 담는다. 바뀌면 고쳐 쓰고, 과정은 커밋 메시지와 `docs/ai-log/`에 남긴다.
+- **정책을 바꾸는 커밋은 `docs/POLICY.md`를 같이 고친다.** 정책은 결과를 정하는 규칙과 값이다: `web/src/domain`의 규칙 함수, `web/src/config`의 제한값. 순서는 POLICY → 테스트 → 코드.
+- `web/src/domain`의 export 함수는 모두 POLICY의 "코드" 칸에 `함수이름()`으로 적혀 있어야 하고, 없는 함수가 적혀 있어도 안 된다 (`npm run check:policy`, `npm run check`에 포함).
+- 정책을 바꿔 달라는 요청을 받았는데 값이나 경계가 정해지지 않았으면 추측하지 말고 사람에게 묻는다. 사람이 정한 값을 POLICY에 적은 뒤 구현한다.
+- 서비스가 하는 일이 바뀌면 `docs/SPEC.md`를, 기술·운영·서비스 결정이 생기거나 뒤집히면 `docs/DECISIONS.md`의 해당 줄을 같은 커밋에서 고친다. "미정" 항목이 정해지면 채운다.
+- 커밋 메시지의 "다음 작업에서 알아야 할 사항"에 바뀐 정책 ID(예: P-02)를 적는다.

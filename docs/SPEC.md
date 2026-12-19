@@ -18,9 +18,7 @@
 - 
 
 ## 핵심 규칙 (코드가 결정, 테스트 필수)
-| 규칙 | 함수 (`web/src/domain/…`) | 정상 | 경계값 | 잘못된 입력 |
-|-|-|-|-|-|
-| 예: 점수→등급 | `gradeFromScore` | 85→gold | 80→gold, 79→silver | NaN→coal |
+규칙과 값은 [POLICY.md](POLICY.md)의 "규칙" 표에 적는다. 여기에는 적지 않는다.
 
 ## AI가 하는 일 (문장 생성만)
 | 입력 | 출력 스키마 | fallback 데이터 |
